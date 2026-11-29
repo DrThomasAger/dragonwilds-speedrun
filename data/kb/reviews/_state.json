@@ -1548,11 +1548,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-11-27T16:58:39.000Z",
+   "deferredAt": "2026-11-29T15:52:05.816Z",
    "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape Dragonwilds - Solo Kuldra Grind",
-   "botBlocks": 11,
-   "retryAfter": "2026-11-28T16:58:39.000Z"
+   "botBlocks": 12,
+   "retryAfter": "2026-11-30T15:52:05.816Z"
   },
   "A6q-3eHUPtI": {
    "status": "deferred",
@@ -1577,21 +1577,21 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-11-27T16:58:40.343Z",
+   "deferredAt": "2026-11-29T15:52:07.611Z",
    "lastError": "ERROR: [youtube] 5u3CQ034wSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)",
-   "botBlocks": 11,
-   "retryAfter": "2026-11-28T16:58:40.343Z"
+   "botBlocks": 12,
+   "retryAfter": "2026-11-30T15:52:07.611Z"
   },
   "45256p4Dnt8": {
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-11-27T16:58:40.489Z",
+   "deferredAt": "2026-11-29T15:52:07.412Z",
    "lastError": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3",
-   "botBlocks": 10,
-   "retryAfter": "2026-11-28T16:58:40.489Z"
+   "botBlocks": 11,
+   "retryAfter": "2026-11-30T15:52:07.412Z"
   },
   "7_htSZ7NtLA": {
    "status": "deferred",
@@ -1629,9 +1629,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] 2A3-KabPLxU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Runescape Dragonwilds Kuldra speed run 1",
-   "deferredAt": "2026-11-28T15:49:38.407Z",
-   "botBlocks": 2,
-   "retryAfter": "2026-11-28T17:19:38.407Z"
+   "deferredAt": "2026-11-29T15:52:06.087Z",
+   "botBlocks": 3,
+   "retryAfter": "2026-11-29T18:52:06.087Z"
   },
   "ah2uk4q1KVw": {
    "status": "error",
