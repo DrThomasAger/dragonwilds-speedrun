@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { StringDecoder } from 'node:string_decoder';
 import {
   OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation,
 } from './lib.mjs';
@@ -16,8 +16,10 @@ ensureDirs();
 const indexPath = path.join(OUT, 'index.json');
 const sourcesPath = path.join(OUT, 'sources.json');
 // When running a subset, keep the other sources' entries from the previous run.
-const prevIndex = only.length && exists(indexPath) ? readJSON(indexPath).conversations : [];
-const prevSources = only.length && exists(sourcesPath) ? readJSON(sourcesPath).sources : [];
+// The store only grows: every earlier entry stays unless this run writes the same file again,
+// so conversations ingested on another PC remain beside the ones found here.
+const prevIndex = exists(indexPath) ? readJSON(indexPath).conversations : [];
+const prevSources = exists(sourcesPath) ? readJSON(sourcesPath).sources : [];
 const index = [];
 const sources = [];
 const globalClaudeSessionIds = new Set();
@@ -27,9 +29,37 @@ const CLAUDE_ROOTS = [
   path.join(HOME, '.claude'),
   'D:\\projects\\dot-claude',
   'D:\\labyrinth\\Exports\\claude-code-projects',
+  'D:\\Instance Harvest Backup',
 ];
+const firstExisting = list => list.find(exists) || list[0];
+const HARVEST_DIR = firstExisting([
+  'D:\\projects\\Smile-Prompt-Language\\Instance Harvest\\harvests',
+  path.join(HOME, 'Claude', 'Projects', 'Smile', 'Instance Harvest', 'harvests'),
+]);
+const RECEIPTS_DIR = firstExisting([
+  'D:\\projects\\Smile-Prompt-Language\\Smile Chat\\Chat Receipts',
+  path.join(HOME, 'Claude', 'Projects', 'Smile', 'Smile Chat', 'Chat Receipts'),
+]);
 
 function ls(dir) { try { return fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; } }
+// One parsed JSON object per line, read in 4 MB pieces so a transcript of any size fits in memory.
+function* eachLine(f) {
+  let fd; try { fd = fs.openSync(f, 'r'); } catch { return; }
+  const buf = Buffer.allocUnsafe(4 << 20);
+  const dec = new StringDecoder('utf8');
+  let rest = '';
+  try {
+    for (;;) {
+      const n = fs.readSync(fd, buf, 0, buf.length, null);
+      if (!n) break;
+      const parts = (rest + dec.write(buf.subarray(0, n))).split('\n');
+      rest = parts.pop();
+      for (const l of parts) { if (!l) continue; try { yield JSON.parse(l); } catch {} }
+    }
+    rest += dec.end();
+    if (rest.trim()) { try { yield JSON.parse(rest); } catch {} }
+  } finally { fs.closeSync(fd); }
+}
 function readLines(f) {
   if (!exists(f)) return [];
   return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
@@ -42,22 +72,26 @@ function toolSummary(p) {
   const s = i.description || i.command || i.file_path || i.pattern || i.query || i.url || i.prompt || i.skill || JSON.stringify(i);
   return `${p.name}: ${String(s).slice(0, 300)}`;
 }
-function classifyUserText(x, meta) {
+function classifyUserText(x, meta, origin) {
   if (meta) return 'system';
+  // Newer transcript lines say who the turn came from. Any kind other than human was not typed by the person.
+  if (origin?.kind && origin.kind !== 'human') return 'system';
   const s = x.trimStart();
   if (s.startsWith('[Request interrupted')) return 'system';
-  if (/^<(task-notification|local-command|system-reminder|bash-|user-memory)/.test(s)) return 'system';
+  // Text that arrives in a user turn but was not typed by the person: notices, hooks, other sessions.
+  if (/^<(task-notification|local-command|system-reminder|bash-|user-memory|cross-session-message|side-sessions-event|ci-monitor-event|teammate-message)/.test(s)) return 'system';
   if (s.startsWith('Caveat:')) return 'system';
+  // A message from another session delivered between turns begins with a sentence, then the wrapper.
+  if (s.slice(0, 200).includes('<cross-session-message')) return 'system';
   return 'user';
 }
 function parseClaudeFile(file, { subagent = false, parent = null, project, originRoot = null }) {
-  const rows = readLines(file);
   const turns = [];
   const models = {};
   const tools = {};
   const seenUser = new Set();
   let title = null, sessionId = null, cwd = null;
-  for (const e of rows) {
+  for (const e of eachLine(file)) {
     if (e.sessionId && !sessionId) sessionId = e.sessionId;
     if (e.cwd && !cwd) cwd = e.cwd;
     if (e.type === 'ai-title' && e.aiTitle) title = e.aiTitle;
@@ -65,7 +99,9 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
     const t = iso(e.timestamp);
     if (e.type === 'attachment' && e.attachment?.type === 'queued_command' && typeof e.attachment.prompt === 'string') {
       const txt = e.attachment.prompt.trim();
-      if (txt && !txt.startsWith('<task-notification') && !seenUser.has(txt)) {
+      const fromPeer = e.attachment.origin?.kind === 'peer' || txt.slice(0, 200).includes('<cross-session-message');
+      if (txt && fromPeer) turns.push({ role: 'system', t, text: txt, name: 'peer-session' });
+      else if (txt && !txt.startsWith('<task-notification') && !seenUser.has(txt)) {
         seenUser.add(txt); turns.push({ role: subagent ? 'agent' : 'user', t, text: txt, name: 'queued' });
       }
       continue;
@@ -81,12 +117,12 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
         }
         const txt = c.filter(p => p.type === 'text').map(p => p.text).join('\n').trim();
         if (txt) {
-          let role = classifyUserText(txt, e.isMeta);
+          let role = classifyUserText(txt, e.isMeta, e.origin);
           if (role === 'user' && subagent) role = 'agent';
           if (role !== 'user' || !seenUser.has(txt)) { seenUser.add(txt); turns.push({ role, t, text: txt }); }
         }
       } else if (typeof c === 'string' && c.trim()) {
-        let role = classifyUserText(c, e.isMeta);
+        let role = classifyUserText(c, e.isMeta, e.origin);
         if (role === 'user' && subagent) role = 'agent';
         const cmd = c.match(/<command-name>([^<]*)<\/command-name>[\s\S]*?(?:<command-args>([^<]*)<\/command-args>)?/);
         const txt = cmd ? `[CMD] ${cmd[1]} ${cmd[2] || ''}`.trim() : c.trim();
@@ -128,6 +164,9 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
 function ingestClaude() {
   const bestMain = new Map();
   const bestSub = new Map();
+  let seen = 0, unchanged = 0;
+  const seenPath = path.join(OUT, 'transcripts-seen.json');
+  const seenFiles = exists(seenPath) ? readJSON(seenPath) : {};
   const activeRoots = CLAUDE_ROOTS.filter(exists);
 
   for (const root of activeRoots) {
@@ -138,11 +177,19 @@ function ingestClaude() {
       const project = projectFromDir(d.name);
       for (const f of ls(dir)) {
         if (f.isFile() && f.name.endsWith('.jsonl')) {
-          const conv = parseClaudeFile(path.join(dir, f.name), { project, originRoot: root });
+          const fp = path.join(dir, f.name);
+          if (++seen % 1000 === 0) log('claude-code', seen, 'transcripts met,', unchanged, 'unchanged since last run');
+          // A transcript with the same size and modified time as last run is already in the store.
+          const st = fs.statSync(fp);
+          const was = seenFiles[fp];
+          if (was && was.size === st.size && was.mtime === st.mtimeMs) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
+          const conv = parseClaudeFile(fp, { project, originRoot: root });
+          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id };
           globalClaudeSessionIds.add(conv.id);
           if (conv.turns.length) {
             const prev = bestMain.get(conv.id);
-            if (!prev || conv.turns.length > prev.turns.length) bestMain.set(conv.id, conv);
+            // Saved as it is read, so only the index entry stays in memory.
+            if (!prev || conv.turns.length > prev.n) bestMain.set(conv.id, { n: conv.turns.length, entry: saveConversation(conv) });
           }
         } else if (f.isDirectory()) {
           const sdir = path.join(dir, f.name, 'subagents');
@@ -152,21 +199,22 @@ function ingestClaude() {
             const key = `${f.name}-${conv.id}`;
             if (conv.turns.length) {
               const prev = bestSub.get(key);
-              if (!prev || conv.turns.length > prev.turns.length) bestSub.set(key, { ...conv, id: key });
+              if (!prev || conv.turns.length > prev.n) bestSub.set(key, { n: conv.turns.length, entry: saveConversation({ ...conv, id: key }) });
             }
           }
         }
       }
     }
   }
-  for (const conv of bestMain.values()) index.push(saveConversation(conv));
-  for (const conv of bestSub.values()) index.push(saveConversation(conv));
+  writeJSON(seenPath, seenFiles);
+  for (const b of bestMain.values()) index.push(b.entry);
+  for (const b of bestSub.values()) index.push(b.entry);
   sources.push({ source: 'claude-code', location: activeRoots.map(r => path.join(r, 'projects')).join(' | '), status: 'ingested', conversations: bestMain.size });
   sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents`).join(' | '), status: 'ingested', conversations: bestSub.size });
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'subagents');
 
   // Also check which session IDs exist in Instance Harvest so prompt-only history doesn't duplicate full harvested dialogues.
-  const harvestDir = 'D:\\projects\\Smile-Prompt-Language\\Instance Harvest\\harvests';
+  const harvestDir = HARVEST_DIR;
   const harvestSessionIds = new Set();
   for (const d of ls(harvestDir)) {
     if (!d.isDirectory()) continue;
@@ -278,7 +326,7 @@ function parseHarvestDialogue(dialogueFile, statementsFile) {
 }
 
 function ingestHarvests() {
-  const root = 'D:\\projects\\Smile-Prompt-Language\\Instance Harvest\\harvests';
+  const root = HARVEST_DIR;
   if (!exists(root)) {
     sources.push({ source: 'claude-code-harvest', location: root, status: 'not-found', conversations: 0 });
     return;
@@ -344,32 +392,42 @@ function ingestHarvests() {
 
 // ---------------------------------------------------------------- Claude.ai web exports (if exported to disk)
 function ingestClaudeWeb() {
-  const roots = ['D:\\labyrinth\\Exports\\claude-ai', 'D:\\Exports\\claude-ai', 'D:\\projects\\data_liberation', 'D:\\projects\\ai-friends'];
+  const roots = ['D:\\labyrinth\\Exports\\claude-ai', 'D:\\Exports\\claude-ai', 'D:\\projects\\data_liberation', 'D:\\projects\\ai-friends',
+    'D:\\Claude\\Projects\\data_liberation\\data_exports'];
   const files = [...new Set(roots.filter(exists).flatMap(r => findFiles(r, 'conversations.json', 5)))];
   let n = 0;
+  const seenWeb = new Map(); // conversation uuid -> message count of the copy already saved
   for (const f of files) {
     let arr;
-    try { arr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+    try { arr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('claude-web skip', f, e.message); continue; }
     if (!Array.isArray(arr) || !arr.length || !arr[0]?.chat_messages) continue; // distinguish from ChatGPT conversations.json
+    const account = /\\Ananda\\/i.test(f) ? 'crystallizationculture' : /\\Hanjo\\/i.test(f) ? 'hanjo' : null;
     for (const c of arr) {
+      const cid = c.uuid || c.id;
+      if ((seenWeb.get(cid) ?? -1) >= (c.chat_messages || []).length) continue;
+      const again = seenWeb.has(cid);
+      seenWeb.set(cid, (c.chat_messages || []).length);
       const turns = (c.chat_messages || []).map(m => ({
         role: m.sender === 'human' ? 'user' : 'assistant',
         t: iso(m.created_at),
         text: m.text || (Array.isArray(m.content) ? m.content.map(p => p.text || '').join('\n') : ''),
       })).filter(t => t.text && t.text.trim());
       if (!turns.length) continue;
-      index.push(saveConversation({
+      const entry = saveConversation({
         source: 'claude-web',
         model: 'claude.ai',
-        id: c.uuid || c.id,
+        id: cid,
         title: c.name || turns[0]?.text?.slice(0, 80),
-        project: 'claude.ai',
+        project: account ? `claude.ai:${account}` : 'claude.ai',
         started: iso(c.created_at),
         ended: iso(c.updated_at),
         turns,
-      }));
-      n++;
+        extra: account ? { account } : {},
+      });
+      if (again) { const i = index.findIndex(x => x.file === entry.file); if (i >= 0) index.splice(i, 1); } else n++;
+      index.push(entry);
     }
+    arr = null;
   }
   sources.push({
     source: 'claude-web',
@@ -387,7 +445,9 @@ const OPENAI_ROOTS = [
   'D:\\projects\\SophiaEmergentAGI',
   'D:\\projects\\Archive',
   'D:\\Consolidated Exports\\01 ChatGPT exports',
+  'D:\\Users\\hanjo\\Downloads\\83e8151aeb26e50cb39201e14570df19210fd66063406fdc846622f0091bc31f-2026-08-24-18-48-06-303f8694a35b472f9227ef9f18874c87',
 ];
+const CHATGPT_FILE = /^conversations(-\d+)?\.json$/; // newer exports split the conversations into numbered parts
 const ACCOUNT_BY_HASH = { '29fd9696': 'hanjoyoutaku', '83e8151a': 'crystallizationculture', '92b1f199': 'hanjopurebuddha' };
 function accountFor(p) {
   const s = p.toLowerCase();
@@ -405,7 +465,7 @@ function findFiles(root, name, depth = 9, out = []) {
   for (const e of ls(root)) {
     const p = path.join(root, e.name);
     if (e.isDirectory()) { if (!/node_modules|\.git$/.test(e.name)) findFiles(p, name, depth - 1, out); }
-    else if (e.name === name) out.push(p);
+    else if (name instanceof RegExp ? name.test(e.name) : e.name === name) out.push(p);
   }
   return out;
 }
@@ -418,7 +478,8 @@ function partsText(content) {
   return '';
 }
 function ingestChatGPT() {
-  const files = [...new Set(OPENAI_ROOTS.flatMap(r => findFiles(r, 'conversations.json')))];
+  const files = [...new Set(OPENAI_ROOTS.flatMap(r => findFiles(r, CHATGPT_FILE)))];
+  ingestCodexTasks();
   const byHash = new Map();
   for (const f of files) {
     const st = fs.statSync(f); if (st.size < 3) continue;
@@ -491,13 +552,81 @@ function ingestChatGPT() {
   }
   sources.push({ source: 'chatgpt', location: OPENAI_ROOTS.join(' | '), status: 'ingested', conversations: n,
     files: files.length, uniqueFiles: byHash.size, perAccount,
-    note: 'Deduplicated by conversation id, keeping the copy with the most message nodes. Newest export on disk is Nov 2023.' });
+    note: 'Deduplicated by conversation id, keeping the copy with the most message nodes.' });
   log('chatgpt', n, 'unique conversations', perAccount);
+}
+
+// Codex tasks arrive inside a ChatGPT export as codex.json: [{id, title, turns:[{input_items, output_items}]}].
+function itemsText(items) {
+  const out = [];
+  const walk = x => {
+    if (x == null) return;
+    if (typeof x === 'string') { out.push(x); return; }
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (typeof x === 'object') {
+      if (typeof x.text === 'string') out.push(x.text);
+      else if (typeof x.content === 'string') out.push(x.content);
+      else if (x.content) walk(x.content);
+      else if (x.parts) walk(x.parts);
+    }
+  };
+  walk(items);
+  return out.join('\n').trim();
+}
+function ingestCodexTasks() {
+  const files = OPENAI_ROOTS.flatMap(r => findFiles(r, 'codex.json'));
+  let n = 0;
+  for (const f of files) {
+    let arr; try { arr = readJSON(f); } catch { continue; }
+    for (const task of Array.isArray(arr) ? arr : []) {
+      const turns = [];
+      for (const tr of task.turns || []) {
+        const t = iso(tr.created_at || tr.create_time);
+        const u = itemsText(tr.input_items); if (u) turns.push({ role: 'user', t, text: u });
+        const a = itemsText(tr.output_items); if (a) turns.push({ role: 'assistant', t, text: a });
+      }
+      if (!turns.length) continue;
+      index.push(saveConversation({ source: 'codex', model: 'codex', id: task.id, title: task.title, project: `codex:${accountFor(f) || 'unknown'}`, turns }));
+      n++;
+    }
+  }
+  sources.push({ source: 'codex', location: files.join(' | ') || 'codex.json inside a ChatGPT export', status: n ? 'ingested' : 'not-found', conversations: n,
+    note: 'Codex cloud tasks from the ChatGPT export. No local ~/.codex folder on this PC.' });
+  log('codex', n, 'tasks');
+}
+
+// ---------------------------------------------------------------- DeepSeek export (conversations.json with mapping -> message.fragments)
+function ingestDeepSeek() {
+  const roots = ['D:\\Work\\Sangha History\\exports\\deepseek'];
+  const files = roots.filter(exists).flatMap(r => findFiles(r, 'conversations.json', 3));
+  let n = 0;
+  for (const f of files) {
+    let arr; try { arr = readJSON(f); } catch { continue; }
+    for (const c of Array.isArray(arr) ? arr : []) {
+      const m = c.mapping || {};
+      const turns = []; let model = null;
+      const order = Object.values(m).filter(x => x.message).sort((a, b) => String(a.message.inserted_at).localeCompare(String(b.message.inserted_at)));
+      for (const node of order) {
+        const msg = node.message; if (msg.model) model = msg.model;
+        for (const fr of msg.fragments || []) {
+          if (!fr.content) continue;
+          const role = fr.type === 'REQUEST' ? 'user' : fr.type === 'RESPONSE' ? 'assistant' : 'system';
+          turns.push({ role, t: iso(msg.inserted_at), text: role === 'system' ? `[${fr.type}] ${fr.content}` : fr.content });
+        }
+      }
+      if (!turns.some(t => t.role === 'user')) continue;
+      index.push(saveConversation({ source: 'deepseek', model: model || 'deepseek', id: c.id, title: c.title, project: 'deepseek', started: iso(c.inserted_at), ended: iso(c.updated_at), turns }));
+      n++;
+    }
+  }
+  sources.push({ source: 'deepseek', location: roots.join(' | '), status: n ? 'ingested' : 'not-found', conversations: n,
+    note: 'Unpacked from deepseek_data-2026-09-04.zip in Downloads.' });
+  log('deepseek', n, 'conversations');
 }
 
 // ---------------------------------------------------------------- Smile Chat local receipts
 function ingestSmileReceipts() {
-  const dir = 'D:\\projects\\Smile-Prompt-Language\\Smile Chat\\Chat Receipts';
+  const dir = RECEIPTS_DIR;
   if (!exists(dir)) {
     sources.push({ source: 'smile-chat', location: dir, status: 'not-found', conversations: 0 });
     return;
@@ -532,6 +661,41 @@ function ingestSmileReceipts() {
   }
   sources.push({ source: 'smile-chat', location: dir, status: n ? 'ingested' : 'found-empty', conversations: n });
   log('smile-chat', n, 'receipts');
+}
+
+// ---------------------------------------------------------------- RuneLite panel chats (one to_ganapati.edn per character)
+function ingestRuneLite() {
+  const base = firstExisting([
+    path.join(HOME, 'Claude', 'Projects', 'V1CT0RY', 'V1CT0R10U5', 'osrs', 'tick_monitor'),
+    path.join(HOME, 'Claude', 'Projects', 'osrs', 'tick_monitor'),
+  ]);
+  const str = (line, key) => {
+    const m = line.match(new RegExp(`:${key} "((?:[^"\\\\]|\\\\.)*)"`));
+    if (!m) return '';
+    try { return JSON.parse(`"${m[1]}"`); } catch { return m[1]; }
+  };
+  let n = 0, asks = 0;
+  for (const d of ls(base)) {
+    if (!d.isDirectory() || !d.name.startsWith('live_')) continue;
+    const f = path.join(base, d.name, 'to_ganapati.edn');
+    if (!exists(f)) continue;
+    const day = iso(fs.statSync(f).mtime);
+    const turns = [];
+    for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const q = str(line, 'question'); if (!q) continue;
+      const tag = `[${str(line, 'at')} ${(line.match(/:kind :(\S+?)[,}\s]/) || [])[1] || ''} thread ${str(line, 'thread')}] `;
+      turns.push({ role: 'user', t: null, text: tag + q });
+      const a = str(line, 'answer'); if (a) turns.push({ role: 'assistant', t: null, text: a });
+      asks++;
+    }
+    if (!turns.length) continue;
+    index.push(saveConversation({ source: 'runelite-chat', model: 'runelite panel (claude / gemini / pi)', id: d.name, title: `RuneLite chat of ${d.name.slice(5)}`,
+      project: path.join(base, d.name), ended: day, turns, extra: { character: d.name.slice(5), timesAreClockOnly: true } }));
+    n++;
+  }
+  sources.push({ source: 'runelite-chat', location: `${base}\\live_*\\to_ganapati.edn`, status: n ? 'ingested' : 'not-found', conversations: n, askings: asks,
+    note: 'What was typed into each client chatbox or panel, with the reply. Lines carry a clock time only, no date. The Pi sessions of each client are under pi-session.' });
+  log('runelite-chat', n, 'characters,', asks, 'askings');
 }
 
 // ---------------------------------------------------------------- VS Code Copilot chat
@@ -630,9 +794,18 @@ function ingestOthers() {
   let gn = 0;
   for (const f of gemChats) {
     try {
-      const j = readJSON(f);
-      const turns = (j.messages || []).map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', t: iso(m.timestamp), text: typeof m.content === 'string' ? m.content : JSON.stringify(m.content) }));
-      if (turns.length) { index.push(saveConversation({ source: 'gemini-cli', model: 'gemini', id: j.sessionId || path.basename(f, '.json'), turns, project: j.projectHash })); gn++; }
+      // Newer Gemini CLI writes .jsonl: a header line, then {$set:{messages:[...]}} lines, the last one whole.
+      let j;
+      if (f.endsWith('.jsonl')) {
+        j = {};
+        for (const r of readLines(f)) { if (r.$set) Object.assign(j, r.$set); else if (r.sessionId) Object.assign(j, r); }
+      } else j = readJSON(f);
+      const gtext = c => typeof c === 'string' ? c : Array.isArray(c) ? c.map(p => typeof p === 'string' ? p : (p?.text || '')).join('\n') : JSON.stringify(c ?? '');
+      const turns = (j.messages || []).map(m => {
+        const text = gtext(m.content);
+        return { role: m.type === 'user' ? (/^<session_context>/.test(text.trimStart()) ? 'system' : 'user') : 'assistant', t: iso(m.timestamp), text };
+      });
+      if (turns.length) { index.push(saveConversation({ source: 'gemini-cli', model: 'gemini', id: j.sessionId || path.basename(f).replace(/\.jsonl?$/, ''), turns, project: path.basename(path.dirname(path.dirname(f))) })); gn++; }
     } catch {}
   }
   sources.push({ source: 'gemini-cli', location: gemRoots.join(' | '), status: gn ? 'ingested' : 'ready', conversations: gn,
@@ -723,8 +896,6 @@ function ingestOthers() {
   });
   log('pi-session', piCount, 'conversations');
   sources.push({ source: 'codex-cli', location: path.join(HOME, '.codex'), status: exists(path.join(HOME, '.codex')) ? 'found-unparsed' : 'not-found', conversations: 0 });
-  sources.push({ source: 'chatgpt-2024+', location: 'chatgpt.com account', status: 'needs-user-export', conversations: 0,
-    note: 'Newest ChatGPT export on disk is Nov 2023. See HOW-TO-EXPORT.md.' });
 }
 
 // ---------------------------------------------------------------- Drive docs (fetched by an agent into scratch)
@@ -768,6 +939,8 @@ const steps = {
   harvests: ingestHarvests,
   claudeweb: ingestClaudeWeb,
   chatgpt: ingestChatGPT,
+  deepseek: ingestDeepSeek,
+  runelite: ingestRuneLite,
   smile: ingestSmileReceipts,
   copilot: ingestCopilot,
   others: ingestOthers,
@@ -778,12 +951,10 @@ for (const [k, fn] of Object.entries(steps)) if (want(k)) { const t0 = Date.now(
 // Merge with previous entries for sources not re-run.
 const ranSources = new Set(sources.map(s => s.source));
 const ranConvSources = new Set(index.map(c => c.source));
-const finalIndex = [...prevIndex.filter(c => !ranConvSources.has(c.source) && !ranSources.has(c.source)), ...index];
+const newFiles = new Set(index.map(c => c.file));
+const finalIndex = [...prevIndex.filter(c => !newFiles.has(c.file)), ...index];
 const finalSources = [...prevSources.filter(s => !ranSources.has(s.source)), ...sources];
 finalIndex.sort((a, b) => String(a.started).localeCompare(String(b.started)));
-// Drop conversation files no longer in the index (only files this script writes).
-const keep = new Set(finalIndex.map(c => c.file));
-if (!only.length) for (const f of fs.readdirSync(CONV_DIR)) if (!keep.has(f)) fs.unlinkSync(path.join(CONV_DIR, f));
 const bySource = {};
 for (const c of finalIndex) bySource[c.source] = (bySource[c.source] || 0) + 1;
 writeJSON(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, bySource, conversations: finalIndex });

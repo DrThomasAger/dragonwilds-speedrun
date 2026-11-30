@@ -9,7 +9,8 @@ export function exists(p) { try { fs.accessSync(p); return true; } catch { retur
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const HAS_D = exists('D:\\');
 export const TEMP_ROOT = process.env.SMILE_TEMP || (HAS_D ? 'D:\\claude-temp' : path.join(ROOT, '.tmp'));
-export const OUT = path.join(ROOT, 'data', 'kb', 'agents');
+// SANGHA_KB_OUT names the store folder on a PC where this repo is not on D:.
+export const OUT = process.env.SANGHA_KB_OUT || (exists('D:\\Work\\Sangha History\\agents') ? 'D:\\Work\\Sangha History\\agents' : path.join(ROOT, 'data', 'kb', 'agents'));
 export const CONV_DIR = path.join(OUT, 'conversations');
 export const SCRATCH = path.join(TEMP_ROOT, 'agents');
 export const HOME = process.env.USERPROFILE || process.env.HOME || 'C:\\Users\\Hanjo';
