@@ -1,0 +1,12 @@
+{
+ "id": "15yQboVdyR0",
+ "url": "https://www.youtube.com/watch?v=15yQboVdyR0",
+ "reviewedAt": "2026-12-03T08:13:59.680Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "deferred",
+ "error": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
+ "rateLimited": true,
+ "botBlock": true,
+ "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles"
+}
