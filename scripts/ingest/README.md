@@ -82,7 +82,9 @@ Or, in a second terminal: `bb -e '(babashka.process/shell "node scripts/ingest/t
 `.github/workflows/ingest.yml` runs hourly at :43 and on demand. It runs speedrun,
 reddit, youtube and discord (Discord only does something if the `DISCORD_BOT_TOKEN`
 secret is set). It commits `data/kb/raw`, then pushes to `main` and `gh-pages`. Each run
-makes at most `INGEST_YT_MAX=60` yt-dlp calls. YouTube often asks GitHub runners to
+makes at most `INGEST_YT_MAX=60` yt-dlp calls. Until 2026-11-05 the YouTube step did nothing on CI. `run-all` handed its own
+`--only=speedrun,reddit,youtube,discord` to `youtube.mjs`, which read the four source names
+as video ids. Since the fix it tracks every video (804 on 2026-12-03). YouTube often asks GitHub runners to
 "Sign in to confirm you're not a bot". When that happens the video is not marked failed:
 it is backed off (45 min, doubling up to 24 h, `retryAfter` in `_state.json`; the review
 pipeline does the same) and retried by a later run. The YouTube step logs the error
