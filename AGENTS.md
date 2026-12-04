@@ -48,3 +48,8 @@ Files the bridge already follows are read from their end, so history is never re
 - Never write to the C: drive on Hanjo's PC. Temp files and caches go under `D:\claude-temp`.
 - Nothing aimed at the OSRS client may run heavy work on its client thread. Read what the OSRS aids already write to files (`tick_monitor\live_<name>\...`) and leave the client alone. The OSRS project's own `CLAUDE.md` holds the full rules.
 - Private data stays in the private vault (see `CLAUDE.md`). Never copy it into this public repo.
+
+## Open
+
+- The bridge's live tails (`scripts/bridge.clj`, merged 2026-11-05 in pull request #1) were checked by reading only. Babashka could not be installed in the cloud session that wrote them. The first agent with `bb` on Hanjo's PC runs `bb lab`, appends a line to `data/kb/raw/ingest-log.jsonl`, and confirms it reaches `GET /api/feed` and that `/api/status` shows `tails`. A fault found there gets fixed in `scripts/bridge.clj`.
+- On GitHub's runners YouTube now asks "confirm you're not a bot" on every hourly run, so the CI YouTube step stops after two videos (`last-run.json` of 2026-12-03: 804 tracked, 0 new, 2 bot-blocked). New YouTube transcripts and comments come only from a local run: `node scripts/ingest/run-all.mjs --only=youtube` on the PC.
