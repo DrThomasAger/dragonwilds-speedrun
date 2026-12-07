@@ -1,60 +1,60 @@
 {
- "at": "2026-12-06T15:57:32.544Z",
+ "at": "2026-12-07T20:12:04.365Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-06T15:57:19.114Z",
+   "at": "2026-12-07T20:11:51.625Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-06T15:57:20.106Z",
+   "at": "2026-12-07T20:11:52.546Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-06T15:57:21.041Z",
+   "at": "2026-12-07T20:11:53.597Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-06T15:57:22.123Z",
+   "at": "2026-12-07T20:11:54.533Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-06T15:57:23.136Z",
+   "at": "2026-12-07T20:11:55.656Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-06T15:57:24.082Z",
+   "at": "2026-12-07T20:11:56.598Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-06T15:57:25.165Z",
+   "at": "2026-12-07T20:11:57.561Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-06T15:57:26.212Z",
+   "at": "2026-12-07T20:11:58.562Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-06T15:57:27.344Z",
+   "at": "2026-12-07T20:11:59.571Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-06T15:57:28.306Z",
+   "at": "2026-12-07T20:12:00.537Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-06T15:57:29.463Z",
+   "at": "2026-12-07T20:12:01.558Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-06T15:57:30.516Z",
+   "at": "2026-12-07T20:12:02.508Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-06T15:57:31.624Z",
+   "at": "2026-12-07T20:12:03.516Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-06T15:57:32.544Z",
+   "at": "2026-12-07T20:12:04.365Z",
    "n": 20
   }
  },
@@ -1867,7 +1867,8 @@
     "kuldra raid 1.0.1.2",
     "kuldra raid full run",
     "kuldra raid solo",
-    "dragonwilds raid speedrun"
+    "dragonwilds raid speedrun",
+    "kuldra raid gameplay"
    ],
    "title": "ISLAND HOPPING // BROKEN 6:58 UNPATCHED KULDRA SPEEDRUN",
    "duration": 468,
@@ -2890,6 +2891,18 @@
    "title": "How to \"Skip\" Regions in Runescape Dragonwilds 1.0",
    "author": "ShadowStalkerTM",
    "duration": 1065
+  },
+  "nJv6CTlftlk": {
+   "id": "nJv6CTlftlk",
+   "firstSeen": "2026-12-07T20:11:55.656Z",
+   "queries": [
+    "scorned wilderness raid",
+    "dragonwilds kuldra first kill",
+    "dragonwilds raid speedrun"
+   ],
+   "title": "Scorned Wilderness Speedrun Version 1.0 | RuneScape Dragonwilds (FINAL BOSS SPOILERS)",
+   "author": "Good Old Days Gaming",
+   "duration": 2430
   }
  }
 }
