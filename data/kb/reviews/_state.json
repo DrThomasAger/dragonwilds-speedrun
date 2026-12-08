@@ -1577,11 +1577,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-02T03:32:14.504Z",
+   "deferredAt": "2026-12-08T19:02:43.029Z",
    "lastError": "ERROR: [youtube] 5u3CQ034wSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)",
-   "botBlocks": 14,
-   "retryAfter": "2026-12-03T03:32:14.504Z"
+   "botBlocks": 15,
+   "retryAfter": "2026-12-09T19:02:43.029Z"
   },
   "45256p4Dnt8": {
    "status": "deferred",
@@ -1597,11 +1597,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-11-28T15:49:38.372Z",
-   "lastError": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "deferredAt": "2026-12-08T19:02:44.703Z",
+   "lastError": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you're human. This helps protect our community from bots. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
    "title": "RuneScape: Dragonwilds_Kuldra Solo",
-   "botBlocks": 10,
-   "retryAfter": "2026-11-29T15:49:38.372Z"
+   "botBlocks": 11,
+   "retryAfter": "2026-12-09T19:02:44.703Z"
   },
   "9_Y197bPwA4": {
    "status": "deferred",
@@ -1610,9 +1610,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] 9_Y197bPwA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape: Dragonwilds - Agility Update (Gold Medal Run, All Course Locations, & Scorned Wilderness)",
-   "botBlocks": 1,
-   "retryAfter": "2026-11-28T16:34:40.130Z",
-   "deferredAt": "2026-11-28T15:49:40.130Z"
+   "deferredAt": "2026-12-08T19:02:44.791Z",
+   "botBlocks": 2,
+   "retryAfter": "2026-12-08T20:32:44.791Z"
   },
   "Adf65cHhKwk": {
    "status": "error",
@@ -1909,11 +1909,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-07T20:12:05.852Z",
+   "deferredAt": "2026-12-08T19:02:43.110Z",
    "lastError": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles",
-   "botBlocks": 5,
-   "retryAfter": "2026-12-08T08:12:05.852Z"
+   "botBlocks": 6,
+   "retryAfter": "2026-12-09T19:02:43.110Z"
   }
  }
 }

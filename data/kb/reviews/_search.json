@@ -1,60 +1,60 @@
 {
- "at": "2026-12-07T20:12:04.365Z",
+ "at": "2026-12-08T19:02:41.424Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-07T20:11:51.625Z",
+   "at": "2026-12-08T19:02:28.353Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-07T20:11:52.546Z",
+   "at": "2026-12-08T19:02:29.436Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-07T20:11:53.597Z",
+   "at": "2026-12-08T19:02:30.461Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-07T20:11:54.533Z",
+   "at": "2026-12-08T19:02:31.535Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-07T20:11:55.656Z",
+   "at": "2026-12-08T19:02:32.484Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-07T20:11:56.598Z",
+   "at": "2026-12-08T19:02:33.533Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-07T20:11:57.561Z",
+   "at": "2026-12-08T19:02:34.467Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-07T20:11:58.562Z",
+   "at": "2026-12-08T19:02:35.513Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-07T20:11:59.571Z",
+   "at": "2026-12-08T19:02:36.558Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-07T20:12:00.537Z",
+   "at": "2026-12-08T19:02:37.559Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-07T20:12:01.558Z",
+   "at": "2026-12-08T19:02:38.557Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-07T20:12:02.508Z",
+   "at": "2026-12-08T19:02:39.528Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-07T20:12:03.516Z",
+   "at": "2026-12-08T19:02:40.517Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-07T20:12:04.365Z",
+   "at": "2026-12-08T19:02:41.424Z",
    "n": 20
   }
  },
@@ -518,7 +518,8 @@
     "dragonwilds kuldra skip",
     "kuldra raid gameplay",
     "scorned wilderness raid",
-    "scorned wilderness solo"
+    "scorned wilderness solo",
+    "dragonwilds raid full run"
    ],
    "title": "How to SKIP Kuldra Raid and Boss Fight Runescape Dragonwilds",
    "duration": 695,
@@ -857,7 +858,8 @@
    "queries": [
     "scorned wilderness raid",
     "scorned wilderness walkthrough",
-    "scorned wilderness solo"
+    "scorned wilderness solo",
+    "dragonwilds raid full run"
    ],
    "title": "Runescape Dragonwilds Scorned Wilderness Raid Cheese [7 MINUTE RAIDS]",
    "author": "Cow Wizard",
@@ -1312,7 +1314,8 @@
     "scorned wilderness walkthrough",
     "scorned wilderness raid",
     "dragonwilds kuldra first kill",
-    "scorned wilderness full run"
+    "scorned wilderness full run",
+    "dragonwilds raid full run"
    ],
    "title": "Complete Regicide Quest Walkthrough in Runescape Dragonwilds",
    "author": "MetaForge",
@@ -2521,7 +2524,8 @@
    "id": "6dmD97ijTyk",
    "firstSeen": "2026-11-20T15:45:06.232Z",
    "queries": [
-    "kuldra speedrun"
+    "kuldra speedrun",
+    "dragonwilds raid speedrun"
    ],
    "title": "RUNESCAPE DRAGONWILDS : FINAL KULDRA BOSS FIGHT SPEEDRUN! Defeated in UNDER 30 MINUTES!",
    "author": "808Stat3",
@@ -2696,9 +2700,10 @@
    "firstSeen": "2026-11-27T16:58:25.296Z",
    "queries": [
     "kuldra raid full run",
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "dragonwilds raid full run"
    ],
-   "title": "How to Actually Full Clear Kuldra Raid Guide (No Skips) ",
+   "title": "How to Actually Full Clear Kuldra Raid Guide (No Skips) | RuneScape DragonWilds ",
    "author": "Gol D RS",
    "duration": 1105
   },
@@ -2903,6 +2908,36 @@
    "title": "Scorned Wilderness Speedrun Version 1.0 | RuneScape Dragonwilds (FINAL BOSS SPOILERS)",
    "author": "Good Old Days Gaming",
    "duration": 2430
+  },
+  "EcREmH-iD9Y": {
+   "id": "EcREmH-iD9Y",
+   "firstSeen": "2026-12-08T19:02:32.484Z",
+   "queries": [
+    "scorned wilderness raid"
+   ],
+   "title": "RuneScape Dragonwilds | Cataclysm Keep & Kuldra's Sanctum – Part 3 Raid Guide",
+   "author": "EpochOG Gaming ",
+   "duration": 1309
+  },
+  "EtQ2rAak8EA": {
+   "id": "EtQ2rAak8EA",
+   "firstSeen": "2026-12-08T19:02:32.484Z",
+   "queries": [
+    "scorned wilderness raid"
+   ],
+   "title": "DAY ONE Scorned Wilderness Raid (First Area) - RuneScape Dragonwilds",
+   "author": "Guthy Gang",
+   "duration": 1511
+  },
+  "Y8cSZoBuHT0": {
+   "id": "Y8cSZoBuHT0",
+   "firstSeen": "2026-12-08T19:02:34.467Z",
+   "queries": [
+    "dragonwilds kuldra first kill"
+   ],
+   "title": "RuneScape: Dragonwilds 1.1 Update - Luminance | Elven Quest, Prayer Skill and Building Kit",
+   "author": "RuneScape: Dragonwilds",
+   "duration": 517
   }
  }
 }
