@@ -8,6 +8,7 @@ import { StringDecoder } from 'node:string_decoder';
 import {
   OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation,
 } from './lib.mjs';
+import { readWorkspaces } from './antigravity-workspaces.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -727,7 +728,10 @@ function ingestCopilot() {
 }
 
 // ---------------------------------------------------------------- Antigravity IDE & CLI / Gemini CLI / Cursor / LM Studio
-function parseAntigravityTranscript(tfile, convId, surface) {
+// ws is the folder and title Antigravity recorded for the conversation in conversation_summaries.db, when it did.
+// The conversation is filed under that folder, as a Claude Code conversation is filed under its cwd, and under the
+// surface name where no folder was recorded (22 of 326 on 2026-12-08).
+function parseAntigravityTranscript(tfile, convId, surface, ws = null) {
   const rows = readLines(tfile);
   const turns = [];
   const tools = {};
@@ -755,10 +759,10 @@ function parseAntigravityTranscript(tfile, convId, surface) {
     source: surface,
     model: 'gemini-antigravity',
     id: convId,
-    title: (firstUser?.text || convId).slice(0, 80),
-    project: surface,
+    title: (ws?.title || firstUser?.text || convId).slice(0, 80),
+    project: ws?.folder || surface,
     turns,
-    extra: { tools },
+    extra: ws?.folder ? { tools, workspace: ws.folder } : { tools },
   };
 }
 
@@ -769,15 +773,17 @@ function ingestOthers() {
     { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
   ];
   let agCount = 0;
+  let agNamed = 0;
   for (const { dir, surface } of agBrainDirs) {
+    const workspaces = readWorkspaces(path.dirname(dir));
     for (const d of ls(dir)) {
       if (!d.isDirectory()) continue;
       const tf = path.join(dir, d.name, '.system_generated', 'logs', 'transcript_full.jsonl');
       const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
       const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
       if (!useFile) continue;
-      const conv = parseAntigravityTranscript(useFile, d.name, surface);
-      if (conv) { index.push(saveConversation(conv)); agCount++; }
+      const conv = parseAntigravityTranscript(useFile, d.name, surface, workspaces.get(d.name));
+      if (conv) { index.push(saveConversation(conv)); agCount++; if (conv.extra.workspace) agNamed++; }
     }
   }
   sources.push({
@@ -785,8 +791,9 @@ function ingestOthers() {
     location: agBrainDirs.map(x => x.dir).join(' ; '),
     status: agCount ? 'ingested' : 'found-empty',
     conversations: agCount,
+    note: `${agNamed} filed under the workspace folder recorded in conversation_summaries.db, the rest under the surface name.`,
   });
-  log('antigravity', agCount, 'conversations');
+  log('antigravity', agCount, 'conversations,', agNamed, 'under their workspace folder');
 
   // Gemini CLI
   const gemRoots = [path.join(HOME, '.gemini', 'tmp'), 'D:\\claude-temp\\gemini-tmp', path.join('D:\\claude-temp', '.gemini', 'tmp')];
