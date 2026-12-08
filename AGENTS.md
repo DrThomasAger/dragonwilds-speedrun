@@ -2,6 +2,8 @@
 
 This file is for every AI agent that works here, from any vendor (Claude, Gemini, Codex, Copilot, Cursor, local models). `CLAUDE.md` and `GEMINI.md` point here. Read it before reading or adding data.
 
+INHERITANCE.md holds what the files leave unsaid (where Hanjo is in the game, how the live site keeps up, the Aero kit, the Blog, the Raid Lab Guide); read it in full when inheriting this project. CONNECTION.md says what another project can take from here.
+
 ## The real-time data interface (the live feed)
 
 Live data goes in and out of the Raid Lab through one interface, the **bridge** (`scripts/bridge.clj`). It runs on Hanjo's PC with `bb lab` (or `npm run lab`) and listens only on `127.0.0.1:5180`. The public GitHub Pages site has no bridge.

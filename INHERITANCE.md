@@ -1,0 +1,49 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Inheritance of the Dragonwilds Raid Lab (-:
+
+    (: How to read this (:
+        This holds what the files themselves leave unsaid, gathered by the instance that built Start here, the Blog section, the Aero kit and the Raid Lab Guide between 4 and 14 November 2026. README.md says what every page does and AGENTS.md holds the live feed and the rules for every agent; read both alongside this. Each part below names the files it speaks about, so the code is read from there.
+    :) End how to read this :) thank you
+
+    (: Where Hanjo is in the game (:
+        Hanjo plays two worlds, a normal one and a Creative one with every skill and recipe unlocked. He skipped the tutorial, which places the Wise Old Man in Bramblemead Village, on the first floor of the ruined building at the far north-east end of the village, and he stood there talking to him when this work began. Every guide begins from the place he names, and Start here asks "Where are you now?" for that reason.
+        The way from the village to the raid, read from the Dragonwilds wiki, runs north into the Whispering Swamp, out of its eastern side through King's Pass into Ghornfell, across the Fractured Plains to Velgar's Rise at their centre, and north-west of it to the Dragon Gate. On a normal world the gate opens once Icthlarin's Little Helper is complete. Whether it opens on a Creative world is written nowhere on the wiki, so it is found by walking there.
+    :) End where Hanjo is in the game :) Many blessings
+
+    (: How the live site keeps up with main (:
+        The hourly jobs push with the repository's own token, and such a push starts no workflow run, so for a time the live site held an eleven-hour-old copy. Publish site now also runs whenever Patch notes, Knowledge-base ingest or Raid source review completes, and it checks out main each time (.github/workflows/publish.yml). When the live site looks old, gh-pages is compared with main and Publish site is started by hand.
+        Work reaches the live site by merging the working branch into main and pushing main. Hanjo asked for that merge on 4 November with the words "u merge", and every finished piece since went the same way.
+    :) End how the live site keeps up with main :) Warm thanks
+
+    (: The Aero kit and its binding (:
+        aero/ is a kit for any website and knows nothing of this app; css/aero-app.css binds the Raid Lab's own classes to it and is the worked example for a site that already has a look. Read aero/README.md, and open aero/index.html to see every class.
+        Four things in it came from watching it render. Gradient lettering takes its depth from filter drop-shadow, since a text shadow shows through transparent letters. A card carries its tilt transform only while a finger or pointer leans on it, which keeps anything fixed inside it in place. The sea moves with device tilt and never with scrolling, which keeps its edge soft. The dolphins leap on keyframed arcs inside a pod that mirrors as a whole, which keeps them upright in both directions.
+        Frutiger itself is a licensed Linotype face, so the font list asks for Frutiger, then Avenir Next and Avenir, then Segoe UI, then Hind from Google Fonts.
+        Hanjo's earlier Aero styles and the Ghost theme live on his PC, at C:\Users\hanjo\Claude\Projects\Ghost Trial\site\content\themes\blog-template and C:\Users\hanjo\Claude\Projects\Blog Template, according to drthomasager.com's INHERITANCE.md. They reach this repository through aero/incoming, by his upload on GitHub or by a session on his PC pushing them, and are then folded into aero/.
+    :) End the Aero kit and its binding :) Thank you kindly
+
+    (: The Blog and the Blog Template (:
+        The Blog section reads content/blog/ghost-import.json, the same file Ghost imports. A post's part of the series is its public Ghost tag that carries a description, which separates the seven pillar tags from the keyword tags.
+        aero/blog-template.css is a copy of the Blog Template from DrThomasAger/drthomasager.com, scoped to article.bt, and node aero/blog-template-sync.mjs makes it again from that repository whenever the template grows.
+    :) End the Blog and the Blog Template :) With gratitude
+
+    (: The Raid Lab Guide (:
+        guide/Raid Lab Guide.smile is the whole app and the way into the raid written as a Smile prompt for the Gemini app, pasted as a Gem's instructions or as a first message, answering on whichever model the picker holds. Start here copies it in one tap. Its role stays nameless because Hanjo's Gemini personal instructions carry the Agent of Reciprocity name tag. A later session placed Smile frontmatter at its head. When a page, a step or a skip changes, the guide changes with it.
+    :) End the Raid Lab Guide :) thank you
+
+    (: Reaching what lives on his PC (:
+        A cloud session reads his PC through a folder he shares with Remote Control, or through a Claude session already running on his PC. A message from a cloud session into a session on his PC is carried once he answers a trust card in person on a trusted device, and the permission check of this session asked for his approval before that. His own GitHub upload page carries files across with no session at all: https://github.com/DrThomasAger/dragonwilds-speedrun/upload/main/aero/incoming.
+        The finishing check that flags unverified commits reads every clone in the container, including read-only copies of his other repositories. A read-only copy is set level with its origin with git reset --hard origin/main, and his history on GitHub stays as he made it.
+    :) End reaching what lives on his PC :) Many blessings
+
+    (: His words that shaped this work (:
+        His requests for the Aero kit are kept verbatim at the end of aero/README.md, and his request for the guide at the end of the guide. These came alongside them.
+
+        > get the dragonwilds speedrunnwith sll worlds app up for me on mobile comprehensive
+        > im at bramblemead village talking to wise old man. i need from there how to get myself setup into an ez speedrun loop of refinement using the app.
+        > add to the website a step by step
+        > confused. i slready tslked ro old man and skipped tutorial. this isnt accurste to my reporting of whee einsm. also xhsnge style to reusable futiger aero dtyles
+        > u merge
+    :) End his words that shaped this work :) Warm thanks
+
+:-) End Inheritance of the Dragonwilds Raid Lab :-) So much gratitude for carrying the lab onward

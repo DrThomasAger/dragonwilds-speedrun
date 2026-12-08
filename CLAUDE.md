@@ -1,3 +1,6 @@
+## Inheritance
+Inheriting this project: read INHERITANCE.md in full. Taking something from it for another project: read CONNECTION.md.
+
 ## Private vault
 Private data (accounts, agent conversations, registers, encrypted secrets) lives in the PRIVATE repo
 DrThomasAger/sangha-vault, cloned at `D:\labyrinth\Github\sangha-vault`.
