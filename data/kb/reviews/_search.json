@@ -1,60 +1,60 @@
 {
- "at": "2026-12-09T21:42:13.344Z",
+ "at": "2026-12-10T23:31:43.270Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-09T21:41:57.868Z",
+   "at": "2026-12-10T23:31:32.341Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-09T21:41:58.923Z",
+   "at": "2026-12-10T23:31:33.152Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-09T21:41:59.916Z",
+   "at": "2026-12-10T23:31:34.120Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-09T21:42:01.230Z",
+   "at": "2026-12-10T23:31:35.027Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-09T21:42:02.552Z",
+   "at": "2026-12-10T23:31:36.006Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-09T21:42:03.536Z",
+   "at": "2026-12-10T23:31:36.834Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-09T21:42:04.555Z",
+   "at": "2026-12-10T23:31:37.627Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-09T21:42:05.684Z",
+   "at": "2026-12-10T23:31:38.429Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-09T21:42:06.823Z",
+   "at": "2026-12-10T23:31:39.193Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-09T21:42:08.128Z",
+   "at": "2026-12-10T23:31:39.972Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-09T21:42:09.181Z",
+   "at": "2026-12-10T23:31:40.741Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-09T21:42:10.187Z",
+   "at": "2026-12-10T23:31:41.622Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-09T21:42:11.650Z",
+   "at": "2026-12-10T23:31:42.558Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-09T21:42:13.344Z",
+   "at": "2026-12-10T23:31:43.270Z",
    "n": 20
   }
  },
@@ -171,7 +171,8 @@
     "dragonwilds raid speedrun"
    ],
    "title": "How to Beat Kuldra - Complete Raid Guide | Dragonwilds 1.0",
-   "duration": 1236
+   "duration": 1236,
+   "author": "SuperStooob"
   },
   "bJQqgsf2ikk": {
    "id": "bJQqgsf2ikk",
@@ -232,7 +233,8 @@
     "dragonwilds kuldra skip"
    ],
    "title": "(Patched - New Vid on Channel) Every Kuldra Skip Explained – Sub 10 Min Raid Guide | RS Dragonwilds",
-   "duration": 1074
+   "duration": 1074,
+   "author": "SamFPlays"
   },
   "OkRnmVbspdw": {
    "id": "OkRnmVbspdw",
@@ -323,8 +325,7 @@
     "kuldra speedrun"
    ],
    "title": "Runescape: Dragonwilds: Scorned Wilderness Speedrun - 12 Minutes *UNPATCHED*",
-   "duration": 527,
-   "author": "ShutUpJakob"
+   "duration": 527
   },
   "v08OscNsOEM": {
    "id": "v08OscNsOEM",
@@ -378,7 +379,8 @@
     "dragonwilds kuldra first kill"
    ],
    "title": "RuneScape Dragonwilds Kuldra Raid FULL RUN | With Time stamps",
-   "duration": 2860
+   "duration": 2860,
+   "author": "J4Y2G00D"
   },
   "iu2SL4oyZFQ": {
    "id": "iu2SL4oyZFQ",
@@ -393,7 +395,8 @@
     "kuldra raid gameplay"
    ],
    "title": "(Patched - New Vid on Channel) Sub 10 Min Full Kuldra Run – Follow Along | RuneScape Dragonwilds",
-   "duration": 594
+   "duration": 594,
+   "author": "SamFPlays"
   },
   "ErDIfiEPyVo": {
    "id": "ErDIfiEPyVo",
@@ -407,7 +410,8 @@
     "kuldra raid gameplay"
    ],
    "title": "Runescape Dragonwilds Kuldra Raid solo World Record?[13:30]",
-   "duration": 860
+   "duration": 860,
+   "author": "SeeThrough "
   },
   "Ukpwi_w-VcE": {
    "id": "Ukpwi_w-VcE",
@@ -420,7 +424,8 @@
     "kuldra raid gameplay"
    ],
    "title": "Kuldra Duo World Record (8:31) | Dragonwilds 1.0 release",
-   "duration": 604
+   "duration": 604,
+   "author": "Special_Atks"
   },
   "w4zztfeqroc": {
    "id": "w4zztfeqroc",
@@ -499,7 +504,8 @@
     "dragonwilds kuldra first kill"
    ],
    "title": "(Patched - New Vid on Channel) 13 Min Full Kuldra Run – Follow Along | RuneScape Dragonwilds",
-   "duration": 790
+   "duration": 790,
+   "author": "SamFPlays"
   },
   "n5c1j3MJ44c": {
    "id": "n5c1j3MJ44c",
@@ -517,7 +523,8 @@
     "dragonwilds raid full run"
    ],
    "title": "How to SKIP Kuldra Raid and Boss Fight Runescape Dragonwilds",
-   "duration": 695
+   "duration": 695,
+   "author": "Jonnny Five"
   },
   "1NfTq_kvj7k": {
    "id": "1NfTq_kvj7k",
@@ -637,7 +644,8 @@
     "dragonwilds kuldra skip"
    ],
    "title": "[23 min] RuneScape Dragonwilds Raid 1 Full Run patch 1.0.1 (Heart skip and Poison skip)",
-   "duration": 1382
+   "duration": 1382,
+   "author": "loopuleasa"
   },
   "0QX-lwBsTzs": {
    "id": "0QX-lwBsTzs",
@@ -669,7 +677,8 @@
     "scorned wilderness solo",
     "kuldra raid gameplay",
     "dragonwilds kuldra skip",
-    "kuldra raid full run"
+    "kuldra raid full run",
+    "dragonwilds kuldra first kill"
    ],
    "title": "Runescape Dragonwilds | Kuldra Solo Walkthrough",
    "duration": 1020,
@@ -710,7 +719,8 @@
     "kuldra raid full run"
    ],
    "title": "The Kuldra \"raid\" in Runescape: Dragonwilds was really bad... and it hurts",
-   "duration": 1708
+   "duration": 1708,
+   "author": "Psychodeum"
   },
   "4C-7swCHEes": {
    "id": "4C-7swCHEes",
@@ -771,7 +781,8 @@
     "kuldra raid gameplay"
    ],
    "title": "Runescape: Dragonwilds Kuldra Whole Raid World Record Speedrun 2 Man {WR: 09:48}",
-   "duration": 627
+   "duration": 627,
+   "author": "RandomGuy"
   },
   "q8YOiM8HO6U": {
    "id": "q8YOiM8HO6U",
@@ -780,7 +791,8 @@
     "dragonwilds raid full run"
    ],
    "title": "Runescape Dragonwilds: 100 Hours Later",
-   "duration": 1057
+   "duration": 1057,
+   "author": "Protoxx"
   },
   "wTx2LFpY3fY": {
    "id": "wTx2LFpY3fY",
@@ -853,7 +865,6 @@
     "dragonwilds raid full run"
    ],
    "title": "Runescape Dragonwilds Scorned Wilderness Raid Cheese [7 MINUTE RAIDS]",
-   "author": "Cow Wizard",
    "duration": 890
   },
   "cA6J1J5s9X0": {
@@ -987,7 +998,8 @@
     "kuldra raid full run"
    ],
    "title": "RuneScape Dragonwilds 1.0 - Kuldra Is EASY! Raid Boss Guide",
-   "duration": 587
+   "duration": 587,
+   "author": "Kodeations"
   },
   "dx1B3GZw_f4": {
    "id": "dx1B3GZw_f4",
@@ -1092,7 +1104,8 @@
    "firstSeen": "2026-11-03T06:48:57.092Z",
    "queries": [
     "kuldra raid solo",
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "kuldra raid full run"
    ],
    "title": "Runescape: Dragonwilds - KULDRA SOLO RAID",
    "duration": 750,
@@ -1123,7 +1136,8 @@
     "kuldra raid full run"
    ],
    "title": "I Broke the New Dragonwilds Raid | Kuldra Guide + Tricks",
-   "duration": 684
+   "duration": 684,
+   "author": "CrossRSDW"
   },
   "k_7p7bT-1tE": {
    "id": "k_7p7bT-1tE",
@@ -1169,7 +1183,8 @@
     "dragonwilds kuldra first kill"
    ],
    "title": "RuneScape Dragonwilds: Best Current Resource Farm & Raid Skips",
-   "duration": 318
+   "duration": 318,
+   "author": "Primitive Nomad"
   },
   "oK0_U_I40DY": {
    "id": "oK0_U_I40DY",
@@ -1228,7 +1243,8 @@
     "kuldra speedrun"
    ],
    "title": " Fastest Kuldra Run Runescape Dragonwilds post Patch 1.0.1 Raid skips!",
-   "duration": 669
+   "duration": 669,
+   "author": "That's So Wild Gaming"
   },
   "p1i-tSCqRAA": {
    "id": "p1i-tSCqRAA",
@@ -1241,7 +1257,8 @@
     "dragonwilds raid full run"
    ],
    "title": "RuneScape: Dragonwilds speed run Kuldra raid",
-   "duration": 893
+   "duration": 893,
+   "author": "Rhyno93"
   },
   "SrXo70-eOLg": {
    "id": "SrXo70-eOLg",
@@ -1306,7 +1323,6 @@
     "dragonwilds raid full run"
    ],
    "title": "Complete Regicide Quest Walkthrough in Runescape Dragonwilds",
-   "author": "MetaForge",
    "duration": 4678
   },
   "zl7R_N-vByw": {
@@ -1317,7 +1333,8 @@
     "kuldra raid 1.0.1.2"
    ],
    "title": "Good job jagex you really fixed Kuldra skip !",
-   "duration": 45
+   "duration": 45,
+   "author": "Vytautas Balnis"
   },
   "JuuIF0BeGaE": {
    "id": "JuuIF0BeGaE",
@@ -1493,7 +1510,8 @@
     "dragonwilds raid full run"
    ],
    "title": "RuneScape Dragonwilds 1.0 - Slaying Kuldra! The New Raid!",
-   "duration": 14765
+   "duration": 14765,
+   "author": "Kodeations"
   },
   "FAhMipbG7FQ": {
    "id": "FAhMipbG7FQ",
@@ -1607,7 +1625,8 @@
     "kuldra raid gameplay"
    ],
    "title": "Runescape Dragonwilds Kuldra Raid 4:14 Glitched Any%",
-   "duration": 270
+   "duration": 270,
+   "author": "Lobsters"
   },
   "z8pDoP0_l9U": {
    "id": "z8pDoP0_l9U",
@@ -2026,7 +2045,8 @@
     "dragonwilds kuldra skip"
    ],
    "title": "RuneScape Dragonwilds: Solo Kuldra - No Skips (Scorned Wilderness Raid)",
-   "duration": 908
+   "duration": 908,
+   "author": "Trance"
   },
   "5H1qeuGib4Q": {
    "id": "5H1qeuGib4Q",
@@ -2171,7 +2191,8 @@
     "dragonwilds raid full run"
    ],
    "title": "Runescape Dragonwilds Kuldra raid Speed Run!!!",
-   "duration": 1566
+   "duration": 1566,
+   "author": "Daily"
   },
   "6GIH7GDqgKU": {
    "id": "6GIH7GDqgKU",
@@ -2942,6 +2963,46 @@
    "title": "Runescape Dragonwilds - 1.0.1 New Movement Tech - Infinite Double Jump",
    "author": "Dotxy",
    "duration": 45
+  },
+  "rsvxp-hf_xQ": {
+   "id": "rsvxp-hf_xQ",
+   "firstSeen": "2026-12-10T23:31:32.341Z",
+   "queries": [
+    "scorned wilderness full run",
+    "scorned wilderness raid"
+   ],
+   "title": "3 NEW Sanguine Urns in Scorned Wilderness | +30 HP – RuneScape Dragonwilds",
+   "duration": 188
+  },
+  "axzBfsSAPVg": {
+   "id": "axzBfsSAPVg",
+   "firstSeen": "2026-12-10T23:31:33.152Z",
+   "queries": [
+    "kuldra raid full run"
+   ],
+   "title": "Runescape Dragonwilds Part 39 |  5 Headed Elemental Dragon Kuldra",
+   "author": "Azure",
+   "duration": 1818
+  },
+  "N3cg3LETX7c": {
+   "id": "N3cg3LETX7c",
+   "firstSeen": "2026-12-10T23:31:35.027Z",
+   "queries": [
+    "dragonwilds raid full run"
+   ],
+   "title": "The FASTEST Raid Farming Method (No Exploits!) | RuneScape Dragonwilds Luminance",
+   "author": "Chaos Bear Gaming",
+   "duration": 1768
+  },
+  "hDWArOambLY": {
+   "id": "hDWArOambLY",
+   "firstSeen": "2026-12-10T23:31:39.972Z",
+   "queries": [
+    "dragonwilds raid speedrun"
+   ],
+   "title": "Raid Rerun Speedrun | RuneScape: Dragonwilds #200",
+   "author": "Artic Gaming",
+   "duration": 3092
   }
  }
 }
