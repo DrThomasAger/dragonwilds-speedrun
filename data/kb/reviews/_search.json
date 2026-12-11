@@ -1,60 +1,60 @@
 {
- "at": "2026-12-10T23:31:43.270Z",
+ "at": "2026-12-11T23:55:16.607Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-10T23:31:32.341Z",
+   "at": "2026-12-11T23:55:03.905Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-10T23:31:33.152Z",
+   "at": "2026-12-11T23:55:04.878Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-10T23:31:34.120Z",
+   "at": "2026-12-11T23:55:06.151Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-10T23:31:35.027Z",
+   "at": "2026-12-11T23:55:07.123Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-10T23:31:36.006Z",
+   "at": "2026-12-11T23:55:08.150Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-10T23:31:36.834Z",
+   "at": "2026-12-11T23:55:08.998Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-10T23:31:37.627Z",
+   "at": "2026-12-11T23:55:09.892Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-10T23:31:38.429Z",
+   "at": "2026-12-11T23:55:10.853Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-10T23:31:39.193Z",
+   "at": "2026-12-11T23:55:11.726Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-10T23:31:39.972Z",
+   "at": "2026-12-11T23:55:12.774Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-10T23:31:40.741Z",
+   "at": "2026-12-11T23:55:13.727Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-10T23:31:41.622Z",
+   "at": "2026-12-11T23:55:14.718Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-10T23:31:42.558Z",
+   "at": "2026-12-11T23:55:15.614Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-10T23:31:43.270Z",
+   "at": "2026-12-11T23:55:16.607Z",
    "n": 20
   }
  },
@@ -325,7 +325,8 @@
     "kuldra speedrun"
    ],
    "title": "Runescape: Dragonwilds: Scorned Wilderness Speedrun - 12 Minutes *UNPATCHED*",
-   "duration": 527
+   "duration": 527,
+   "author": "ShutUpJakob"
   },
   "v08OscNsOEM": {
    "id": "v08OscNsOEM",
@@ -865,7 +866,8 @@
     "dragonwilds raid full run"
    ],
    "title": "Runescape Dragonwilds Scorned Wilderness Raid Cheese [7 MINUTE RAIDS]",
-   "duration": 890
+   "duration": 890,
+   "author": "Cow Wizard"
   },
   "cA6J1J5s9X0": {
    "id": "cA6J1J5s9X0",
@@ -3003,6 +3005,46 @@
    "title": "Raid Rerun Speedrun | RuneScape: Dragonwilds #200",
    "author": "Artic Gaming",
    "duration": 3092
+  },
+  "AitEC_FMaZw": {
+   "id": "AitEC_FMaZw",
+   "firstSeen": "2026-12-11T23:55:07.123Z",
+   "queries": [
+    "dragonwilds raid full run"
+   ],
+   "title": "I Spent 100 Days in RuneScape Dragonwilds and Here's What Happened",
+   "author": "Rayofpandas Gaming Channel",
+   "duration": 3826
+  },
+  "89QEKAh9VyM": {
+   "id": "89QEKAh9VyM",
+   "firstSeen": "2026-12-11T23:55:09.892Z",
+   "queries": [
+    "dragonwilds kuldra first kill"
+   ],
+   "title": "RuneScape Dragonwilds | Part 7: The Undead Dragon",
+   "author": "Casas Plays",
+   "duration": 14880
+  },
+  "R9rCR-nlIjI": {
+   "id": "R9rCR-nlIjI",
+   "firstSeen": "2026-12-11T23:55:09.892Z",
+   "queries": [
+    "dragonwilds kuldra first kill"
+   ],
+   "title": "RuneScape Dragonwilds | Part 8: Zamorak Castle",
+   "author": "Casas Plays",
+   "duration": 17909
+  },
+  "lZMLlup2OIo": {
+   "id": "lZMLlup2OIo",
+   "firstSeen": "2026-12-11T23:55:11.726Z",
+   "queries": [
+    "kuldra raid solo"
+   ],
+   "title": "Defeating Kuldra Solo on Runescape Dragonwilds",
+   "author": "Nethraxis",
+   "duration": 1101
   }
  }
 }

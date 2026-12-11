@@ -1,6 +1,6 @@
 # Raid source reviews
 
-97 reviewed · 24 with all five splits measured · generated 2026-12-10T23:31:46.260Z
+97 reviewed · 24 with all five splits measured · generated 2026-12-11T23:55:21.218Z
 
 | Video | Author | Status | Measured | Splits | Anomalies | Candidates | Transcript |
 |---|---|---|---|---|---|---|---|
@@ -109,17 +109,17 @@
 - 0EyC3Sk7M-A: error — ERROR: [youtube] 0EyC3Sk7M-A: This content isn’t available.
 - 0HeTn4G7oVk: error — ERROR: [youtube] 0HeTn4G7oVk: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 14iJqjPKCEA: error — ERROR: [youtube] 14iJqjPKCEA: This content isn’t available.
-- 15yQboVdyR0: deferred — ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
+- 15yQboVdyR0: deferred — ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract
 - 1EmTyHx3UME: unavailable — ERROR: [youtube] 1EmTyHx3UME: Video unavailable. This video has been removed by the uploader
 - 1QXIJMi5vis: error — ERROR: [youtube] 1QXIJMi5vis: This content isn’t available.
-- 2A3-KabPLxU: deferred — ERROR: [youtube] 2A3-KabPLxU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
+- 2A3-KabPLxU: deferred — ERROR: [youtube] 2A3-KabPLxU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract
 - 2IldgfTNkGo: error — ERROR: [youtube] 2IldgfTNkGo: This content isn’t available.
 - 2LdTDDbEtWs: error — ERROR: [youtube] 2LdTDDbEtWs: This content isn’t available.
 - 2Zn04m-mq80: error — ERROR: [youtube] 2Zn04m-mq80: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 3-LAe-3Jons: error — ERROR: [youtube] 3-LAe-3Jons: This content isn’t available.
 - 3P5t0O8WBQU: error — ERROR: [youtube] 3P5t0O8WBQU: This content isn’t available.
-- 3Tut7hgfPNI: deferred — ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
-- 45256p4Dnt8: deferred — ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
+- 3Tut7hgfPNI: deferred — ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract
+- 45256p4Dnt8: deferred — ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract
 - 4C-7swCHEes: error — ERROR: [youtube] 4C-7swCHEes: This content isn’t available.
 - 4RnZgkMVbco: error — ERROR: [youtube] 4RnZgkMVbco: This content isn’t available.
 - 5YGT2dJaPK8: error — ERROR: [youtube] 5YGT2dJaPK8: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))

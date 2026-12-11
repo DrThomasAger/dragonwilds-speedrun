@@ -1548,11 +1548,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-10T23:31:46.149Z",
-   "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "deferredAt": "2026-12-11T23:55:20.906Z",
+   "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-",
    "title": "RuneScape Dragonwilds - Solo Kuldra Grind",
-   "botBlocks": 21,
-   "retryAfter": "2026-12-11T23:31:46.149Z"
+   "botBlocks": 22,
+   "retryAfter": "2026-12-12T23:55:20.906Z"
   },
   "A6q-3eHUPtI": {
    "status": "deferred",
@@ -1587,11 +1587,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-10T23:31:46.232Z",
-   "lastError": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "deferredAt": "2026-12-11T23:55:21.176Z",
+   "lastError": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-",
    "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3",
-   "botBlocks": 20,
-   "retryAfter": "2026-12-11T23:31:46.232Z"
+   "botBlocks": 21,
+   "retryAfter": "2026-12-12T23:55:21.176Z"
   },
   "7_htSZ7NtLA": {
    "status": "deferred",
@@ -1627,11 +1627,11 @@
    "level": "light",
    "reviewedAt": "2026-11-26T17:18:05.649Z",
    "attempts": 1,
-   "lastError": "ERROR: [youtube] 2A3-KabPLxU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "lastError": "ERROR: [youtube] 2A3-KabPLxU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-",
    "title": "Runescape Dragonwilds Kuldra speed run 1",
-   "deferredAt": "2026-12-10T23:31:44.751Z",
-   "botBlocks": 12,
-   "retryAfter": "2026-12-11T23:31:44.751Z"
+   "deferredAt": "2026-12-11T23:55:18.866Z",
+   "botBlocks": 13,
+   "retryAfter": "2026-12-12T23:55:18.866Z"
   },
   "ah2uk4q1KVw": {
    "status": "error",
@@ -1909,11 +1909,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-10T23:31:44.653Z",
-   "lastError": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "deferredAt": "2026-12-11T23:55:18.638Z",
+   "lastError": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-",
    "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles",
-   "botBlocks": 8,
-   "retryAfter": "2026-12-11T23:31:44.653Z"
+   "botBlocks": 9,
+   "retryAfter": "2026-12-12T23:55:18.638Z"
   }
  }
 }
