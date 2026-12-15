@@ -1,60 +1,60 @@
 {
- "at": "2026-12-13T22:14:36.767Z",
+ "at": "2026-12-15T02:40:45.034Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-13T22:14:23.354Z",
+   "at": "2026-12-15T02:40:31.361Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-13T22:14:24.505Z",
+   "at": "2026-12-15T02:40:32.255Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-13T22:14:25.407Z",
+   "at": "2026-12-15T02:40:33.151Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-13T22:14:27.050Z",
+   "at": "2026-12-15T02:40:34.121Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-13T22:14:28.029Z",
+   "at": "2026-12-15T02:40:35.148Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-13T22:14:29.061Z",
+   "at": "2026-12-15T02:40:36.214Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-13T22:14:30.097Z",
+   "at": "2026-12-15T02:40:37.125Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-13T22:14:31.087Z",
+   "at": "2026-12-15T02:40:38.101Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-13T22:14:32.068Z",
+   "at": "2026-12-15T02:40:38.976Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-13T22:14:32.985Z",
+   "at": "2026-12-15T02:40:39.940Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-13T22:14:33.988Z",
+   "at": "2026-12-15T02:40:42.049Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-13T22:14:34.930Z",
+   "at": "2026-12-15T02:40:43.118Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-13T22:14:35.904Z",
+   "at": "2026-12-15T02:40:44.145Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-13T22:14:36.767Z",
+   "at": "2026-12-15T02:40:45.034Z",
    "n": 20
   }
  },
@@ -1067,7 +1067,8 @@
     "dragonwilds kuldra first kill"
    ],
    "title": "I BEAT KULDRA FIRST TRY! Here's How I Did It | RuneScape Dragonwilds",
-   "duration": 1143
+   "duration": 1143,
+   "author": "RIOT GEAR GAMING"
   },
   "neLGN1LJlsc": {
    "id": "neLGN1LJlsc",
@@ -2194,7 +2195,8 @@
     "dragonwilds raid speedrun",
     "kuldra raid gameplay",
     "kuldra speedrun",
-    "dragonwilds raid full run"
+    "dragonwilds raid full run",
+    "kuldra raid 1.0.1.2"
    ],
    "title": "Runescape Dragonwilds Kuldra raid Speed Run!!!",
    "duration": 1566,
@@ -2273,7 +2275,8 @@
     "kuldra speedrun"
    ],
    "title": "I Opened 99 Queenslayer Chests in RuneScape Dragonwilds 1.0",
-   "duration": 576
+   "duration": 576,
+   "author": "SuperStooob"
   },
   "SGsEpn9CeIU": {
    "id": "SGsEpn9CeIU",
@@ -2549,7 +2552,8 @@
     "dragonwilds kuldra first kill"
    ],
    "title": "First Kuldra Kill in Runescape Dragonwilds",
-   "duration": 1347
+   "duration": 1347,
+   "author": "Travis"
   },
   "kWqSsP5DdsQ": {
    "id": "kWqSsP5DdsQ",
@@ -2994,7 +2998,9 @@
    "firstSeen": "2026-12-10T23:31:35.027Z",
    "queries": [
     "dragonwilds raid full run",
-    "dragonwilds raid speedrun"
+    "dragonwilds raid speedrun",
+    "dragonwilds raid no commentary",
+    "dragonwilds kuldra skip"
    ],
    "title": "The FASTEST Raid Farming Method (No Exploits!) | RuneScape Dragonwilds Luminance",
    "author": "Chaos Bear Gaming",
@@ -3044,7 +3050,8 @@
    "id": "lZMLlup2OIo",
    "firstSeen": "2026-12-11T23:55:11.726Z",
    "queries": [
-    "kuldra raid solo"
+    "kuldra raid solo",
+    "kuldra raid gameplay"
    ],
    "title": "Defeating Kuldra Solo on Runescape Dragonwilds",
    "duration": 1101,
