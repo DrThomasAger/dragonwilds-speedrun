@@ -1,60 +1,60 @@
 {
- "at": "2026-12-15T02:40:45.034Z",
+ "at": "2026-12-16T02:38:54.058Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-15T02:40:31.361Z",
+   "at": "2026-12-16T02:38:39.125Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-15T02:40:32.255Z",
+   "at": "2026-12-16T02:38:40.259Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-15T02:40:33.151Z",
+   "at": "2026-12-16T02:38:41.403Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-15T02:40:34.121Z",
+   "at": "2026-12-16T02:38:42.376Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-15T02:40:35.148Z",
+   "at": "2026-12-16T02:38:43.404Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-15T02:40:36.214Z",
+   "at": "2026-12-16T02:38:44.375Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-15T02:40:37.125Z",
+   "at": "2026-12-16T02:38:45.567Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-15T02:40:38.101Z",
+   "at": "2026-12-16T02:38:46.875Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-15T02:40:38.976Z",
+   "at": "2026-12-16T02:38:48.120Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-15T02:40:39.940Z",
+   "at": "2026-12-16T02:38:49.143Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-15T02:40:42.049Z",
+   "at": "2026-12-16T02:38:50.277Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-15T02:40:43.118Z",
+   "at": "2026-12-16T02:38:51.563Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-15T02:40:44.145Z",
+   "at": "2026-12-16T02:38:52.632Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-15T02:40:45.034Z",
+   "at": "2026-12-16T02:38:54.058Z",
    "n": 20
   }
  },
@@ -1013,7 +1013,8 @@
     "kuldra raid solo"
    ],
    "title": "How to Beat Kuldra Before Everyone Else | RuneScape: Dragonwilds Boss Guide",
-   "duration": 629
+   "duration": 629,
+   "author": "TigRS"
   },
   "GVTbtwm0cws": {
    "id": "GVTbtwm0cws",
@@ -3000,7 +3001,8 @@
     "dragonwilds raid full run",
     "dragonwilds raid speedrun",
     "dragonwilds raid no commentary",
-    "dragonwilds kuldra skip"
+    "dragonwilds kuldra skip",
+    "kuldra raid 1.0.1.2"
    ],
    "title": "The FASTEST Raid Farming Method (No Exploits!) | RuneScape Dragonwilds Luminance",
    "author": "Chaos Bear Gaming",
@@ -3067,6 +3069,16 @@
    "title": "ALL Chest Locations in Scorned Wilderness | RuneScape Dragonwilds",
    "author": "RuneScape Universe",
    "duration": 448
+  },
+  "Tm_kv0VT2F4": {
+   "id": "Tm_kv0VT2F4",
+   "firstSeen": "2026-12-16T02:38:50.277Z",
+   "queries": [
+    "kuldra raid gameplay"
+   ],
+   "title": "Pacifism vs Kuldra's Raid (Speed Test) | RuneScape DragonWilds",
+   "author": "Gol D RS",
+   "duration": 901
   }
  }
 }
