@@ -1548,11 +1548,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-16T17:34:31.600Z",
+   "deferredAt": "2026-12-18T13:21:24.191Z",
    "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape Dragonwilds - Solo Kuldra Grind",
-   "botBlocks": 25,
-   "retryAfter": "2026-12-17T17:34:31.600Z"
+   "botBlocks": 26,
+   "retryAfter": "2026-12-19T13:21:24.191Z"
   },
   "A6q-3eHUPtI": {
    "status": "deferred",
@@ -1561,9 +1561,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] A6q-3eHUPtI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Kuldra Speed Run Runescape Dragonwilds",
-   "deferredAt": "2026-12-17T13:45:22.775Z",
-   "botBlocks": 4,
-   "retryAfter": "2026-12-17T19:45:22.775Z"
+   "deferredAt": "2026-12-18T13:21:25.754Z",
+   "botBlocks": 5,
+   "retryAfter": "2026-12-19T01:21:25.754Z"
   },
   "bdI9-orUvEY": {
    "status": "error",
@@ -1587,11 +1587,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-16T17:34:31.954Z",
+   "deferredAt": "2026-12-18T13:21:25.765Z",
    "lastError": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3",
-   "botBlocks": 24,
-   "retryAfter": "2026-12-17T17:34:31.954Z"
+   "botBlocks": 25,
+   "retryAfter": "2026-12-19T13:21:25.765Z"
   },
   "7_htSZ7NtLA": {
    "status": "deferred",
@@ -1906,11 +1906,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-16T17:34:30.576Z",
+   "deferredAt": "2026-12-18T13:21:24.115Z",
    "lastError": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles",
-   "botBlocks": 12,
-   "retryAfter": "2026-12-17T17:34:30.576Z"
+   "botBlocks": 13,
+   "retryAfter": "2026-12-19T13:21:24.115Z"
   }
  }
 }
