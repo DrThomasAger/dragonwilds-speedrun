@@ -1561,9 +1561,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] A6q-3eHUPtI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Kuldra Speed Run Runescape Dragonwilds",
-   "deferredAt": "2026-12-18T13:21:25.754Z",
-   "botBlocks": 5,
-   "retryAfter": "2026-12-19T01:21:25.754Z"
+   "deferredAt": "2026-12-19T12:45:59.506Z",
+   "botBlocks": 6,
+   "retryAfter": "2026-12-20T12:45:59.506Z"
   },
   "bdI9-orUvEY": {
    "status": "error",
@@ -1577,11 +1577,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-17T13:45:21.241Z",
+   "deferredAt": "2026-12-19T12:45:57.756Z",
    "lastError": "ERROR: [youtube] 5u3CQ034wSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)",
-   "botBlocks": 18,
-   "retryAfter": "2026-12-18T13:45:21.241Z"
+   "botBlocks": 19,
+   "retryAfter": "2026-12-20T12:45:57.756Z"
   },
   "45256p4Dnt8": {
    "status": "deferred",
@@ -1597,11 +1597,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-17T13:45:21.196Z",
+   "deferredAt": "2026-12-19T12:45:57.644Z",
    "lastError": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape: Dragonwilds_Kuldra Solo",
-   "botBlocks": 14,
-   "retryAfter": "2026-12-18T13:45:21.196Z"
+   "botBlocks": 15,
+   "retryAfter": "2026-12-20T12:45:57.644Z"
   },
   "9_Y197bPwA4": {
    "status": "deferred",
@@ -1610,9 +1610,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] 9_Y197bPwA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape: Dragonwilds - Agility Update (Gold Medal Run, All Course Locations, & Scorned Wilderness)",
-   "deferredAt": "2026-12-17T13:45:22.794Z",
-   "botBlocks": 6,
-   "retryAfter": "2026-12-18T13:45:22.794Z"
+   "deferredAt": "2026-12-19T12:45:59.242Z",
+   "botBlocks": 7,
+   "retryAfter": "2026-12-20T12:45:59.242Z"
   },
   "Adf65cHhKwk": {
    "status": "error",
