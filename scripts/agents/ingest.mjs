@@ -9,6 +9,7 @@ import {
   OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation,
 } from './lib.mjs';
 import { readWorkspaces } from './antigravity-workspaces.mjs';
+import { subagentFiles } from './claude-subagent-files.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -86,7 +87,7 @@ function classifyUserText(x, meta, origin) {
   if (s.slice(0, 200).includes('<cross-session-message')) return 'system';
   return 'user';
 }
-function parseClaudeFile(file, { subagent = false, parent = null, project, originRoot = null }) {
+function parseClaudeFile(file, { subagent = false, parent = null, project, originRoot = null, workflow = null }) {
   const turns = [];
   const models = {};
   const tools = {};
@@ -156,6 +157,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
       models, tools,
       ...(originRoot ? { originRoot } : {}),
       ...(parent ? { parent } : {}),
+      ...(workflow ? { workflow } : {}),
       ...(subagent ? { agentType: meta.agentType || null, spawnDepth: meta.spawnDepth ?? null } : {}),
       ...(firstUser && /^You are the Raid Lab/.test(firstUser.text) ? { automated: true } : {}),
     },
@@ -165,7 +167,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
 function ingestClaude() {
   const bestMain = new Map();
   const bestSub = new Map();
-  let seen = 0, unchanged = 0;
+  let seen = 0, unchanged = 0, agentsRead = 0, agentsUnchanged = 0;
   const seenPath = path.join(OUT, 'transcripts-seen.json');
   const seenFiles = exists(seenPath) ? readJSON(seenPath) : {};
   const activeRoots = CLAUDE_ROOTS.filter(exists);
@@ -193,10 +195,15 @@ function ingestClaude() {
             if (!prev || conv.turns.length > prev.n) bestMain.set(conv.id, { n: conv.turns.length, entry: saveConversation(conv) });
           }
         } else if (f.isDirectory()) {
-          const sdir = path.join(dir, f.name, 'subagents');
-          for (const s of ls(sdir)) {
-            if (!s.name.endsWith('.jsonl')) continue;
-            const conv = parseClaudeFile(path.join(sdir, s.name), { subagent: true, parent: `claude-code-${f.name}`, project, originRoot: root });
+          // The agents this session started, with the Agent tool and by its workflows.
+          for (const a of subagentFiles(path.join(dir, f.name))) {
+            // An agent's transcript with the same size and modified time as last run is already in the store.
+            let st; try { st = fs.statSync(a.file); } catch { continue; }
+            const was = seenFiles[a.file];
+            if (was && was.size === st.size && was.mtime === st.mtimeMs) { agentsUnchanged++; continue; }
+            agentsRead++;
+            const conv = parseClaudeFile(a.file, { subagent: true, parent: `claude-code-${f.name}`, project, originRoot: root, workflow: a.workflow });
+            seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true };
             const key = `${f.name}-${conv.id}`;
             if (conv.turns.length) {
               const prev = bestSub.get(key);
@@ -211,8 +218,8 @@ function ingestClaude() {
   for (const b of bestMain.values()) index.push(b.entry);
   for (const b of bestSub.values()) index.push(b.entry);
   sources.push({ source: 'claude-code', location: activeRoots.map(r => path.join(r, 'projects')).join(' | '), status: 'ingested', conversations: bestMain.size });
-  sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents`).join(' | '), status: 'ingested', conversations: bestSub.size });
-  log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'subagents');
+  sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents and its workflows\\<workflow>`).join(' | '), status: 'ingested', conversations: bestSub.size });
+  log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
 
   // Also check which session IDs exist in Instance Harvest so prompt-only history doesn't duplicate full harvested dialogues.
   const harvestDir = HARVEST_DIR;
