@@ -2,6 +2,7 @@
 // data/kb/agents/conversations/<source>-<id>.json + index.json + sources.json + memory.json + harvests.json.
 // Read-only on all sources. Usage: node scripts/agents/ingest.mjs [--only=claude,harvests,chatgpt,...]
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { StringDecoder } from 'node:string_decoder';
@@ -15,6 +16,56 @@ import { subagentFiles } from './claude-subagent-files.mjs';
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
 ensureDirs();
+
+// ---------------------------------------------------------------- the run's own record and limits
+// Each run appends one line to runs.jsonl beside the index, with its seconds, processor seconds, free memory,
+// what it read again, what it carried to the next run and whether it was skipped.
+const RUN = { start: new Date().toISOString(), t0: Date.now(), cpu0: process.cpuUsage(), only, pid: process.pid };
+const RUNS_LOG = process.env.SANGHA_RUNS_LOG || path.join(OUT, 'runs.jsonl');
+const runLine = extra => {
+  const c = process.cpuUsage(RUN.cpu0), { t0, cpu0, ...rest } = RUN;
+  try {
+    fs.appendFileSync(RUNS_LOG, JSON.stringify({ ...rest, seconds: Math.round((Date.now() - t0) / 100) / 10,
+      cpuSeconds: Math.round((c.user + c.system) / 1e5) / 10, freeMB: Math.round(os.freemem() / 1048576), ...extra }) + '\n');
+  } catch {}
+};
+// One run at a time. The scheduled task already ignores a start while it runs. A run started by hand while
+// another reads the same store writes that it was skipped and ends. A lock whose run has ended, or that is
+// older than two hours, is taken over.
+const LOCK = path.join(OUT, 'ingest.lock');
+const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+{
+  let held = null; try { held = JSON.parse(fs.readFileSync(LOCK, 'utf8')); } catch {}
+  const young = held && Date.now() - Date.parse(held.started) < 2 * 3600000;
+  if (held && held.pid !== process.pid && young && alive(held.pid)) {
+    console.log('[ingest]', 'skipped, a run started at', held.started, 'by pid', held.pid, 'is still reading this store');
+    runLine({ skipped: true, heldBy: held });
+    process.exit(0);
+  }
+  if (held) { console.log('[ingest]', 'took over the lock of a run that has ended, started', held.started, 'by pid', held.pid); RUN.tookOver = held; }
+  fs.writeFileSync(LOCK, JSON.stringify({ pid: process.pid, started: RUN.start }));
+  process.on('exit', () => { try { if (JSON.parse(fs.readFileSync(LOCK, 'utf8')).pid === process.pid) fs.unlinkSync(LOCK); } catch {} });
+}
+// The scheduled task runs below normal priority, which a loaded PC can starve, as on 2026-12-21 at 06.33 when a
+// pass of 4 seconds took over 40 minutes. The run raises itself to normal priority.
+try { os.setPriority(os.constants.priority.PRIORITY_NORMAL); RUN.priority = 'normal'; } catch (e) { RUN.priority = 'as started, ' + (e.code || e.message); }
+// New or changed transcripts are taken for SANGHA_DEADLINE_MIN minutes. Those met later are carried to the
+// next run with their earlier store copies as they are, so no run is long enough to meet the next.
+const DEADLINE_MS = Number(process.env.SANGHA_DEADLINE_MIN ?? 20) * 60000;
+const pastDeadline = () => Date.now() - RUN.t0 > DEADLINE_MS;
+// The index and the sources are written to a second file and renamed over the first, so a reader meets the
+// whole earlier file or the whole new one. A rename refused three times leaves the new file beside the old,
+// named with this run's time, and the run's line says so.
+function writeWhole(p, obj, pretty = false) {
+  const tmp = p + '.writing';
+  writeJSON(tmp, obj, pretty);
+  for (let i = 0; i < 3; i++) { try { fs.renameSync(tmp, p); return true; } catch {} }
+  const beside = p.replace(/\.json$/, '') + '.' + RUN.start.replace(/[:.]/g, '-') + '.json';
+  try { fs.renameSync(tmp, beside); } catch {}
+  (RUN.renameRefused = RUN.renameRefused || []).push(path.basename(beside));
+  console.log('[ingest]', 'the rename of', path.basename(p), 'was refused three times, the new file is', beside);
+  return false;
+}
 
 const indexPath = path.join(OUT, 'index.json');
 const sourcesPath = path.join(OUT, 'sources.json');
@@ -175,8 +226,9 @@ function ingestClaude() {
   // Turns are kept whole since 2026-12-21. An unchanged transcript last read before that is read again, up to
   // SANGHA_WHOLE_MB megabytes of transcripts and for up to SANGHA_WHOLE_SECONDS seconds each run, so its store
   // copy becomes whole without one long run. SANGHA_WHOLE_MB=0 reads none again.
-  const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 4000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90));
+  const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 1000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90));
   const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
+  let carried = 0;
 
   for (const root of activeRoots) {
     const pdir = exists(path.join(root, 'projects')) ? path.join(root, 'projects') : root;
@@ -192,7 +244,10 @@ function ingestClaude() {
           const st = fs.statSync(fp);
           const was = seenFiles[fp];
           const same = was && was.size === st.size && was.mtime === st.mtimeMs;
-          if (same && !again.now(was, st.size)) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
+          if (same && (pastDeadline() || !again.now(was, st.size))) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
+          // Past the deadline a new or changed transcript is carried to the next run. Its session is still
+          // counted as having a transcript, so its prompt history alone is not written in its place.
+          if (pastDeadline()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
           seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, whole: true };
           globalClaudeSessionIds.add(conv.id);
@@ -210,7 +265,8 @@ function ingestClaude() {
             // An agent's transcript with the same size and modified time as last run is already in the store.
             let st; try { st = fs.statSync(a.file); } catch { continue; }
             const was = seenFiles[a.file];
-            if (was && was.size === st.size && was.mtime === st.mtimeMs && !again.now(was, st.size)) { agentsUnchanged++; continue; }
+            if (was && was.size === st.size && was.mtime === st.mtimeMs && (pastDeadline() || !again.now(was, st.size))) { agentsUnchanged++; continue; }
+            if (pastDeadline()) { carried++; continue; }
             agentsRead++;
             const conv = parseClaudeFile(a.file, { subagent: true, parent: `claude-code-${f.name}`, project, originRoot: root, workflow: a.workflow });
             seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, whole: true };
@@ -231,6 +287,8 @@ function ingestClaude() {
   sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents and its workflows\\<workflow>`).join(' | '), status: 'ingested', conversations: bestSub.size });
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
   log('claude-code', again.counts.read, 'unchanged transcripts read again to keep their turns whole,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
+  if (carried) log('claude-code', carried, 'new or changed transcripts carried to the next run, past the deadline of', DEADLINE_MS / 60000, 'minutes');
+  RUN.claude = { met: seen, unchanged, carried, agentsRead, agentsUnchanged, readAgain: again.counts };
 
   // Also check which session IDs exist in Instance Harvest so prompt-only history doesn't duplicate full harvested dialogues.
   const harvestDir = HARVEST_DIR;
@@ -982,6 +1040,7 @@ const finalSources = [...prevSources.filter(s => !ranSources.has(s.source)), ...
 finalIndex.sort((a, b) => String(a.started).localeCompare(String(b.started)));
 const bySource = {};
 for (const c of finalIndex) bySource[c.source] = (bySource[c.source] || 0) + 1;
-writeJSON(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, bySource, conversations: finalIndex });
-writeJSON(sourcesPath, { generated: new Date().toISOString(), sources: finalSources }, true);
+writeWhole(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, bySource, conversations: finalIndex });
+writeWhole(sourcesPath, { generated: new Date().toISOString(), sources: finalSources }, true);
 log('index', finalIndex.length, bySource);
+runLine({ total: finalIndex.length });
