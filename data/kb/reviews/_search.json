@@ -1,60 +1,60 @@
 {
- "at": "2026-12-20T12:51:39.421Z",
+ "at": "2026-12-21T16:11:54.219Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-20T12:51:28.395Z",
+   "at": "2026-12-21T16:11:40.536Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-20T12:51:29.169Z",
+   "at": "2026-12-21T16:11:41.617Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-20T12:51:30.119Z",
+   "at": "2026-12-21T16:11:42.744Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-20T12:51:30.985Z",
+   "at": "2026-12-21T16:11:43.907Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-20T12:51:31.875Z",
+   "at": "2026-12-21T16:11:44.859Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-20T12:51:32.598Z",
+   "at": "2026-12-21T16:11:45.902Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-20T12:51:33.370Z",
+   "at": "2026-12-21T16:11:46.919Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-20T12:51:34.220Z",
+   "at": "2026-12-21T16:11:47.946Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-20T12:51:35.033Z",
+   "at": "2026-12-21T16:11:49.070Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-20T12:51:35.880Z",
+   "at": "2026-12-21T16:11:50.079Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-20T12:51:36.809Z",
+   "at": "2026-12-21T16:11:50.985Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-20T12:51:37.742Z",
+   "at": "2026-12-21T16:11:52.080Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-20T12:51:38.721Z",
+   "at": "2026-12-21T16:11:53.111Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-20T12:51:39.421Z",
+   "at": "2026-12-21T16:11:54.219Z",
    "n": 20
   }
  },
@@ -1159,7 +1159,8 @@
    "id": "6N3NwYA5Zh0",
    "firstSeen": "2026-11-03T06:49:16.895Z",
    "queries": [
-    "dragonwilds raid speedrun"
+    "dragonwilds raid speedrun",
+    "scorned wilderness raid"
    ],
    "title": "(7:40) Kuldra RAID Speedrun // RS Dragonwilds Patch 1.0.0.6+",
    "duration": 527,
@@ -1236,7 +1237,7 @@
     "dragonwilds kuldra first kill",
     "dragonwilds raid speedrun"
    ],
-   "title": "UNPATCHED Kuldra Raid Fight SKIP",
+   "title": "PATCHED Kuldra Raid Fight SKIP",
    "duration": 331,
    "author": "FastTipsGaming"
   },
@@ -2419,7 +2420,8 @@
    "firstSeen": "2026-11-14T13:47:13.617Z",
    "queries": [
     "scorned wilderness walkthrough",
-    "scorned wilderness full run"
+    "scorned wilderness full run",
+    "scorned wilderness raid"
    ],
    "title": "Runescape Dragonwilds - HARDCORE Takes on the Scorned Wilderness",
    "author": "Northforge",
@@ -2667,7 +2669,8 @@
    "id": "ZrMNapU83Y8",
    "firstSeen": "2026-11-24T18:17:20.520Z",
    "queries": [
-    "scorned wilderness walkthrough"
+    "scorned wilderness walkthrough",
+    "scorned wilderness raid"
    ],
    "title": "RuneScape Dragonwilds: Dragonwilds scorned wilderness  - Fragments of ghornfell messy walkthrough",
    "author": "dekafmusic",
@@ -2990,7 +2993,8 @@
     "scorned wilderness raid"
    ],
    "title": "3 NEW Sanguine Urns in Scorned Wilderness | +30 HP – RuneScape Dragonwilds",
-   "duration": 188
+   "duration": 188,
+   "author": "RuneScape Universe"
   },
   "axzBfsSAPVg": {
    "id": "axzBfsSAPVg",
@@ -3126,7 +3130,8 @@
    "id": "7z_R6rxTt9I",
    "firstSeen": "2026-12-18T13:21:10.888Z",
    "queries": [
-    "dragonwilds raid no commentary"
+    "dragonwilds raid no commentary",
+    "dragonwilds kuldra first kill"
    ],
    "title": "RuneScape Dragonwilds | Ending: Queen Kuldra Slayer",
    "author": "Casas Plays",
@@ -3161,6 +3166,16 @@
    "title": "RuneScape Dragonwilds: Just DOUBLED Its Endgame Grind",
    "author": "Primitive Nomad",
    "duration": 1157
+  },
+  "mitZB_9h5rs": {
+   "id": "mitZB_9h5rs",
+   "firstSeen": "2026-12-21T16:11:46.919Z",
+   "queries": [
+    "dragonwilds kuldra first kill"
+   ],
+   "title": "RuneScape Dragonwilds: Ancient Ceremonial & Royal Dragonhide Raid Armour (Showcase)",
+   "author": "Trance",
+   "duration": 62
   }
  }
 }
