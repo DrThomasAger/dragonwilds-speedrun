@@ -49,10 +49,10 @@ const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { re
 // The scheduled task runs below normal priority, which on a busy PC gives it little processor time, as on
 // 2026-12-21 at 06.33 when a pass of 4 seconds took over 40 minutes. The run raises itself to normal priority.
 try { os.setPriority(os.constants.priority.PRIORITY_NORMAL); RUN.priority = 'normal'; } catch (e) { RUN.priority = 'as started, ' + (e.code || e.message); }
-// New or changed transcripts are taken for SANGHA_DEADLINE_MIN minutes. Those met later are carried to the
-// next run with their earlier store copies as they are, so no run is long enough to meet the next.
-const DEADLINE_MS = Number(process.env.SANGHA_DEADLINE_MIN ?? 20) * 60000;
-const pastDeadline = () => Date.now() - RUN.t0 > DEADLINE_MS;
+// New or changed transcripts are taken for the first SANGHA_READING_MIN minutes of a run. Those met later are
+// carried to the next run with their earlier store copies as they are, so no run is long enough to meet the next.
+const READING_MS = Number(process.env.SANGHA_READING_MIN ?? 20) * 60000;
+const pastReadingTime = () => Date.now() - RUN.t0 > READING_MS;
 // The index and the sources are written to a second file and renamed over the first, so a reader meets the
 // whole earlier file or the whole new one. A rename refused three times leaves the new file beside the old,
 // named with this run's time, and the run's line says so.
@@ -244,10 +244,10 @@ function ingestClaude() {
           const st = fs.statSync(fp);
           const was = seenFiles[fp];
           const same = was && was.size === st.size && was.mtime === st.mtimeMs;
-          if (same && (pastDeadline() || !again.now(was, st.size))) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
-          // Past the deadline a new or changed transcript is carried to the next run. Its session is still
+          if (same && (pastReadingTime() || !again.now(was, st.size))) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
+          // Past its reading time a new or changed transcript is carried to the next run. Its session is still
           // counted as having a transcript, so its prompt history alone is not written in its place.
-          if (pastDeadline()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
+          if (pastReadingTime()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
           seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, whole: true };
           globalClaudeSessionIds.add(conv.id);
@@ -265,8 +265,8 @@ function ingestClaude() {
             // An agent's transcript with the same size and modified time as last run is already in the store.
             let st; try { st = fs.statSync(a.file); } catch { continue; }
             const was = seenFiles[a.file];
-            if (was && was.size === st.size && was.mtime === st.mtimeMs && (pastDeadline() || !again.now(was, st.size))) { agentsUnchanged++; continue; }
-            if (pastDeadline()) { carried++; continue; }
+            if (was && was.size === st.size && was.mtime === st.mtimeMs && (pastReadingTime() || !again.now(was, st.size))) { agentsUnchanged++; continue; }
+            if (pastReadingTime()) { carried++; continue; }
             agentsRead++;
             const conv = parseClaudeFile(a.file, { subagent: true, parent: `claude-code-${f.name}`, project, originRoot: root, workflow: a.workflow });
             seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, whole: true };
@@ -287,7 +287,7 @@ function ingestClaude() {
   sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents and its workflows\\<workflow>`).join(' | '), status: 'ingested', conversations: bestSub.size });
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
   log('claude-code', again.counts.read, 'unchanged transcripts read again to keep their turns whole,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
-  if (carried) log('claude-code', carried, 'new or changed transcripts carried to the next run, past the deadline of', DEADLINE_MS / 60000, 'minutes');
+  if (carried) log('claude-code', carried, 'new or changed transcripts carried to the next run, past the reading time of', READING_MS / 60000, 'minutes');
   RUN.claude = { met: seen, unchanged, carried, agentsRead, agentsUnchanged, readAgain: again.counts };
 
   // Also check which session IDs exist in Instance Harvest so prompt-only history doesn't duplicate full harvested dialogues.

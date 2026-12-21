@@ -1,6 +1,6 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
 // The store's reader run on a planted user folder and a planted store under D:\Temp, for its own limits, one run
-// at a time by its lock, the deadline that carries transcripts to the next run, the index written through a second
+// at a time by its lock, the 20 minutes of reading that carries later transcripts to the next run, the index written through a second
 // file, normal priority, and the line each run appends to runs.jsonl. The real store is not touched.
 // Run with node scripts/agents/ingest-limits.planted.test.mjs
 import fs from 'node:fs';
@@ -40,9 +40,9 @@ check('the skipped run leaves the other run\'s lock in place', fs.existsSync(LOC
 
 // the same live pid, with a lock written three hours ago
 fs.writeFileSync(LOCK, JSON.stringify({ pid: process.pid, started: new Date(Date.now() - 3 * 3600000).toISOString() }));
-r = run({ SANGHA_DEADLINE_MIN: '0' });
+r = run({ SANGHA_READING_MIN: '0' });
 check('a lock older than two hours is taken over', r.status === 0 && /took over the lock/.test(r.stdout), r.stdout.slice(0, 200));
-check('past a deadline of 0 minutes the new transcript is carried and no conversation is written for it', /1 new or changed transcripts carried/.test(r.stdout) && !conv('claude-code-sess-plum.json') && lastRun().claude.carried === 1, { carried: lastRun() && lastRun().claude });
+check('past a reading time of 0 minutes the new transcript is carried and no conversation is written for it', /1 new or changed transcripts carried/.test(r.stdout) && !conv('claude-code-sess-plum.json') && lastRun().claude.carried === 1, { carried: lastRun() && lastRun().claude });
 check('a carried transcript is not marked as read', !Object.keys(JSON.parse(fs.readFileSync(seenFile, 'utf8'))).some(f => f.endsWith('sess-plum.jsonl')), null);
 check('the run removes its own lock at its end', !fs.existsSync(LOCK), null);
 
