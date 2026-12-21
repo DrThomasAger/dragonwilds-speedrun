@@ -6,8 +6,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { StringDecoder } from 'node:string_decoder';
 import {
-  OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation,
+  OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation, safeId,
 } from './lib.mjs';
+import { readAgainWhole } from './read-again-whole.mjs';
 import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
 
@@ -171,6 +172,11 @@ function ingestClaude() {
   const seenPath = path.join(OUT, 'transcripts-seen.json');
   const seenFiles = exists(seenPath) ? readJSON(seenPath) : {};
   const activeRoots = CLAUDE_ROOTS.filter(exists);
+  // Turns are kept whole since 2026-12-21. An unchanged transcript last read before that is read again, up to
+  // SANGHA_WHOLE_MB megabytes of transcripts and for up to SANGHA_WHOLE_SECONDS seconds each run, so its store
+  // copy becomes whole without one long run. SANGHA_WHOLE_MB=0 reads none again.
+  const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 4000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90));
+  const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
 
   for (const root of activeRoots) {
     const pdir = exists(path.join(root, 'projects')) ? path.join(root, 'projects') : root;
@@ -185,10 +191,14 @@ function ingestClaude() {
           // A transcript with the same size and modified time as last run is already in the store.
           const st = fs.statSync(fp);
           const was = seenFiles[fp];
-          if (was && was.size === st.size && was.mtime === st.mtimeMs) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
+          const same = was && was.size === st.size && was.mtime === st.mtimeMs;
+          if (same && !again.now(was, st.size)) { globalClaudeSessionIds.add(was.id); unchanged++; continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
-          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id };
+          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, whole: true };
           globalClaudeSessionIds.add(conv.id);
+          // A transcript read again only to make its store copy whole leaves a store copy that has more turns as
+          // it is. That copy came from the longer transcript of a session carried on in another file.
+          if (same && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
           if (conv.turns.length) {
             const prev = bestMain.get(conv.id);
             // Saved as it is read, so only the index entry stays in memory.
@@ -200,10 +210,10 @@ function ingestClaude() {
             // An agent's transcript with the same size and modified time as last run is already in the store.
             let st; try { st = fs.statSync(a.file); } catch { continue; }
             const was = seenFiles[a.file];
-            if (was && was.size === st.size && was.mtime === st.mtimeMs) { agentsUnchanged++; continue; }
+            if (was && was.size === st.size && was.mtime === st.mtimeMs && !again.now(was, st.size)) { agentsUnchanged++; continue; }
             agentsRead++;
             const conv = parseClaudeFile(a.file, { subagent: true, parent: `claude-code-${f.name}`, project, originRoot: root, workflow: a.workflow });
-            seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true };
+            seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, whole: true };
             const key = `${f.name}-${conv.id}`;
             if (conv.turns.length) {
               const prev = bestSub.get(key);
@@ -220,6 +230,7 @@ function ingestClaude() {
   sources.push({ source: 'claude-code', location: activeRoots.map(r => path.join(r, 'projects')).join(' | '), status: 'ingested', conversations: bestMain.size });
   sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents and its workflows\\<workflow>`).join(' | '), status: 'ingested', conversations: bestSub.size });
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
+  log('claude-code', again.counts.read, 'unchanged transcripts read again to keep their turns whole,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
 
   // Also check which session IDs exist in Instance Harvest so prompt-only history doesn't duplicate full harvested dialogues.
   const harvestDir = HARVEST_DIR;

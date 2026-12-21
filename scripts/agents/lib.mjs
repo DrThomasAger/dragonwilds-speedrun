@@ -63,7 +63,9 @@ export function saveConversation(conv) {
     ended: conv.ended || [...turns].reverse().find(t => t.t)?.t || null,
     project: conv.project || null,
     ...conv.extra,
-    turns: turns.map(t => ({ role: t.role, t: t.t || null, text: trunc(t.text), ...(t.name ? { name: t.name } : {}) })),
+    // Each turn is kept whole. Until 2026-12-21 a turn was kept to its first TEXT_MAX characters, which left
+    // 592,998,700 characters of 65,305 turns only in their transcripts, a reply's later part among them.
+    turns: turns.map(t => ({ role: t.role, t: t.t || null, text: String(t.text), ...(t.name ? { name: t.name } : {}) })),
   };
   const file = `${safeId(c.source)}-${safeId(c.id)}.json`;
   writeJSON(path.join(CONV_DIR, file), c);
