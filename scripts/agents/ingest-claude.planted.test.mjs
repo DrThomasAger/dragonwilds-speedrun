@@ -1,9 +1,9 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
-// The store's reader run whole on a planted home and a planted store under D:\Temp, so the real store is not
-// touched. Run with node scripts/agents/ingest-claude.planted.test.mjs.
-// The planted home has three sessions, one agent of the Agent tool and one agent of a workflow with its journal.
-// The planted store's record of what was read says one session is unchanged and not yet whole, one is unchanged
-// and whole, and gives every transcript of the roots outside the home as whole, so none of those is read.
+// The store's reader run whole on a planted user folder and a planted store under D:\Temp, so the real store is
+// not touched. Run with node scripts/agents/ingest-claude.planted.test.mjs.
+// The planted user folder has three sessions, one agent of the Agent tool and one agent of a workflow with its
+// journal. The planted store's record of what was read says one session is unchanged and not yet whole, one is
+// unchanged and whole, and gives every transcript of the roots outside that folder as whole, so none of those is read.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -45,7 +45,7 @@ const conv = name => { const f = path.join(STORE, 'conversations', name); return
 const reply = c => c && (c.turns.find(t => t.role === 'assistant') || {}).text;
 
 const t0 = Date.now(), r = run(), ms = Date.now() - t0;
-check(`the reader ends with 0 in ${ms} ms, with ${outside} transcripts outside the home left unread`, r.status === 0, { status: r.status, err: String(r.stderr).slice(-600) });
+check(`the reader ends with 0 in ${ms} ms, with ${outside} transcripts outside the planted folder left unread`, r.status === 0, { status: r.status, err: String(r.stderr).slice(-600) });
 const cl = conv('claude-code-sess-lotus.json'), ca = conv('claude-code-sess-amber.json'), cc = conv('claude-code-sess-cedar.json');
 check('a new session is kept with its reply of 9,000 characters whole', reply(cl) && reply(cl).length === 9000 && !/chars\]$/.test(reply(cl)), reply(cl) && reply(cl).length);
 check('an unchanged session not yet whole is read again and kept whole, 5,000 characters', reply(ca) && reply(ca).length === 5000, reply(ca) && reply(ca).length);
