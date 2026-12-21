@@ -1292,3 +1292,6 @@
 {"at":"2026-12-21T09:39:42.223Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1: 759 videos need transcripts (1007 tracked)"}
 {"at":"2026-12-21T09:39:45.463Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1 done: 237/372 videos have transcripts"}
 {"at":"2026-12-21T09:39:45.842Z","source":"run-all","kind":"run-summary","id":"2026-12-21T09:36:47.469Z","title":"speedrun,reddit,youtube,discord: 3 new items"}
+{"at":"2026-12-21T19:27:38.796Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1: 757 videos need transcripts (1007 tracked)"}
+{"at":"2026-12-21T19:27:42.897Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1 done: 237/372 videos have transcripts"}
+{"at":"2026-12-21T19:27:43.512Z","source":"run-all","kind":"run-summary","id":"2026-12-21T19:24:32.368Z","title":"speedrun,reddit,youtube,discord: 2 new items"}
