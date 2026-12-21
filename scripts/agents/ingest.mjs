@@ -46,8 +46,8 @@ const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { re
   fs.writeFileSync(LOCK, JSON.stringify({ pid: process.pid, started: RUN.start }));
   process.on('exit', () => { try { if (JSON.parse(fs.readFileSync(LOCK, 'utf8')).pid === process.pid) fs.unlinkSync(LOCK); } catch {} });
 }
-// The scheduled task runs below normal priority, which a loaded PC can starve, as on 2026-12-21 at 06.33 when a
-// pass of 4 seconds took over 40 minutes. The run raises itself to normal priority.
+// The scheduled task runs below normal priority, which on a busy PC gives it little processor time, as on
+// 2026-12-21 at 06.33 when a pass of 4 seconds took over 40 minutes. The run raises itself to normal priority.
 try { os.setPriority(os.constants.priority.PRIORITY_NORMAL); RUN.priority = 'normal'; } catch (e) { RUN.priority = 'as started, ' + (e.code || e.message); }
 // New or changed transcripts are taken for SANGHA_DEADLINE_MIN minutes. Those met later are carried to the
 // next run with their earlier store copies as they are, so no run is long enough to meet the next.
