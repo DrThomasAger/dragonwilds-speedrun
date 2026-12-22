@@ -1,6 +1,6 @@
 # Raid source reviews
 
-97 reviewed · 24 with all five splits measured · generated 2026-12-21T16:11:57.527Z
+97 reviewed · 24 with all five splits measured · generated 2026-12-22T14:37:06.431Z
 
 | Video | Author | Status | Measured | Splits | Anomalies | Candidates | Transcript |
 |---|---|---|---|---|---|---|---|
@@ -198,7 +198,7 @@
 - _m9p6hKg0g0: error — ERROR: [youtube] _m9p6hKg0g0: This content isn’t available.
 - a7iUnju_Vfk: error — ERROR: [youtube] a7iUnju_Vfk: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - acNmZe953vs: error — ERROR: [youtube] acNmZe953vs: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- ah2uk4q1KVw: error — ERROR: [youtube] ah2uk4q1KVw: This content isn’t available.
+- ah2uk4q1KVw: deferred — ERROR: [youtube] ah2uk4q1KVw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
 - aoh5tsGbApk: error — ERROR: [youtube] aoh5tsGbApk: This content isn’t available.
 - aySOue59SHI: error — ERROR: [youtube] aySOue59SHI: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - bFOWvp4ZkPA: error — ERROR: [youtube] bFOWvp4ZkPA: This content isn’t available.

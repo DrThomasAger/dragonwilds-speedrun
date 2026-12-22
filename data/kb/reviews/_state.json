@@ -1561,9 +1561,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] A6q-3eHUPtI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Kuldra Speed Run Runescape Dragonwilds",
-   "deferredAt": "2026-12-19T12:45:59.506Z",
-   "botBlocks": 6,
-   "retryAfter": "2026-12-20T12:45:59.506Z"
+   "deferredAt": "2026-12-22T14:37:06.159Z",
+   "botBlocks": 7,
+   "retryAfter": "2026-12-23T14:37:06.159Z"
   },
   "bdI9-orUvEY": {
    "status": "error",
@@ -1597,11 +1597,11 @@
    "status": "deferred",
    "level": "light",
    "attempts": 0,
-   "deferredAt": "2026-12-19T12:45:57.644Z",
+   "deferredAt": "2026-12-22T14:37:04.805Z",
    "lastError": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape: Dragonwilds_Kuldra Solo",
-   "botBlocks": 15,
-   "retryAfter": "2026-12-20T12:45:57.644Z"
+   "botBlocks": 16,
+   "retryAfter": "2026-12-23T14:37:04.805Z"
   },
   "9_Y197bPwA4": {
    "status": "deferred",
@@ -1610,9 +1610,9 @@
    "attempts": 1,
    "lastError": "ERROR: [youtube] 9_Y197bPwA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape: Dragonwilds - Agility Update (Gold Medal Run, All Course Locations, & Scorned Wilderness)",
-   "deferredAt": "2026-12-19T12:45:59.242Z",
-   "botBlocks": 7,
-   "retryAfter": "2026-12-20T12:45:59.242Z"
+   "deferredAt": "2026-12-22T14:37:04.879Z",
+   "botBlocks": 8,
+   "retryAfter": "2026-12-23T14:37:04.879Z"
   },
   "Adf65cHhKwk": {
    "status": "error",
@@ -1631,12 +1631,15 @@
    "title": "Runescape Dragonwilds Kuldra speed run 1"
   },
   "ah2uk4q1KVw": {
-   "status": "error",
+   "status": "deferred",
    "level": "light",
    "reviewedAt": "2026-11-26T17:18:08.357Z",
    "attempts": 1,
-   "lastError": "ERROR: [youtube] ah2uk4q1KVw: This content isn’t available.",
-   "title": "RuneScape: Dragonwilds kuldra solo"
+   "lastError": "ERROR: [youtube] ah2uk4q1KVw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "title": "RuneScape: Dragonwilds kuldra solo",
+   "botBlocks": 1,
+   "retryAfter": "2026-12-22T15:22:06.392Z",
+   "deferredAt": "2026-12-22T14:37:06.392Z"
   },
   "EC48J7Tx6J4": {
    "status": "error",
