@@ -440,8 +440,9 @@ function ingestHarvests() {
     sources.push({ source: 'claude-code-harvest', location: root, status: 'not-found', conversations: 0 });
     return;
   }
-  let n = 0, skippedDup = 0;
+  let n = 0, skippedDup = 0, besideWhole = 0;
   const harvestSummaries = [];
+  const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
   for (const d of ls(root)) {
     if (!d.isDirectory()) continue;
     const dir = path.join(root, d.name);
@@ -463,10 +464,15 @@ function ingestHarvests() {
         summary: trunc(hText, 4000),
       });
     }
-    // Skip creating a duplicate conversation if raw .jsonl was already ingested
-    if (globalClaudeSessionIds.has(sid)) { skippedDup++; continue; }
+    // A harvest whose session has its own transcript in the store gets no second conversation. Where the store has
+    // one from an earlier run, it is written again whole from the harvest's dialogue file as every other harvest is,
+    // since 325 of them kept 1,712 turns to their first 4,000 characters until 2026-12-22.
+    const sessionInStore = globalClaudeSessionIds.has(sid), keptTurns = storedTurns.get(`claude-code-harvest-${safeId(sid)}.json`);
+    if (sessionInStore && !keptTurns) { skippedDup++; continue; }
     const turns = parseHarvestDialogue(path.join(dir, 'dialogue.md'), path.join(dir, 'statements.jsonl'));
     if (!turns.length) continue;
+    if (sessionInStore && turns.length < keptTurns) { skippedDup++; continue; }
+    if (sessionInStore) besideWhole++;
     const firstUser = turns.find(t => t.role === 'user');
     index.push(saveConversation({
       source: 'claude-code-harvest',
@@ -496,7 +502,7 @@ function ingestHarvests() {
     harvestReports: harvestSummaries.length,
     note: 'Full user+assistant dialogues preserved by Instance Harvest from prior Claude Code sessions, plus harvest reports in harvests.json.',
   });
-  log('claude-code-harvest', n, 'new dialogues,', skippedDup, 'already in raw jsonl,', harvestSummaries.length, 'harvest reports');
+  log('claude-code-harvest', n, 'dialogues written,', besideWhole, 'of them beside their session\'s own transcript,', skippedDup, 'already in raw jsonl,', harvestSummaries.length, 'harvest reports');
 }
 
 // ---------------------------------------------------------------- Claude.ai web exports (if exported to disk)

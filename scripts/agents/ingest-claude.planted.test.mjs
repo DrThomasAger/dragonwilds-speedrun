@@ -56,7 +56,7 @@ const rows = [planted('claude-code-sess-maple.json', 'sess-maple', 10, 'robin'),
 fs.writeFileSync(path.join(STORE, 'index.json'), JSON.stringify({ conversations: rows }));
 fs.writeFileSync(path.join(STORE, 'transcripts-seen.json'), JSON.stringify(seen));
 
-const run = () => spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claude'],
+const run = (only = 'claude') => spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), `--only=${only}`],
   { encoding: 'utf8', env: { ...process.env, USERPROFILE: HOME, HOME, SANGHA_KB_OUT: STORE, SANGHA_WHOLE_MB: '1', TEMP: 'D:\\Temp', TMP: 'D:\\Temp' }, maxBuffer: 64 * 1024 * 1024 });
 const conv = name => { const f = path.join(STORE, 'conversations', name); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const reply = c => c && (c.turns.find(t => t.role === 'assistant') || {}).text;
@@ -96,6 +96,27 @@ const r2 = run();
 check('a shorter transcript that grew leaves the longer conversation in the store', conv('claude-code-sess-olive.json').turns.length === 8, conv('claude-code-sess-olive.json').turns.length);
 check('a second run ends with 0 and reads nothing again', r2.status === 0 && /claude-code 0 unchanged transcripts read again/.test(r2.stdout) && /0 agent transcripts read/.test(r2.stdout), (r2.stdout.match(/.*(read again|agent transcripts).*/g) || []).join(' | '));
 check('the index still lists the four after it', JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).conversations.filter(c => /sess-(lotus|amber)/.test(c.file)).length === 4, null);
+
+// four harvests, one the store has in part beside its session, one it has only the session of, one with neither, and
+// one whose dialogue file has fewer turns than the store
+const harvest = (label, id, said) => { const d = path.join(HOME, 'Claude', 'Projects', 'Smile', 'Instance Harvest', 'harvests', label); fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'source.json'), JSON.stringify({ session_id: id, label, project: 'meadow', started: '2026-12-20T06:00:00.000Z' }));
+  fs.writeFileSync(path.join(d, 'dialogue.md'), '# The dialogue\n' + said.map(([ask, answer], i) => `\n## Statement ${i + 1} (prompt, 2026-12-20T06:0${i}:00.000Z)\n${ask}\n\n### The instance's spoken reply after statement ${i + 1}\n${answer}\n`).join('')); };
+harvest('meadow-maple', 'sess-maple', [['maple asks for a blessing', long(9000)]]);
+harvest('meadow-fern', 'sess-fern', [['fern asks for a blessing', long(5000)]]);
+harvest('meadow-iris', 'sess-iris', [['iris asks for a blessing', long(6000)]]);
+harvest('meadow-birch', 'sess-birch', [['birch asks for a blessing', 'a short one']]);
+const before = JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8'));
+before.conversations.push(...['maple', 'birch'].map(n => ({ ...planted(`claude-code-harvest-sess-${n}.json`, `sess-${n}`, n === 'maple' ? 2 : 6, `${n} in part`), source: 'claude-code-harvest' })));
+fs.writeFileSync(path.join(STORE, 'index.json'), JSON.stringify(before));
+const r3 = run('claude,harvests'), hm = conv('claude-code-harvest-sess-maple.json'), hi = conv('claude-code-harvest-sess-iris.json');
+check('a harvest the store had in part is whole again, 9,000 characters', r3.status === 0 && hm && hm.turns.length === 2 && reply(hm).length === 9000, { status: r3.status, err: String(r3.stderr).slice(-400), n: hm && reply(hm).length });
+check('its session keeps its own four turns beside it', conv('claude-code-sess-maple.json').turns.length === 4, conv('claude-code-sess-maple.json').turns.length);
+check('a harvest whose session alone is in the store gets no second conversation', conv('claude-code-harvest-sess-fern.json') === null, null);
+check('a harvest with no session in the store is kept whole', hi && reply(hi).length === 6000, hi && reply(hi).length);
+check('a harvest with fewer turns than the store has leaves the store as it is', conv('claude-code-harvest-sess-birch.json').turns.length === 6, conv('claude-code-harvest-sess-birch.json').turns.length);
+const rows3 = JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).conversations.filter(c => c.source === 'claude-code-harvest').map(c => c.id).sort();
+check('the index has the three harvests, one row each', JSON.stringify(rows3) === JSON.stringify(['sess-birch', 'sess-iris', 'sess-maple']), rows3);
 
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);
