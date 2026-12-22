@@ -70,7 +70,7 @@ Corrections are detected with regex lexicons (`CORRECTION` in `score.mjs`). A co
 
 **Adherence** is calculated as `100 × (1 − nonAdherent / responded)`.
 
-- `responded` counts requests the AI answered.
+- `responded` counts requests the AI answered. A reply that ended before its first word, with its thinking and no words, is no answer.
 - `nonAdherent` counts those whose next human turn is a correction.
 
 It is computed per conversation, per day, per month, per year and per source. For user-only history sessions, every request except the last is treated as answered.

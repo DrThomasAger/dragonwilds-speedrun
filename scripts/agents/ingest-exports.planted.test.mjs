@@ -101,6 +101,24 @@ check('the stored reply has its thinking beside it and its own words alone', (wd
 check('the text of an attached file is a turn with its name, and a search is one line', web.status === 0 && wd?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'attachment Roses by the wall|user Read the garden|assistant It has roses|tool web_search: roses' && wd.turns[0].name === 'garden.txt', wd?.turns || String(web.stderr).slice(0, 400));
 check('its title is the first words written, and a conversation with no text is left', wd?.title === 'Read the garden' && conv('empty', 'claude-web') === null, wd?.title);
 
+// one chat in two exports. The copy with more messages is read, and of two with as many, the one changed later.
+const half = (uuid, minute, name, ...messages) => ({ uuid, name, created_at: '2026-08-20T10:00:00Z', updated_at: `2026-08-20T10:0${minute}:00Z`, chat_messages: messages.map(([sender, text, more], i) => ({ sender, created_at: `2026-08-20T10:00:0${i}Z`, text, ...more })) });
+const thoughtOf = (thinking, ...texts) => ({ content: [{ type: 'thinking', thinking }, ...texts.map(text => ({ type: 'text', text }))] });
+put('web2/1 earlier/conversations.json', JSON.stringify([half('garden', 1, 'Snowdrops', ['human', 'Which flower opens first'], ['assistant', '', thoughtOf('Crocus or snowdrop', 'The snow')]),
+  half('orchard', 8, 'Whole at first', ['human', 'Name a tree'], ['assistant', 'An apple tree']), half('brook', 1, 'A brook', ['human', ''])]));
+put('web2/2 later/conversations.json', JSON.stringify([half('garden', 2, 'Snowdrops', ['human', 'Which flower opens first'], ['assistant', '', thoughtOf('Crocus or snowdrop', 'The snowdrop opens first')]),
+  half('orchard', 7, 'Whole at first', ['human', 'Name a tree'], ['assistant', 'An app']), half('brook', 2, 'A brook', ['human', ''], ['human', 'Where does the brook begin'], ['assistant', 'By the old oak']),
+  half('blessing', 3, '', ['human', '', { files: [{ file_name: 'pond.jpeg' }] }], ['assistant', '', thoughtOf('A pond at dawn')], ['human', 'Say a blessing for this pond'], ['assistant', 'May every being here be at ease']),
+  half('thought', 3, '', ['assistant', '', thoughtOf('A lily')])]));
+{ const STORE2 = path.join(ROOT, 'store2'), read = name => JSON.parse(fs.readFileSync(path.join(STORE2, name), 'utf8'));
+  const w2 = spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claudeweb'], { encoding: 'utf8', env: { ...process.env, SANGHA_CLAUDE_WEB: path.join(ROOT, 'web2'), SANGHA_KB_OUT: STORE2, TEMP: 'D:\\Temp', TMP: 'D:\\Temp' } });
+  const chat = id => read(`conversations/claude-web-${id}.json`), last = id => chat(id).turns.at(-1).text;
+  check('a reply that was half written in the first export is whole', w2.status === 0 && last('garden') === 'The snowdrop opens first', w2.status === 0 ? last('garden') : String(w2.stderr).slice(0, 400));
+  check('a chat changed later in the first export stays as it was there', last('orchard') === 'An apple tree', last('orchard'));
+  const rows = read('index.json').conversations.filter(c => c.source === 'claude-web'), counted = [read('sources.json')].flat(2).flatMap(s => s.sources || s).find(s => s.source === 'claude-web');
+  check('each chat is listed once and counted once, with one whose words came in the second export', rows.length === 5 && counted?.conversations === 5 && chat('brook').turns.length === 2, [rows.map(r => r.id), counted?.conversations]);
+  check('an unnamed chat is titled by its first words, and one with no words has none', chat('blessing').title === 'Say a blessing for this pond' && !chat('thought').title, [chat('blessing').title, chat('thought').title]); }
+
 // a conversation whose replies have times before their prompts, with instructions, a file alone, edited prompts and tools
 const node = (id, parent, role, text, at, more = {}) => ({ id, parent, children: [], message: { author: { role }, create_time: T + at, content: { content_type: 'text', parts: [text] }, metadata: {}, ...more } });
 const garden = list => { const mapping = {}; for (const n of list) { mapping[n.id] = n; if (n.parent) mapping[n.parent].children.push(n.id); } return mapping; };

@@ -565,7 +565,7 @@ function ingestClaudeWeb() {
     'D:\\Claude\\Projects\\data_liberation\\data_exports'];
   const files = [...new Set((process.env.SANGHA_CLAUDE_WEB ? [process.env.SANGHA_CLAUDE_WEB] : roots).filter(exists).flatMap(r => findFiles(r, 'conversations.json', 5)))];
   let n = 0;
-  const seenWeb = new Map(); // conversation uuid -> message count of the copy already saved
+  const seenWeb = new Map(); // conversation uuid -> how many messages the copy already saved has, and when it was last changed
   for (const f of files) {
     let arr;
     try { arr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('claude-web skip', f, e.message); continue; }
@@ -573,26 +573,27 @@ function ingestClaudeWeb() {
     const account = /\\Ananda\\/i.test(f) ? 'crystallizationculture' : /\\Hanjo\\/i.test(f) ? 'hanjo' : null;
     for (const c of arr) {
       const cid = c.uuid || c.id;
-      if ((seenWeb.get(cid) ?? -1) >= (c.chat_messages || []).length) continue;
-      const again = seenWeb.has(cid);
-      seenWeb.set(cid, (c.chat_messages || []).length);
+      // The copy with more messages is read, and of two with as many, the one changed later.
+      const messages = (c.chat_messages || []).length, had = seenWeb.get(cid);
+      if (had && (had.messages > messages || (had.messages === messages && had.changed >= String(iso(c.updated_at) || '')))) continue;
       // The text of an attached file is a turn before its message, and each tool it ran is one line. Its thinking
       // is a field of the turn it came before. What a tool gave back stays in the export, as it does for the other programs. 65 conversations have
       // no text in any message and are left (2026-12-22).
-      const turns = (c.chat_messages || []).flatMap(more.claudeWebTurns), said = turns.find(t => t.role === 'user' || t.role === 'assistant');
+      const turns = (c.chat_messages || []).flatMap(more.claudeWebTurns), said = turns.find(t => (t.role === 'user' || t.role === 'assistant') && String(t.text).trim());
       if (!turns.length) continue;
+      seenWeb.set(cid, { messages, changed: String(iso(c.updated_at) || '') });
       const entry = saveConversation({
         source: 'claude-web',
         model: 'claude.ai',
         id: cid,
-        title: c.name || (said ? said.text.slice(0, 80) : turns[0].name),
+        title: c.name || (said ? said.text.slice(0, 80) : turns[0].name || null),
         project: account ? `claude.ai:${account}` : 'claude.ai',
         started: iso(c.created_at),
         ended: iso(c.updated_at),
         turns,
         extra: account ? { account } : {},
       });
-      if (again) { const i = index.findIndex(x => x.file === entry.file); if (i >= 0) index.splice(i, 1); } else n++;
+      if (had) { const i = index.findIndex(x => x.file === entry.file); if (i >= 0) index.splice(i, 1); } else n++;
       index.push(entry);
     }
     arr = null;

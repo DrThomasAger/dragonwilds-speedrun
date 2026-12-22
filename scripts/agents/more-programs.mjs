@@ -40,9 +40,15 @@ export function antigravityTurns() {
 // are turns in that order. The text of the message itself has the model's thinking and a line for each tool that the app did
 // not draw inside it, so the words are read from the text parts, and from the message only when it has no parts. The
 // thinking is in the field thinking of the turn it came before, or of the last turn when nothing came after it. A reply
-// that was stopped before its first word is a turn with its thinking and no words.
+// that was stopped before its first word is a turn with its thinking and no words. Some exports have a summary of the
+// thinking in place of its words, and the summary is then what is read.
 // The writing a tool made, a file, an edit, a mail, a recipe, a picture in code, is whole. Other tools are one short line.
-const WRITTEN = ['content', 'file_text', 'new_str', 'widget_code', 'body', 'variants', 'steps'];
+// A file sent as base64 is read as its words when its type is a text, and is named by its length when it is not.
+const WRITTEN = ['content', 'file_text', 'textContent', 'base64Content', 'new_str', 'widget_code', 'body', 'variants', 'ingredients', 'steps', 'notes'];
+const written = (i, k) => k === 'base64Content' && typeof i[k] === 'string'
+  ? (/^text\/|json|xml|markdown/i.test(i.contentMimeType || '') ? Buffer.from(i[k], 'base64').toString('utf8') : `a file of ${i[k].length} characters of base64`)
+  : typeof i[k] === 'string' ? i[k] : JSON.stringify(i[k], null, 1);
+const thinkingOf = p => String(p.thinking || '').trim() ? p.thinking : (Array.isArray(p.summaries) ? p.summaries : []).map(s => s?.summary).filter(s => typeof s === 'string' && s.trim()).join('\n');
 const WRITERS = /^(artifacts|create_file|str_replace|recipe_display|message_compose|visualize:show_widget|.*:create_(file|draft))/;
 export function claudeWebTurns(m) {
   const t = iso(m.created_at), out = [];
@@ -54,12 +60,13 @@ export function claudeWebTurns(m) {
   const add = turn => { if (thought.length) turn.thinking = thought.join('\n'); thought = []; out.push(turn); };
   const say = () => { const text = said.join('\n'); said = []; if (text.trim()) add({ role, t, text }); };
   for (const p of parts) {
-    if (p.type === 'thinking' && String(p.thinking || '').trim()) { say(); thought.push(p.thinking); continue; }
+    if (p.type === 'thinking') { const h = thinkingOf(p); if (h) { say(); thought.push(h); } continue; }
     if ((p.type === 'text' || !p.type) && p.text) said.push(p.text);
     if (p.type !== 'tool_use') continue;
     say();
-    const i = p.input || {}, wrote = WRITERS.test(p.name) ? WRITTEN.filter(k => i[k] != null && i[k] !== '').map(k => typeof i[k] === 'string' ? i[k] : JSON.stringify(i[k], null, 1)) : [];
+    const i = p.input || {}, wrote = WRITERS.test(p.name) ? WRITTEN.filter(k => i[k] != null && i[k] !== '').map(k => written(i, k)) : [];
     const what = [i.title, i.description, i.query, i.command, i.subject, i.path, i.url].find(v => typeof v === 'string' && v.trim()) || '';
+    if (wrote.length && typeof i.description === 'string' && i.description.trim() && i.description !== what) wrote.unshift(i.description);
     add({ role: 'tool', t, name: p.name, text: wrote.length ? `${p.name}: ${what}${i.path && i.path !== what ? ` ${i.path}` : ''}\n${wrote.join('\n')}` : `${p.name}: ${String(what || JSON.stringify(i)).slice(0, 300)}` });
   }
   say();

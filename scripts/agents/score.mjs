@@ -164,16 +164,18 @@ for (const c of convs) {
   }
   // Assistant labels and request statuses need look-ahead.
   const nextUser = i => { for (let j = i + 1; j < turns.length; j++) if (turns[j].role === humanRole) return j; return -1; };
+  // A reply that ended before its first word has its thinking and no words, and it answered nothing.
+  const speaks = t => t.role === 'assistant' && Boolean(String(t.text ?? '').trim());
   let aiText = 0;
   for (let i = 0; i < turns.length; i++) {
     const t = turns[i];
-    if (t.role === 'assistant') {
+    if (speaks(t)) {
       aiText++;
       const j = nextUser(i);
       const nextCats = j >= 0 ? ann[j].cats || [] : [];
       const nextLabel = j >= 0 ? ann[j].label : null;
       // only label the last assistant text before the next human turn (the "reply")
-      let k = i + 1; while (k < turns.length && turns[k].role !== humanRole && turns[k].role !== 'assistant') k++;
+      let k = i + 1; while (k < turns.length && turns[k].role !== humanRole && !speaks(turns[k])) k++;
       const isReply = k >= turns.length || turns[k].role === humanRole;
       const s = norm(t.text);
       let lab = 'neutral';
@@ -195,7 +197,7 @@ for (const c of convs) {
     let responded = false, interrupted = false, claimed = false, toolErrors = 0;
     for (let k = i + 1; k < end; k++) {
       const r = turns[k].role;
-      if (r === 'assistant' || r === 'tool') responded = true;
+      if (speaks(turns[k]) || r === 'tool') responded = true;
       if (r === 'assistant' && AI_CLAIM.test(norm(turns[k].text).slice(0, 1500))) claimed = true;
       if (r === 'tool_error') toolErrors++;
       if (r === 'system' && /^\[Request interrupted/.test(turns[k].text)) interrupted = true;
