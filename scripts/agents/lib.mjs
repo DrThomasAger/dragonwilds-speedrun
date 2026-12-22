@@ -14,6 +14,11 @@ export const OUT = process.env.SANGHA_KB_OUT || (exists('D:\\Work\\Sangha Histor
 export const CONV_DIR = path.join(OUT, 'conversations');
 export const SCRATCH = path.join(TEMP_ROOT, 'agents');
 export const HOME = process.env.USERPROFILE || process.env.HOME || 'C:\\Users\\Hanjo';
+// Raised when the reading of a transcript changes, so transcripts that are as they were are read again once, a part of
+// them each run. 1 keeps each turn whole (2026-12-21). 2 has a prompt typed again each time it was typed, the words after
+// a slash command, a message with a command inside it whole, and a queued prompt that is a list of parts (2026-12-22).
+// 3 has the thinking beside the turn it came before (2026-12-22).
+export const CLAUDE_READING = 3;
 export const TEXT_MAX = 4000;
 
 export function ensureDirs() {

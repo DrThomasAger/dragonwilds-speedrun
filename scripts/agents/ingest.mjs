@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { StringDecoder } from 'node:string_decoder';
 import {
-  OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation, safeId, firstOf,
+  OUT, CONV_DIR, SCRATCH, HOME, CLAUDE_READING, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation, safeId, firstOf,
 } from './lib.mjs';
 import { ensureTextStore } from './search-lib.mjs';
 import { readAgainWhole } from './read-again-whole.mjs';
@@ -151,11 +151,6 @@ function classifyUserText(x, meta, origin) {
   if (s.slice(0, 200).includes('<cross-session-message')) return 'system';
   return 'user';
 }
-// Raised when the reading of a transcript changes, so transcripts that are as they were are read again once, a part of
-// them each run. 1 keeps each turn whole (2026-12-21). 2 has a prompt typed again each time it was typed, the words after
-// a slash command, a message with a command inside it whole, and a queued prompt that is a list of parts (2026-12-22).
-// 3 has the thinking beside the turn it came before (2026-12-22).
-const CLAUDE_READING = 3;
 // A slash command is a message that begins with its name or its message in tags, and has the words typed after it in a
 // third. A message that has such tags further in, as the task of an agent can, is a message like any other.
 function commandText(s) {
