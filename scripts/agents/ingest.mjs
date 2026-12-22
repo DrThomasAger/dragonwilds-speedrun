@@ -9,6 +9,7 @@ import { StringDecoder } from 'node:string_decoder';
 import {
   OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation, safeId,
 } from './lib.mjs';
+import { ensureTextStore } from './search-lib.mjs';
 import { readAgainWhole } from './read-again-whole.mjs';
 import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
@@ -1220,4 +1221,6 @@ for (const c of finalIndex) bySource[c.source] = (bySource[c.source] || 0) + 1;
 writeWhole(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, copies, bySource, conversations: finalIndex });
 writeWhole(sourcesPath, { generated: new Date().toISOString(), sources: finalSources }, true);
 log('index', finalIndex.length, bySource, copies, 'of them a second copy of another');
-runLine({ total: finalIndex.length });
+// The text that a search of every turn reads is brought up to the store here, so a search has only to read it.
+let searchText; { const t0 = Date.now(); try { searchText = ensureTextStore(); } catch (e) { searchText = { error: String(e.message || e).slice(0, 200) }; } searchText.seconds = Math.round((Date.now() - t0) / 100) / 10; log('search text', searchText); }
+runLine({ total: finalIndex.length, searchText });
