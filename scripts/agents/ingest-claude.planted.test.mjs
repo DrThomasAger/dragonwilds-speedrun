@@ -1,6 +1,6 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
-// The store's reader run whole on a planted user folder and a planted store under D:\Temp, so the real store is
-// not touched. Run with node scripts/agents/ingest-claude.planted.test.mjs.
+// The store's reader run whole on a planted user folder and a planted store under D:\Temp, so the real store
+// stays as it is. Run with node scripts/agents/ingest-claude.planted.test.mjs.
 // The planted user folder has three sessions, one agent of the Agent tool and one agent of a workflow with its
 // journal. Four more sessions have an agent's transcript beside them, or a second transcript of another name, as the
 // harvest backup keeps them. The planted store's record of what was read says one session is unchanged and not yet whole, one is
@@ -34,23 +34,25 @@ const turns = (id, n, from, agent) => Array.from({ length: n }, (_, i) => line({
   timestamp: new Date(Date.parse('2026-12-20T06:00:00.000Z') + i * 60000).toISOString(), message: i % 2 ? { model: 'claude-opus-5-5', content: [{ type: 'text', text: `${from} reply ${i}` }] } : { content: `${from} asks ${i}` } })).join('');
 const maple = put('sess-maple.jsonl', turns('sess-maple', 4, 'maple')), robin = put('agent-robin.jsonl', turns('sess-maple', 10, 'robin', 'robin'));
 const fern = put('sess-fern.jsonl', turns('sess-fern', 4, 'fern')), wren = put('agent-wren.jsonl', turns('sess-fern', 8, 'wren', 'wren'));
-const birch = put('sess-birch.jsonl', turns('sess-birch', 4, 'birch')), birchOn = put('sess-later.jsonl', turns('sess-birch', 12, 'birch'));
+const birch = put('sess-birch.jsonl', turns('sess-birch', 4, 'birch')), later = put('sess-later.jsonl', turns('sess-birch', 4, 'birch') + turns('sess-later', 12, 'later').split('\n').slice(4).join('\n'));
+// one session with a transcript in two project folders, the second one shorter
+const olive = put('sess-olive.jsonl', turns('sess-olive', 8, 'olive')), oliveCopy = put('../D--Temp-orchard/sess-olive.jsonl', turns('sess-olive', 4, 'olive'));
 
 // what the planted store says was read before: every transcript of the real roots outside the home as whole
 fs.mkdirSync(path.join(STORE, 'conversations'), { recursive: true });
 const seen = {};
 const realSeen = 'D:\\Work\\Sangha History\\vault\\agents\\transcripts-seen.json';
-if (fs.existsSync(realSeen)) for (const [f, v] of Object.entries(JSON.parse(fs.readFileSync(realSeen, 'utf8')))) if (!f.toLowerCase().startsWith('c:\\users\\')) seen[f] = { ...v, whole: true, turns: v.turns ?? 1, ...(path.win32.basename(f).startsWith('agent-') ? { agent: true } : {}) };
+if (fs.existsSync(realSeen)) for (const [f, v] of Object.entries(JSON.parse(fs.readFileSync(realSeen, 'utf8')))) if (!f.toLowerCase().startsWith('c:\\users\\')) seen[f] = { ...v, whole: true, id: path.win32.basename(f, '.jsonl'), ...(path.win32.basename(f).startsWith('agent-') ? { agent: true } : {}) };
 const outside = Object.keys(seen).length;
 const stat = f => { const s = fs.statSync(f); return { size: s.size, mtime: s.mtimeMs }; };
 seen[amber] = { ...stat(amber), id: 'sess-amber' };
 seen[cedar] = { ...stat(cedar), id: 'sess-cedar', whole: true };
 // maple was read as the reader did until 2026-12-22, the agent's ten turns as the session's conversation, and robin has its own copy
-for (const [f, id] of [[maple, 'sess-maple'], [robin, 'sess-maple'], [birch, 'sess-birch'], [birchOn, 'sess-birch']]) seen[f] = { ...stat(f), id, whole: true };
+for (const [f, id] of [[maple, 'sess-maple'], [robin, 'sess-maple'], [birch, 'sess-birch'], [later, 'sess-birch'], [olive, 'sess-olive'], [oliveCopy, 'sess-olive']]) seen[f] = { ...stat(f), id, whole: true };
 const planted = (file, id, n, from) => { const c = { id, source: 'claude-code', title: from, turns: Array.from({ length: n }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', text: `${from} turn ${i}` })) };
   fs.writeFileSync(path.join(STORE, 'conversations', file), JSON.stringify(c)); return { file, id, source: 'claude-code', title: from, turns: n }; };
 const rows = [planted('claude-code-sess-maple.json', 'sess-maple', 10, 'robin'), planted('claude-code-subagent-sess-maple-agent-robin.json', 'sess-maple-agent-robin', 10, 'robin kept before'),
-  planted('claude-code-sess-birch.json', 'sess-birch', 4, 'birch')];
+  planted('claude-code-sess-birch.json', 'sess-birch', 12, 'later'), planted('claude-code-sess-olive.json', 'sess-olive', 8, 'olive')];
 fs.writeFileSync(path.join(STORE, 'index.json'), JSON.stringify({ conversations: rows }));
 fs.writeFileSync(path.join(STORE, 'transcripts-seen.json'), JSON.stringify(seen));
 
@@ -83,13 +85,15 @@ check('the agent already in the store under its own name is left as it is', /rob
 const w = conv('claude-code-subagent-sess-fern-agent-wren.json');
 check('a new agent beside its session is kept under the session\'s name and its own, with its parent', w && w.turns.length === 8 && w.parent === 'claude-code-sess-fern', w && { n: w.turns.length, parent: w.parent });
 check('the session beside a longer agent has its own four turns', cf && cf.turns.length === 4 && /fern reply/.test(said(cf)), cf && said(cf).slice(0, 90));
-check('a session carried on in a second file has the twelve turns of the longer one', cb && cb.turns.length === 12, cb && cb.turns.length);
+check('a session that another was carried on from has its own four turns', cb && cb.turns.length === 4 && !/later/.test(said(cb)), cb && said(cb).slice(0, 90));
+const cl2 = conv('claude-code-sess-later.json');
+check('the session carried on from it has its twelve turns under its own id, the first four among them', cl2 && cl2.turns.length === 12 && /birch asks 0/.test(said(cl2)) && /later reply 11/.test(said(cl2)), cl2 && said(cl2).slice(0, 90));
 check('the record says which transcripts are an agent\'s', after[robin]?.agent === true && after[wren]?.agent === true && !after[maple]?.agent, [after[robin], after[wren], after[maple]]);
 
-// the shorter transcript of a session grows by one turn, and the longer one stays its conversation
-fs.appendFileSync(birch, turns('sess-birch', 5, 'birch').split('\n').slice(4).join('\n'));
+// the shorter of a session's two transcripts grows by one turn, and the store has the longer one still
+fs.appendFileSync(oliveCopy, turns('sess-olive', 5, 'olive').split('\n').slice(4).join('\n'));
 const r2 = run();
-check('a shorter transcript that grew leaves the longer conversation in the store', conv('claude-code-sess-birch.json').turns.length === 12, conv('claude-code-sess-birch.json').turns.length);
+check('a shorter transcript that grew leaves the longer conversation in the store', conv('claude-code-sess-olive.json').turns.length === 8, conv('claude-code-sess-olive.json').turns.length);
 check('a second run ends with 0 and reads nothing again', r2.status === 0 && /claude-code 0 unchanged transcripts read again/.test(r2.stdout) && /0 agent transcripts read/.test(r2.stdout), (r2.stdout.match(/.*(read again|agent transcripts).*/g) || []).join(' | '));
 check('the index still lists the four after it', JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).conversations.filter(c => /sess-(lotus|amber)/.test(c.file)).length === 4, null);
 

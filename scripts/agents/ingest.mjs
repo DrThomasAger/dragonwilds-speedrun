@@ -197,7 +197,9 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
   }
   const model = Object.entries(models).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   const firstUser = turns.find(t => t.role === 'user' || t.role === 'agent');
-  const id = subagent ? path.basename(file, '.jsonl') : (sessionId || path.basename(file, '.jsonl'));
+  // A transcript's file name is its session's own id. A session carried on from another begins with the lines of that
+  // one, which have the other's id inside them.
+  const id = path.basename(file, '.jsonl');
   let meta = {};
   if (subagent) { try { meta = readJSON(file.replace(/\.jsonl$/, '.meta.json')); } catch {} }
   return {
@@ -231,25 +233,25 @@ function ingestClaude() {
   let carried = 0;
 
   // The harvest backup keeps an agent's transcript beside its session's, named agent-<id>.jsonl. Until 2026-12-22 each
-  // was read as a copy of its session, and the one with the most turns became the session's conversation. Here each is
-  // marked as an agent's, and is read when the store has no copy of it. The transcripts of its session are read again,
-  // and so are those of a session with transcripts of several names, once, so the count of turns of each is known.
+  // was read as a copy of its session, and a session carried on from another was read as a copy of that other one, so
+  // some conversations in the store had the turns of an agent or of another session. Each transcript named under
+  // another id than its own is put right here once, and the sessions of both ids are read again.
   const agentFile = (session, name) => `claude-code-subagent-${safeId(session ? `${session}-${name}` : name)}.json`;
+  const nameOf = f => path.win32.basename(f, '.jsonl');
   const filesOf = new Map(), readAnew = new Set();
   for (const [f, was] of Object.entries(seenFiles)) {
-    const name = path.win32.basename(f, '.jsonl');
+    const name = nameOf(f);
     if (was.agent) continue;
+    if (was.id !== name) readAnew.add(was.id);
     if (name.startsWith('agent-')) {
-      readAnew.add(was.id);
       if (storedTurns.has(agentFile(was.id, name))) seenFiles[f] = { ...was, id: name, agent: true };
       else delete seenFiles[f];
-    } else if (filesOf.has(was.id)) filesOf.get(was.id).push(f);
-    else filesOf.set(was.id, [f]);
+      continue;
+    }
+    if (was.id !== name) readAnew.add(name);
+    if (filesOf.has(name)) filesOf.get(name).push(f); else filesOf.set(name, [f]);
   }
-  for (const [id, files] of filesOf) {
-    if (new Set(files.map(f => path.win32.basename(f))).size > 1 && files.some(f => seenFiles[f].turns == null)) readAnew.add(id);
-    if (readAnew.has(id)) for (const f of files) delete seenFiles[f];
-  }
+  for (const id of readAnew) for (const f of filesOf.get(id) || []) delete seenFiles[f];
   if (readAnew.size) log('claude-code', readAnew.size, 'sessions read again from their own transcripts');
 
   const readAgent = (a, session, project, root) => {
@@ -292,13 +294,12 @@ function ingestClaude() {
           // counted as having a transcript, so its prompt history alone is not written in its place.
           if (pastReadingTime()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
-          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, turns: conv.turns.length, whole: true };
+          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, whole: true };
           globalClaudeSessionIds.add(conv.id);
-          // A transcript read again only to make its store copy whole leaves a store copy that has more turns as
-          // it is. That copy came from the longer transcript of a session carried on in another file.
+          // One session can have a transcript in two roots. One read again only to make its store copy whole, and one that
+          // is shorter than the other, leave the store's copy as it is when that has more.
           if (same && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
-          // A new or changed transcript is left out of the store when another one of its session has more turns.
-          if ((filesOf.get(conv.id) || []).some(o => o !== fp && (seenFiles[o]?.turns || 0) > conv.turns.length)) continue;
+          if ((filesOf.get(conv.id) || []).some(o => o !== fp && (seenFiles[o]?.size || 0) > st.size)) continue;
           if (conv.turns.length) {
             const prev = bestMain.get(conv.id);
             // Saved as it is read, so only the index entry stays in memory.

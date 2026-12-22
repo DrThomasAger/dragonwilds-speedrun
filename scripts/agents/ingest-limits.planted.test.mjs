@@ -1,7 +1,7 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
 // The store's reader run on a planted user folder and a planted store under D:\Temp, for its own limits, one run
-// at a time by its lock, the 20 minutes of reading that carries later transcripts to the next run, the index written through a second
-// file, normal priority, and the line each run appends to runs.jsonl. The real store is not touched.
+// at a time by its lock, the 20 minutes of reading that leaves later transcripts for the next run, the index written through a second
+// file, normal priority, and the line each run appends to runs.jsonl. The real store stays as it is.
 // Run with node scripts/agents/ingest-limits.planted.test.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -54,7 +54,7 @@ const t0 = Date.now(); r = run(); const ms = Date.now() - t0;
 check(`a lock whose run has ended is taken over, and the run ends with 0 in ${ms} ms`, r.status === 0 && /took over the lock/.test(r.stdout), r.stdout.slice(0, 200));
 check('the carried transcript is read by the next run', conv('claude-code-sess-plum.json'), fs.readdirSync(path.join(STORE, 'conversations')));
 const last = lastRun();
-check('the run line carries its seconds, processor seconds, free memory, priority and total', last && last.seconds >= 0 && last.cpuSeconds >= 0 && last.freeMB > 0 && last.priority === 'normal' && last.total >= 1 && last.skipped === undefined, last);
+check('the run line has its seconds, processor seconds, free memory, priority and total', last && last.seconds >= 0 && last.cpuSeconds >= 0 && last.freeMB > 0 && last.priority === 'normal' && last.total >= 1 && last.skipped === undefined, last);
 check('the index is whole and no second file is left beside it', JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).total >= 1 && !fs.existsSync(path.join(STORE, 'index.json.writing')) && !fs.existsSync(path.join(STORE, 'sources.json.writing')), fs.readdirSync(STORE));
 check('runs.jsonl has one line for each of the three runs', fs.readFileSync(RUNS, 'utf8').trim().split('\n').length === 3, fs.readFileSync(RUNS, 'utf8').trim().split('\n').length);
 
