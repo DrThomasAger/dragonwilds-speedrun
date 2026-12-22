@@ -97,6 +97,21 @@ check('a shorter transcript that grew leaves the longer conversation in the stor
 check('a second run ends with 0 and reads nothing again', r2.status === 0 && /claude-code 0 unchanged transcripts read again/.test(r2.stdout) && /0 agent transcripts read/.test(r2.stdout), (r2.stdout.match(/.*(read again|agent transcripts).*/g) || []).join(' | '));
 check('the index still lists the four after it', JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).conversations.filter(c => /sess-(lotus|amber)/.test(c.file)).length === 4, null);
 
+// a session that began in one file and went on in another, the later one longer
+const evening = s => s.replaceAll('2026-12-20T06', '2026-12-20T18');
+const dawn = put('../D--Temp-orchard/sess-willow.jsonl', turns('sess-willow', 4, 'dawn')), dusk = put('sess-willow.jsonl', evening(turns('sess-willow', 10, 'dusk')));
+run();
+const w0 = conv('claude-code-sess-willow.json');
+// both are in the record of what was read from here on, and the first one grows by a turn
+fs.appendFileSync(dawn, turns('sess-willow', 5, 'dawn').split('\n').slice(4).join('\n'));
+const r4 = run(), w1 = conv('claude-code-sess-willow.json');
+check('the turns of the first transcript are joined to the longer second one, in the order of their times', r4.status === 0 && w1.turns.length === 15 && /^dawn asks 0/.test(w1.turns[0].text) && /dusk reply 9/.test(w1.turns[14].text), { was: w0 && w0.turns.length, now: w1.turns.length, err: String(r4.stderr).slice(-300) });
+check('its start is the first transcript\'s start and its other fields stay', w1.started === '2026-12-20T06:00:00.000Z' && w1.ended === '2026-12-20T18:09:00.000Z' && Object.keys(w0).every(k => k in w1), [w1.started, w1.ended]);
+fs.appendFileSync(dusk, evening(turns('sess-willow', 11, 'dusk')).split('\n').slice(10).join('\n'));
+run();
+check('when the longer one grows, the turns of the first are joined again', conv('claude-code-sess-willow.json').turns.length === 16, conv('claude-code-sess-willow.json').turns.length);
+check('the index has one row for it, of sixteen turns', JSON.stringify(JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).conversations.filter(c => c.id === 'sess-willow').map(c => c.turns)) === '[16]', null);
+
 // four harvests, one the store has in part beside its session, one it has only the session of, one with neither, and
 // one whose dialogue file has fewer turns than the store
 const harvest = (label, id, said) => { const d = path.join(HOME, 'Claude', 'Projects', 'Smile', 'Instance Harvest', 'harvests', label); fs.mkdirSync(d, { recursive: true });

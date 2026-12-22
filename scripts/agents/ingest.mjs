@@ -12,6 +12,8 @@ import {
 import { readAgainWhole } from './read-again-whole.mjs';
 import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
+import { withTurnsOf, asRead } from './two-transcripts.mjs';
+import { repliesOnlyIn } from './antigravity-databases.mjs';
 import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller } from './chatgpt-exports.mjs';
 import * as programs from './program-chats.mjs';
 
@@ -232,7 +234,7 @@ function ingestClaude() {
   // copy becomes whole without one long run. SANGHA_WHOLE_MB=0 reads none again.
   const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 1000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90));
   const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
-  let carried = 0;
+  let carried = 0, joined = 0;
 
   // The harvest backup keeps an agent's transcript beside its session's, named agent-<id>.jsonl. Until 2026-12-22 each
   // was read as a copy of its session, and a session carried on from another was read as a copy of that other one, so
@@ -301,7 +303,19 @@ function ingestClaude() {
           // One session can have a transcript in two roots. One read again only to make its store copy whole, and one that
           // is shorter than the other, leave the store's copy as it is when that has more.
           if (same && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
-          if ((filesOf.get(conv.id) || []).some(o => o !== fp && (seenFiles[o]?.size || 0) > st.size)) continue;
+          // A shorter one can also have turns the longer one lacks, when a session began in one file and went on in another.
+          // Those turns are joined to the store's copy, and the transcript is marked so that they are joined again whenever
+          // the longer one is read.
+          const others = (filesOf.get(conv.id) || []).filter(o => o !== fp);
+          if (others.some(o => (seenFiles[o]?.size || 0) > st.size)) {
+            const file = path.join(OUT, 'conversations', `claude-code-${safeId(conv.id)}.json`), stored = (bestMain.has(conv.id) || storedTurns.has(path.basename(file))) && exists(file) ? asRead(readJSON(file)) : null;
+            const whole = stored && withTurnsOf(stored, conv);
+            if (!whole || whole === stored) continue;
+            seenFiles[fp].apart = true; joined++;
+            bestMain.set(conv.id, { n: whole.turns.length, entry: saveConversation(whole) });
+            continue;
+          }
+          for (const o of others) if (seenFiles[o]?.apart && exists(o)) conv.turns = withTurnsOf(conv, parseClaudeFile(o, { project, originRoot: root })).turns;
           if (conv.turns.length) {
             const prev = bestMain.get(conv.id);
             // Saved as it is read, so only the index entry stays in memory.
@@ -321,6 +335,7 @@ function ingestClaude() {
   sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents and its workflows\\<workflow>`).join(' | '), status: 'ingested', conversations: bestSub.size });
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
   log('claude-code', again.counts.read, 'unchanged transcripts read again to keep their turns whole,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
+  if (joined) log('claude-code', joined, 'sessions have the turns of a second transcript joined');
   if (carried) log('claude-code', carried, 'new or changed transcripts carried to the next run, past the reading time of', READING_MS / 60000, 'minutes');
   RUN.claude = { met: seen, unchanged, carried, agentsRead, agentsUnchanged, readAgain: again.counts };
 
@@ -905,8 +920,10 @@ function ingestCopilot() {
 // ws is the folder and title Antigravity recorded for the conversation in conversation_summaries.db, when it did.
 // The conversation is filed under that folder, as a Claude Code conversation is filed under its cwd, and under the
 // surface name where no folder was recorded (22 of 326 on 2026-12-08).
-function parseAntigravityTranscript(tfile, convId, surface, ws = null) {
-  const rows = readLines(tfile);
+function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = null) {
+  const rows = [...readLines(tfile)];
+  const only = dbFile ? repliesOnlyIn(dbFile, new Set(rows.map(r => r.step_index))) : [];
+  if (only.length) { rows.push(...only); rows.sort((a, b) => a.step_index - b.step_index); }
   const turns = [];
   const tools = {};
   for (const r of rows) {
@@ -936,7 +953,7 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null) {
     title: (ws?.title || firstUser?.text || convId).slice(0, 80),
     project: ws?.folder || surface,
     turns,
-    extra: ws?.folder ? { tools, workspace: ws.folder } : { tools },
+    extra: { tools, ...(ws?.folder ? { workspace: ws.folder } : {}), ...(only.length ? { fromDatabase: only.length } : {}) },
   };
 }
 
@@ -947,7 +964,7 @@ function ingestOthers() {
     { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
   ];
   let agCount = 0;
-  let agNamed = 0;
+  let agNamed = 0, agReplies = 0;
   for (const { dir, surface } of agBrainDirs) {
     const workspaces = readWorkspaces(path.dirname(dir));
     for (const d of ls(dir)) {
@@ -956,7 +973,8 @@ function ingestOthers() {
       const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
       const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
       if (!useFile) continue;
-      const conv = parseAntigravityTranscript(useFile, d.name, surface, workspaces.get(d.name));
+      const conv = parseAntigravityTranscript(useFile, d.name, surface, workspaces.get(d.name), path.join(path.dirname(dir), 'conversations', `${d.name}.db`));
+      agReplies += conv?.extra.fromDatabase || 0;
       if (conv) { index.push(saveConversation(conv)); agCount++; if (conv.extra.workspace) agNamed++; }
     }
   }
@@ -967,7 +985,7 @@ function ingestOthers() {
     conversations: agCount,
     note: `${agNamed} filed under the workspace folder recorded in conversation_summaries.db, the rest under the surface name.`,
   });
-  log('antigravity', agCount, 'conversations,', agNamed, 'under their workspace folder');
+  log('antigravity', agCount, 'conversations,', agNamed, 'under their workspace folder,', agReplies, 'replies read from their databases');
 
   // Gemini CLI
   const gemRoots = [path.join(HOME, '.gemini', 'tmp'), 'D:\\claude-temp\\gemini-tmp', path.join('D:\\claude-temp', '.gemini', 'tmp')];
