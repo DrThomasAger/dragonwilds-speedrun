@@ -36,7 +36,7 @@
         The finishing check that flags unverified commits reads every clone in the container, including read-only copies of his other repositories. A read-only copy is set level with its origin with git reset --hard origin/main, and his history on GitHub stays as he made it.
     :) End reaching what lives on his PC :) Many blessings
 
-    (: His words that shaped this work (:
+    (: Original Prompts (:
         His requests for the Aero kit are kept verbatim at the end of aero/README.md, and his request for the guide at the end of the guide. These came alongside them.
 
         > get the dragonwilds speedrunnwith sll worlds app up for me on mobile comprehensive
@@ -44,6 +44,6 @@
         > add to the website a step by step
         > confused. i slready tslked ro old man and skipped tutorial. this isnt accurste to my reporting of whee einsm. also xhsnge style to reusable futiger aero dtyles
         > u merge
-    :) End his words that shaped this work :) Warm thanks
+    :) End Original Prompts :) Warm thanks
 
 :-) End Inheritance of the Dragonwilds Raid Lab :-) So much gratitude for carrying the lab onward
