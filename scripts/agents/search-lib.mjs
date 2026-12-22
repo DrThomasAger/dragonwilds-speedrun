@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'node:string_decoder';
-import { ROOT, OUT, TEMP_ROOT, HOME, readJSON, exists, iso, trunc } from './lib.mjs';
+import { ROOT, OUT, TEMP_ROOT, HOME, readJSON, exists, iso } from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -114,7 +114,7 @@ function parseLocalPiSession(sfile, surface) {
           ? c.map(b => typeof b === 'string' ? b : (b?.text || '')).join('\n').trim()
           : '';
       if (txt && (role === 'user' || role === 'assistant')) {
-        turns.push({ role, t, text: trunc(txt) });
+        turns.push({ role, t, text: txt });
       }
     }
   }
@@ -172,10 +172,10 @@ function parseLocalAntigravityTranscript(tfile, convId, surface) {
     if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
       const m = r.content.match(/<USER_REQUEST>\r?\n?([\s\S]*?)\r?\n?<\/USER_REQUEST>/);
       const txt = (m ? m[1] : r.content).trim();
-      if (txt) turns.push({ role: 'user', t, text: trunc(txt) });
+      if (txt) turns.push({ role: 'user', t, text: txt });
     } else if (r.type === 'PLANNER_RESPONSE') {
       if (typeof r.content === 'string' && r.content.trim()) {
-        turns.push({ role: 'assistant', t, text: trunc(r.content.trim()) });
+        turns.push({ role: 'assistant', t, text: r.content.trim() });
       }
       for (const tc of r.tool_calls || []) {
         const nm = tc.name || 'tool';
