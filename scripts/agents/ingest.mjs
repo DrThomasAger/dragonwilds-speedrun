@@ -202,7 +202,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
   if (subagent) { try { meta = readJSON(file.replace(/\.jsonl$/, '.meta.json')); } catch {} }
   return {
     source: subagent ? 'claude-code-subagent' : 'claude-code',
-    model, id, project: cwd || project,
+    model, id, session: sessionId, project: cwd || project,
     title: (subagent && meta.description) || title || (firstUser ? firstUser.text.slice(0, 80) : null),
     turns,
     extra: {
@@ -230,6 +230,48 @@ function ingestClaude() {
   const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
   let carried = 0;
 
+  // The harvest backup keeps an agent's transcript beside its session's, named agent-<id>.jsonl. Until 2026-12-22 each
+  // was read as a copy of its session, and the one with the most turns became the session's conversation. Here each is
+  // marked as an agent's, and is read when the store has no copy of it. The transcripts of its session are read again,
+  // and so are those of a session with transcripts of several names, once, so the count of turns of each is known.
+  const agentFile = (session, name) => `claude-code-subagent-${safeId(session ? `${session}-${name}` : name)}.json`;
+  const filesOf = new Map(), readAnew = new Set();
+  for (const [f, was] of Object.entries(seenFiles)) {
+    const name = path.win32.basename(f, '.jsonl');
+    if (was.agent) continue;
+    if (name.startsWith('agent-')) {
+      readAnew.add(was.id);
+      if (storedTurns.has(agentFile(was.id, name))) seenFiles[f] = { ...was, id: name, agent: true };
+      else delete seenFiles[f];
+    } else if (filesOf.has(was.id)) filesOf.get(was.id).push(f);
+    else filesOf.set(was.id, [f]);
+  }
+  for (const [id, files] of filesOf) {
+    if (new Set(files.map(f => path.win32.basename(f))).size > 1 && files.some(f => seenFiles[f].turns == null)) readAnew.add(id);
+    if (readAnew.has(id)) for (const f of files) delete seenFiles[f];
+  }
+  if (readAnew.size) log('claude-code', readAnew.size, 'sessions read again from their own transcripts');
+
+  const readAgent = (a, session, project, root) => {
+    // An agent's transcript with the same size and modified time as last run is already in the store.
+    let st; try { st = fs.statSync(a.file); } catch { return; }
+    const was = seenFiles[a.file];
+    if (was && was.size === st.size && was.mtime === st.mtimeMs && (pastReadingTime() || !again.now(was, st.size))) { agentsUnchanged++; return; }
+    if (pastReadingTime()) { carried++; return; }
+    agentsRead++;
+    const conv = parseClaudeFile(a.file, { subagent: true, parent: session && `claude-code-${session}`, project, originRoot: root, workflow: a.workflow });
+    seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, whole: true };
+    if (!conv.turns.length) return;
+    const from = session || conv.session;
+    if (!session) {
+      // A copy kept beside its session is written when it has more turns than the store has for that agent.
+      if (conv.turns.length <= (storedTurns.get(agentFile(from, conv.id)) || 0)) return;
+      if (from) conv.extra.parent = `claude-code-${from}`;
+    }
+    const key = from ? `${from}-${conv.id}` : conv.id, prev = bestSub.get(key);
+    if (!prev || conv.turns.length > prev.n) bestSub.set(key, { n: conv.turns.length, entry: saveConversation({ ...conv, id: key }) });
+  };
+
   for (const root of activeRoots) {
     const pdir = exists(path.join(root, 'projects')) ? path.join(root, 'projects') : root;
     for (const d of ls(pdir)) {
@@ -239,6 +281,7 @@ function ingestClaude() {
       for (const f of ls(dir)) {
         if (f.isFile() && f.name.endsWith('.jsonl')) {
           const fp = path.join(dir, f.name);
+          if (f.name.startsWith('agent-')) { readAgent({ file: fp, workflow: null }, null, project, root); continue; }
           if (++seen % 1000 === 0) log('claude-code', seen, 'transcripts met,', unchanged, 'unchanged since last run');
           // A transcript with the same size and modified time as last run is already in the store.
           const st = fs.statSync(fp);
@@ -249,11 +292,13 @@ function ingestClaude() {
           // counted as having a transcript, so its prompt history alone is not written in its place.
           if (pastReadingTime()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
-          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, whole: true };
+          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, turns: conv.turns.length, whole: true };
           globalClaudeSessionIds.add(conv.id);
           // A transcript read again only to make its store copy whole leaves a store copy that has more turns as
           // it is. That copy came from the longer transcript of a session carried on in another file.
           if (same && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
+          // A new or changed transcript is left out of the store when another one of its session has more turns.
+          if ((filesOf.get(conv.id) || []).some(o => o !== fp && (seenFiles[o]?.turns || 0) > conv.turns.length)) continue;
           if (conv.turns.length) {
             const prev = bestMain.get(conv.id);
             // Saved as it is read, so only the index entry stays in memory.
@@ -261,21 +306,7 @@ function ingestClaude() {
           }
         } else if (f.isDirectory()) {
           // The agents this session started, with the Agent tool and by its workflows.
-          for (const a of subagentFiles(path.join(dir, f.name))) {
-            // An agent's transcript with the same size and modified time as last run is already in the store.
-            let st; try { st = fs.statSync(a.file); } catch { continue; }
-            const was = seenFiles[a.file];
-            if (was && was.size === st.size && was.mtime === st.mtimeMs && (pastReadingTime() || !again.now(was, st.size))) { agentsUnchanged++; continue; }
-            if (pastReadingTime()) { carried++; continue; }
-            agentsRead++;
-            const conv = parseClaudeFile(a.file, { subagent: true, parent: `claude-code-${f.name}`, project, originRoot: root, workflow: a.workflow });
-            seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, whole: true };
-            const key = `${f.name}-${conv.id}`;
-            if (conv.turns.length) {
-              const prev = bestSub.get(key);
-              if (!prev || conv.turns.length > prev.n) bestSub.set(key, { n: conv.turns.length, entry: saveConversation({ ...conv, id: key }) });
-            }
-          }
+          for (const a of subagentFiles(path.join(dir, f.name))) readAgent(a, f.name, project, root);
         }
       }
     }
