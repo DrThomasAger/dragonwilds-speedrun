@@ -29,7 +29,7 @@ export function typedQueue() {
     // The same words still waiting are of the typing that was sent again, and so are the ones a later row begins with.
     given(text) {
       if (!waiting.length) return; const words = flat(text); if (!words) return; take(words);
-      for (const w of waiting) if (w.words === words || (w.words.length >= 22 && words.startsWith(w.words))) w.sentAgain = true;
+      for (const w of waiting) if (w.words === words || (w.words.length >= 22 && words.replace(/^Another Claude session sent a message: /, '').startsWith(w.words))) w.sentAgain = true;
     },
     // what is still in the queue at the transcript's end, and was not sent again. A command is left out, since a mistyped
     // one is put in the queue and answered by the program, and so is a text that begins with a tag or is a notice.
