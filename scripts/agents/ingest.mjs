@@ -13,6 +13,7 @@ import { readAgainWhole } from './read-again-whole.mjs';
 import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
 import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller } from './chatgpt-exports.mjs';
+import * as programs from './program-chats.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -87,11 +88,11 @@ const CLAUDE_ROOTS = [
   'D:\\Instance Harvest Backup',
 ];
 const firstExisting = list => list.find(exists) || list[0];
-const HARVEST_DIR = firstExisting([
+const HARVEST_DIR = process.env.SANGHA_HARVESTS || firstExisting([
   'D:\\projects\\Smile-Prompt-Language\\Instance Harvest\\harvests',
   path.join(HOME, 'Claude', 'Projects', 'Smile', 'Instance Harvest', 'harvests'),
 ]);
-const RECEIPTS_DIR = firstExisting([
+const RECEIPTS_DIR = process.env.SANGHA_RECEIPTS || firstExisting([
   'D:\\projects\\Smile-Prompt-Language\\Smile Chat\\Chat Receipts',
   path.join(HOME, 'Claude', 'Projects', 'Smile', 'Smile Chat', 'Chat Receipts'),
 ]);
@@ -441,7 +442,8 @@ function ingestHarvests() {
     sources.push({ source: 'claude-code-harvest', location: root, status: 'not-found', conversations: 0 });
     return;
   }
-  let n = 0, skippedDup = 0, besideWhole = 0;
+  let n = 0, skippedDup = 0, besideWhole = 0, twoFolders = 0;
+  const written = new Map(); // a session's id, the turns written for it and its place in the index
   const harvestSummaries = [];
   const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
   for (const d of ls(root)) {
@@ -473,9 +475,12 @@ function ingestHarvests() {
     const turns = parseHarvestDialogue(path.join(dir, 'dialogue.md'), path.join(dir, 'statements.jsonl'));
     if (!turns.length) continue;
     if (sessionInStore && turns.length < keptTurns) { skippedDup++; continue; }
-    if (sessionInStore) besideWhole++;
+    // A session harvested twice has two folders. The one with more turns is written, and it has one index entry.
+    const before = written.get(sid);
+    if (before) { twoFolders++; if (turns.length <= before.turns) continue; }
+    if (sessionInStore && !before) besideWhole++;
     const firstUser = turns.find(t => t.role === 'user');
-    index.push(saveConversation({
+    const row = saveConversation({
       source: 'claude-code-harvest',
       model: 'claude (instance-harvest)',
       id: sid,
@@ -490,8 +495,9 @@ function ingestHarvests() {
         commandsUsed: meta.commands_used || [],
         hasHarvestReport: Boolean(hText),
       },
-    }));
-    n++;
+    });
+    written.set(sid, { turns: turns.length, at: before ? before.at : index.length });
+    if (before) index[before.at] = row; else { index.push(row); n++; }
   }
   writeJSON(path.join(OUT, 'harvests.json'), { generated: new Date().toISOString(), count: harvestSummaries.length, harvests: harvestSummaries }, true);
   sources.push({
@@ -503,7 +509,7 @@ function ingestHarvests() {
     harvestReports: harvestSummaries.length,
     note: 'Full user+assistant dialogues preserved by Instance Harvest from prior Claude Code sessions, plus harvest reports in harvests.json.',
   });
-  log('claude-code-harvest', n, 'dialogues written,', besideWhole, 'of them beside their session\'s own transcript,', skippedDup, 'already in raw jsonl,', harvestSummaries.length, 'harvest reports');
+  log('claude-code-harvest', n, 'dialogues written,', besideWhole, 'of them beside their session\'s own transcript,', skippedDup, 'already in raw jsonl,', twoFolders, 'second folders of a session,', harvestSummaries.length, 'harvest reports');
 }
 
 // ---------------------------------------------------------------- Claude.ai web exports (if exported to disk)
@@ -787,17 +793,11 @@ function ingestSmileReceipts() {
   for (const f of ls(dir)) {
     if (!f.isFile() || !f.name.endsWith('.txt')) continue;
     const raw = fs.readFileSync(path.join(dir, f.name), 'utf8');
-    const turns = [];
+    const turns = programs.receiptTurns(raw);
     const dm = f.name.match(/^(\d{4}-\d{2}-\d{2}) (\d{2})-(\d{2})-(\d{2})\s+(.*)\.txt$/);
-    const ts = dm ? iso(`${dm[1]}T${dm[2]}:${dm[3]}:${dm[4]}Z`) : null;
+    const ts = dm ? programs.clockTime(`${dm[1]}T${dm[2]}:${dm[3]}:${dm[4]}`, fs.statSync(path.join(dir, f.name)).mtimeMs) : null;
     const title = dm ? dm[5] : path.basename(f.name, '.txt');
-    const re = /<\|im_start\|>(system|user|assistant)\r?\n([\s\S]*?)(?:<\|im_end\|>|$)/g;
-    let m;
-    while ((m = re.exec(raw)) !== null) {
-      const role = m[1];
-      const text = m[2].replace(/<think>\s*<\/think>\s*/g, '').trim();
-      if (text) turns.push({ role, t: ts, text });
-    }
+    for (const t of turns) t.t = ts;
     if (!turns.some(t => t.role === 'user' || t.role === 'assistant')) continue;
     index.push(saveConversation({
       source: 'smile-chat',
@@ -813,6 +813,29 @@ function ingestSmileReceipts() {
   }
   sources.push({ source: 'smile-chat', location: dir, status: n ? 'ingested' : 'found-empty', conversations: n });
   log('smile-chat', n, 'receipts');
+}
+
+// ---------------------------------------------------------------- DeepSeek harness (dsh) and Open WebUI
+function ingestPrograms() {
+  const root = process.env.SANGHA_DSH || path.join(HOME, '.dsh', 'sessions');
+  const files = programs.dshFiles(root); let n = 0;
+  for (const f of files) {
+    try {
+      const c = programs.dshConversation(programs.rowsOf(programs.framesText(fs.readFileSync(f))));
+      if (c.turns.length) { index.push(saveConversation({ source: 'deepseek-harness', ...c, id: c.id || path.basename(path.dirname(f)), model: c.model || 'deepseek-harness' })); n++; }
+    } catch (e) { log('deepseek-harness', f, 'was not read,', e.message); }
+  }
+  sources.push({ source: 'deepseek-harness', location: root, status: n ? 'ingested' : exists(root) ? 'found-empty' : 'not-found', conversations: n });
+  const db = process.env.SANGHA_WEBUI || path.join(HOME, '.open-webui', 'webui.db'); let w = 0;
+  if (exists(db)) {
+    try {
+      const { DatabaseSync } = process.getBuiltinModule('node:sqlite'), open = new DatabaseSync(db, { readOnly: true });
+      const chats = open.prepare('select id, title, created_at, updated_at, chat from chat').all(); open.close();
+      for (const row of chats) { const c = programs.webuiConversation(row); if (c.turns.length) { index.push(saveConversation({ source: 'open-webui', project: 'Open WebUI', ...c, model: c.model || 'local' })); w++; } }
+    } catch (e) { log('open-webui', 'was not read,', e.message); }
+  }
+  sources.push({ source: 'open-webui', location: db, status: w ? 'ingested' : exists(db) ? 'found-empty' : 'not-found', conversations: w });
+  log('deepseek-harness', n, 'of', files.length, 'sessions, open-webui', w, 'chats');
 }
 
 // ---------------------------------------------------------------- RuneLite panel chats (one to_ganapati.edn per character)
@@ -948,22 +971,18 @@ function ingestOthers() {
 
   // Gemini CLI
   const gemRoots = [path.join(HOME, '.gemini', 'tmp'), 'D:\\claude-temp\\gemini-tmp', path.join('D:\\claude-temp', '.gemini', 'tmp')];
-  const gemChats = gemRoots.flatMap(gemTmp => ls(gemTmp).flatMap(d => ls(path.join(gemTmp, d.name, 'chats')).map(f => path.join(gemTmp, d.name, 'chats', f.name))));
+  // An agent's session is one folder deeper, in a folder named by the session that started it.
+  const gemChats = gemRoots.flatMap(gemTmp => ls(gemTmp).flatMap(d => {
+    const chats = path.join(gemTmp, d.name, 'chats');
+    return ls(chats).flatMap(f => f.isDirectory() ? ls(path.join(chats, f.name)).map(g => ({ f: path.join(chats, f.name, g.name), project: d.name, startedBy: f.name })) : [{ f: path.join(chats, f.name), project: d.name }]);
+  })).filter(x => /\.jsonl?$/.test(x.f));
   let gn = 0;
-  for (const f of gemChats) {
+  for (const { f, project, startedBy } of gemChats) {
     try {
-      // Newer Gemini CLI writes .jsonl: a header line, then {$set:{messages:[...]}} lines, the last one whole.
-      let j;
-      if (f.endsWith('.jsonl')) {
-        j = {};
-        for (const r of readLines(f)) { if (r.$set) Object.assign(j, r.$set); else if (r.sessionId) Object.assign(j, r); }
-      } else j = readJSON(f);
-      const gtext = c => typeof c === 'string' ? c : Array.isArray(c) ? c.map(p => typeof p === 'string' ? p : (p?.text || '')).join('\n') : JSON.stringify(c ?? '');
-      const turns = (j.messages || []).map(m => {
-        const text = gtext(m.content);
-        return { role: m.type === 'user' ? (/^<session_context>/.test(text.trimStart()) ? 'system' : 'user') : 'assistant', t: iso(m.timestamp), text };
-      });
-      if (turns.length) { index.push(saveConversation({ source: 'gemini-cli', model: 'gemini', id: j.sessionId || path.basename(f).replace(/\.jsonl?$/, ''), turns, project: path.basename(path.dirname(path.dirname(f))) })); gn++; }
+      const j = f.endsWith('.jsonl') ? programs.geminiCliSession([...readLines(f)]) : readJSON(f);
+      const turns = programs.geminiCliTurns(j.messages || []);
+      if (turns.length) { index.push(saveConversation({ source: 'gemini-cli', model: (j.messages || []).find(m => m.model)?.model || 'gemini', id: j.sessionId || path.basename(f).replace(/\.jsonl?$/, ''), turns, project,
+        extra: startedBy ? { agentOf: startedBy } : undefined })); gn++; }
     } catch {}
   }
   sources.push({ source: 'gemini-cli', location: gemRoots.join(' | '), status: gn ? 'ingested' : 'ready', conversations: gn,
@@ -1100,6 +1119,7 @@ const steps = {
   deepseek: ingestDeepSeek,
   runelite: ingestRuneLite,
   smile: ingestSmileReceipts,
+  programs: ingestPrograms,
   copilot: ingestCopilot,
   others: ingestOthers,
   drive: ingestDrive,

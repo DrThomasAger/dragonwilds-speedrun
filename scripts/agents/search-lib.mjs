@@ -316,12 +316,14 @@ export function getStats() {
   };
 }
 
-function matchesSourceFilter(convSource, filter) {
+// A source chosen by its own name is that source alone. Any other text finds each source that has it in its name.
+const sourceNames = idx => new Set(idx.conversations.map(c => String(c.source || '').toLowerCase()));
+function matchesSourceFilter(convSource, filter, names) {
   if (!filter || filter === 'all' || typeof filter !== 'string') return true;
   const f = filter.toLowerCase();
   const s = String(convSource || '').toLowerCase();
   if (f === 'claude') return s.startsWith('claude');
-  return s.includes(f);
+  return names?.has(f) ? s === f : s.includes(f);
 }
 
 // The word search as it was: opens every conversation file for each query. Kept so the store search below can be
@@ -329,13 +331,13 @@ function matchesSourceFilter(convSource, filter) {
 export function searchConversationsScan({ query = '', source = 'all', project = '', role = '', limit = 15 } = {}) {
   const kb = resolveKbDir();
   const convDir = path.join(kb, 'conversations');
-  const idx = loadIndex();
+  const idx = loadIndex(), names = sourceNames(idx);
   const terms = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
   const projFilter = String(project || '').toLowerCase().trim();
   const maxResults = Math.max(1, Math.min(Number(limit) || 15, 100));
 
   const candidates = idx.conversations.filter(c => {
-    if (!matchesSourceFilter(c.source, source)) return false;
+    if (!matchesSourceFilter(c.source, source, names)) return false;
     if (projFilter && !String(c.project || '').toLowerCase().includes(projFilter)) return false;
     return true;
   });
@@ -506,13 +508,13 @@ function isLocalFile(file) {
 export function searchConversations({ query = '', source = 'all', project = '', role = '', limit = 15 } = {}) {
   const kb = resolveKbDir();
   const convDir = path.join(kb, 'conversations');
-  const idx = loadIndex();
+  const idx = loadIndex(), names = sourceNames(idx);
   const terms = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
   const projFilter = String(project || '').toLowerCase().trim();
   const maxResults = Math.max(1, Math.min(Number(limit) || 15, 100));
 
   const candidates = idx.conversations.filter(c => {
-    if (!matchesSourceFilter(c.source, source)) return false;
+    if (!matchesSourceFilter(c.source, source, names)) return false;
     if (projFilter && !String(c.project || '').toLowerCase().includes(projFilter)) return false;
     return true;
   });
