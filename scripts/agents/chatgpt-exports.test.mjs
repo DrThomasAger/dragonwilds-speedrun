@@ -64,6 +64,8 @@ check('an export with as many turns is taken as it is', keepTheFuller([user(cut)
 check('no copy in the store takes the export', keepTheFuller(null, [user(long)]).from === 'export', null);
 const kept = keepTheFuller([user(cut), reply('a later reply'), user('and one more')], [user(long)]);
 check('a copy with more turns stays, and its turn kept in part is written whole', kept.from === 'store' && kept.turns.length === 3 && kept.turns[0].text === long && kept.filled === 1, { from: kept.from, filled: kept.filled });
+const newer = keepTheFuller([user(cut), reply('as edited later')], [user(long), reply('as it was then')], true);
+check('a newer copy with as many turns stays, and its turn kept in part is written whole', newer.from === 'store' && newer.turns[0].text === long && newer.turns[1].text === 'as edited later', { from: newer.from, filled: newer.filled });
 const other = keepTheFuller([user(cut), reply('one')], [reply(long)]);
 check('a turn of another role fills nothing', other.filled === 0 && other.turns[0].text === cut, other.filled);
 

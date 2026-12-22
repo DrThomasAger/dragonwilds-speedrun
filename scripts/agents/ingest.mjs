@@ -563,7 +563,7 @@ const OPENAI_ROOTS = process.env.SANGHA_EXPORT_PLACES ? [] : [
   'D:\\Consolidated Exports\\01 ChatGPT exports',
 ];
 // An export is also found by its own name anywhere in these, so one moved into a folder of Downloads is still read.
-const EXPORT_PLACES = (process.env.SANGHA_EXPORT_PLACES || 'D:\\Users\\hanjo\\Downloads;D:\\Downloads').split(';').filter(Boolean);
+const EXPORT_PLACES = (process.env.SANGHA_EXPORT_PLACES || 'D:\\Users\\hanjo\\Downloads;D:\\Downloads;D:\\Claude\\Projects\\Ekadanta\\documents\\hanjoyoutaku').split(';').filter(Boolean);
 // Raised when the reading of an export changes, so exports that are as they were are read again once.
 const CHATGPT_READING = 2;
 let foundExports = null;
@@ -635,7 +635,8 @@ function ingestChatGPT() {
       if (acct && !accountById.has(id)) accountById.set(id, acct);
       const nodes = Object.keys(c.mapping || {}).length;
       const prev = best.get(id);
-      if (!prev || nodes > prev.nodes || (nodes === prev.nodes && (c.update_time || 0) > (prev.conv.update_time || 0)))
+      const later = (c.update_time || 0) - (prev?.conv.update_time || 0);
+      if (!prev || later > 0 || (later === 0 && nodes > prev.nodes))
         best.set(id, { conv: c, nodes, file: f.file });
     }
     arr = null;
@@ -680,14 +681,20 @@ function ingestChatGPT() {
     const acct = accountById.get(id) || account(file) || 'unknown';
     perAccount[acct] = (perAccount[acct] || 0) + 1;
     const model = Object.entries(models).sort((a, b) => b[1] - a[1])[0]?.[0] || c.default_model_slug || 'chatgpt';
-    // A copy the store already has with more turns stays, and its turns kept in part are written whole.
+    // A copy the store already has with more turns, or from a later export, stays as it is, and its turns kept in
+    // part are written whole from this export.
     const at = path.join(CONV_DIR, `${safeId('chatgpt')}-${safeId(id)}.json`);
-    let stored = null; try { stored = readJSON(at).turns; } catch {}
-    const kept = keepTheFuller(stored, turns.filter(t => t.text && String(t.text).trim()));
-    if (kept.from === 'store') { fuller++; filled += kept.filled; }
+    let was = null; try { was = readJSON(at); } catch {}
+    const ended = iso(c.update_time);
+    const kept = keepTheFuller(was?.turns, turns.filter(t => t.text && String(t.text).trim()), !!(was?.ended && ended && was.ended > ended));
+    if (kept.from === 'store') {
+      fuller++; filled += kept.filled;
+      const { source, model, id: own, title, project, started, ended, turns: _, ...extra } = was;
+      index.push(saveConversation({ source, model, id: own, title, project, started, ended, turns: kept.turns, extra })); n++; continue;
+    }
     index.push(saveConversation({
       source: 'chatgpt', model, id, title: c.title, project: `chatgpt:${acct}`,
-      started: iso(c.create_time), ended: iso(c.update_time), turns: kept.turns,
+      started: iso(c.create_time), ended, turns: kept.turns,
       extra: { account: acct, models, tools, gizmo: c.gizmo_id || null },
     }));
     n++;
@@ -695,10 +702,10 @@ function ingestChatGPT() {
   const places = [...new Set(files.map(f => path.dirname(f.file)))];
   sources.push({ source: 'chatgpt', location: places.join(' | '), status: 'ingested', conversations: n,
     files: files.length, uniqueFiles: byHash.size, perAccount,
-    note: 'Deduplicated by conversation id, keeping the copy with the most message nodes. A conversation of an export no longer on this PC stays as it was read.' });
+    note: 'Deduplicated by conversation id, keeping the copy updated last. A conversation of an export no longer on this PC stays as it was read.' });
   writeJSON(seenPath, { ...seen, chatgpt: asSeen(every, CHATGPT_READING) });
   RUN.chatgpt = { files: files.length, conversations: n, fuller, filled };
-  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'with more turns in the store,', filled, 'of their turns written whole');
+  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'fuller or newer in the store,', filled, 'of their turns written whole');
 }
 
 // Codex tasks arrive inside a ChatGPT export as codex.json: [{id, title, turns:[{input_items, output_items}]}].

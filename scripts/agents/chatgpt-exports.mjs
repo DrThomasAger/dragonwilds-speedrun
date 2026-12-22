@@ -58,8 +58,8 @@ const KEPT = 4000, MARK = /^\u2026\[\+(\d+) chars\]$/;
 export const wholeLength = text => { const m = typeof text === 'string' && text.length > KEPT ? MARK.exec(text.slice(KEPT)) : null; return m ? KEPT + Number(m[1]) : null; };
 // The store's copy when it has more turns than the export's, with each of its turns kept in part written whole from
 // the export's turn of the same role, length and beginning. The export's own turns otherwise.
-export function keepTheFuller(stored, turns) {
-  if (!stored || stored.length <= turns.length) return { turns, from: 'export', filled: 0 };
+export function keepTheFuller(stored, turns, storedIsNewer = false) {
+  if (!stored || (!storedIsNewer && stored.length <= turns.length)) return { turns, from: 'export', filled: 0 };
   let filled = 0;
   const out = stored.map(t => {
     const whole = wholeLength(t.text); if (!whole) return t;
