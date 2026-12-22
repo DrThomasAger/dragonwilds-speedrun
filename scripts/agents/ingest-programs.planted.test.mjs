@@ -74,6 +74,40 @@ check('the search reads the planted store', lib.resolveKbDir() === STORE, lib.re
   check('a source chosen by its name is that source alone', found('claude-code').join() === 'claude-code', found('claude-code'));
   check('part of a name finds each source that has it', new Set(found('harness')).size === 1 && found('claude').length === 4, [found('harness'), found('claude')]);
 }
+// VS Code, LM Studio, an Antigravity agent, OpenCode and the messages between instances
+const chat = 'user/AppData/Roaming/Code/User/workspaceStorage/garden/chatSessions';
+put(`${chat}/fern.jsonl`, lines([{ kind: 0, v: { sessionId: 'fern', creationDate: T, customTitle: 'A fern', requests: [] } }, { kind: 2, k: ['requests'], v: [{ timestamp: T, message: { text: 'Where do ferns grow' }, response: [{ value: 'In the ' }] }] }, { kind: 2, k: ['requests', 0, 'response'], v: [{ value: 'shade' }] }]));
+put(`${chat}/moss.json`, JSON.stringify({ sessionId: 'moss', creationDate: T, lastMessageDate: T + 5000, requests: [{ timestamp: T, message: { text: 'And moss' }, response: [{ value: 'On stone' }] }] }));
+put(`${chat}/empty.jsonl`, lines([{ kind: 0, v: { sessionId: 'empty', requests: [] } }]));
+put('user/.lmstudio/conversations/dew.json', JSON.stringify({ name: 'Dew', createdAt: T, userLastMessagedAt: T + 60000, assistantLastMessagedAt: T + 90000, messages: [{ versions: [{ role: 'user', content: [{ text: 'What is dew' }] }] }] }));
+const parent = '931b8b5b-22c8-469b-aafd-99b6c7e2b0fd', agent = '0095ad64-f4f2-4dea-b6d4-14f80fd355db';
+const said = (sender, text) => `The following is a <SYSTEM_MESSAGE> not actually sent by the user.\n\n<SYSTEM_MESSAGE>\n[Message] timestamp=2026-12-03T04:23:26Z sender=${sender} priority=MESSAGE_PRIORITY_HIGH content=${text}\n</SYSTEM_MESSAGE>`;
+put(`user/.gemini/antigravity/brain/${agent}/.system_generated/logs/transcript_full.jsonl`, lines([{ step_index: 0, type: 'SYSTEM_MESSAGE', source: 'SYSTEM', created_at: '2026-12-03T04:23:27Z', content: said(parent, 'Water the garden') },
+  { step_index: 1, type: 'SYSTEM_SDK', source: 'SYSTEM', content: 'a hook wrote this' }, { step_index: 2, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T04:24:00Z', content: 'Watered' }]));
+const oc = put('opencode.db', ''); fs.rmSync(oc); const o = new DatabaseSync(oc);
+o.exec('pragma journal_mode=wal; create table session (id text, parent_id text, directory text, title text, time_created integer, time_updated integer); create table message (id text, session_id text, time_created integer, data text); create table part (id text, message_id text, session_id text, time_created integer, data text)');
+o.prepare('insert into session values (?,?,?,?,?,?)').run('ses_1', null, 'D:\\Garden', 'A rose', T, T + 9000);
+o.prepare('insert into message values (?,?,?,?)').run('m1', 'ses_1', T, '{"role":"user"}');
+o.prepare('insert into part values (?,?,?,?,?)').run('p1', 'm1', 'ses_1', T, '{"type":"text","text":"Plant a rose"}');
+put('user/.pi/agent/gana/messages.edn', '[{:from "Ganapati", :to "Sophia", :at "2026-11-12T02:58:46Z", :text "Joy", :conversation-id "x"}]');
+put('user/Claude/Projects/V1CT0R10U5/V1CT0R10U5/Bridge/messages.jsonl', lines([{ from: 'a lotus', to: 'all', text: 'The bridge is open', at: '2026-11-04T06:05:05Z' }]));
+put('user/Claude/Projects/osrs/Bridge/messages.jsonl', lines([{ from: 'a lotus', to: 'all', text: 'The bridge is open', at: '2026-11-04T06:05:05Z' }]) + '{"from":"half a li');
+env.SANGHA_OPENCODE = oc;
+const more = run('copilot,programs,others');
+check('the run with five more programs ends well', more.status === 0, more.stderr.slice(-600));
+check('a VS Code chat written as changes is in the store', conv('vscode-copilot-fern')?.turns.map(t => t.text).join('|') === 'Where do ferns grow|In the shade' && conv('vscode-copilot-fern')?.title === 'A fern', conv('vscode-copilot-fern'));
+check('one of the earlier form is too, and an empty one is not', conv('vscode-copilot-moss')?.turns.length === 2 && conv('vscode-copilot-empty') === null, conv('vscode-copilot-moss'));
+check('an LM Studio chat has the time of its last message', conv('lmstudio-dew')?.ended === new Date(T + 90000).toISOString(), conv('lmstudio-dew'));
+const ag = conv(`antigravity-${agent}`);
+check('an Antigravity agent has its task, its title from it, and the conversation that gave it', ag?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'agent Water the garden|assistant Watered' && ag.title === 'Water the garden' && index().find(r => r.id === agent)?.parent === `antigravity-${parent}`, ag);
+check('an OpenCode session is in the store, read while the database is open', conv('opencode-session-ses_1')?.turns[0].text === 'Plant a rose' && conv('opencode-session-ses_1')?.project === 'D:\\Garden', conv('opencode-session-ses_1'));
+check('messages between instances are in the store, one in two files once', conv('instance-messages-x')?.turns.length === 1 && conv('instance-messages-Bridge')?.turns.length === 1, [conv('instance-messages-x'), conv('instance-messages-Bridge')]);
+o.close();
+fs.writeFileSync(path.join(STORE, 'index.json'), JSON.stringify({ conversations: [...index(), { ...rows[0], source: 'claude-code', id: 'lotus', file: 'claude-code-lotus.json', turns: 9 }].map(r => r.id === 'lotus' && r.source === 'claude-code-harvest' ? { ...r, copyOf: 'claude-code-lotus.json' } : r) }));
+fs.utimesSync(path.join(STORE, 'index.json'), new Date(), new Date(Date.now() + 5000));
+const ids = source => lib.searchConversations({ source, project: 'Garden', limit: 100 }).results.filter(r => r.id === 'lotus').map(r => r.source).join();
+check('a second copy is found under its own source and nowhere else', ids('all') === 'claude-code' && ids('claude') === 'claude-code' && ids('claude-code-harvest') === 'claude-code-harvest', [ids('all'), ids('claude'), ids('claude-code-harvest')]);
+
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);
 process.exitCode = fail ? 1 : 0;

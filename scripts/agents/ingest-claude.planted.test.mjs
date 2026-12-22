@@ -133,6 +133,23 @@ check('a harvest with fewer turns than the store has leaves the store as it is',
 const rows3 = JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8')).conversations.filter(c => c.source === 'claude-code-harvest').map(c => c.id).sort();
 check('the index has the three harvests, one row each', JSON.stringify(rows3) === JSON.stringify(['sess-birch', 'sess-iris', 'sess-maple']), rows3);
 
+const listed = () => JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8'));
+const entry = f => listed().conversations.find(c => c.file === f);
+check('a harvest beside its session names the session, and the session names it', entry('claude-code-harvest-sess-maple.json')?.copyOf === 'claude-code-sess-maple.json' && entry('claude-code-sess-maple.json')?.copies?.[0]?.source === 'claude-code-harvest', [entry('claude-code-harvest-sess-maple.json'), entry('claude-code-sess-maple.json')]);
+check('a harvest with more turns than its session, and one with no session, are listed as themselves', !entry('claude-code-harvest-sess-birch.json')?.copyOf && !entry('claude-code-harvest-sess-iris.json')?.copyOf && listed().copies === listed().conversations.filter(c => c.copyOf).length, listed().copies);
+
+// words typed again in one session, words queued and then delivered, and the same record met twice
+const typed = (time, text, o = {}) => ({ type: 'user', sessionId: 'sess-poppy', uuid: `u${time}`, timestamp: `2026-12-21T${time}:00.000Z`, message: { content: text }, ...o });
+const queued = (time, text) => ({ type: 'attachment', sessionId: 'sess-poppy', uuid: `q${time}`, timestamp: `2026-12-21T${time}:00.000Z`, attachment: { type: 'queued_command', prompt: text } });
+const poppy = [typed('05:00', 'continue'), typed('05:01', 'continue'), typed('05:01', 'continue'), typed('06:30', 'continue'), queued('07:00', 'Name a flower'), typed('07:02', 'Name a flower'), typed('08:00', 'Name a flower'),
+  typed('08:01', '<command-name>/C-auto</command-name>'), typed('08:30', '<command-name>/C-auto</command-name>'), typed('08:31', [{ type: 'text', text: 'continue' }])];
+put('sess-poppy.jsonl', poppy.map(line).join(''));
+run();
+const cp = conv('claude-code-sess-poppy.json');
+check('each time the same words were typed is a turn', cp?.turns.filter(t => t.text === 'continue').map(t => t.t.slice(11, 16)).join() === '05:00,05:01,06:30,08:31', cp?.turns);
+check('words queued and then delivered are one turn, and typed again later another', cp?.turns.filter(t => t.text === 'Name a flower').map(t => t.t.slice(11, 16)).join() === '07:00,08:00', cp?.turns);
+check('a command given twice is two turns', cp?.turns.filter(t => t.text === '[CMD] /C-auto').length === 2, cp?.turns);
+
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);
 process.exitCode = fail ? 1 : 0;

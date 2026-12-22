@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { findExports, exportFiles, accountName, unchanged, asSeen, wholeLength, keepTheFuller } from './chatgpt-exports.mjs';
+import { findExports, exportFiles, accountName, unchanged, asSeen, wholeLength, keepTheFuller, zipsWithoutFolder, withQuietTurns } from './chatgpt-exports.mjs';
 
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, '| got', JSON.stringify(got)); } };
@@ -68,6 +68,18 @@ const newer = keepTheFuller([user(cut), reply('as edited later')], [user(long), 
 check('a newer copy with as many turns stays, and its turn kept in part is written whole', newer.from === 'store' && newer.turns[0].text === long && newer.turns[1].text === 'as edited later', { from: newer.from, filled: newer.filled });
 const other = keepTheFuller([user(cut), reply('one')], [reply(long)]);
 check('a turn of another role fills nothing', other.filled === 0 && other.turns[0].text === cut, other.filled);
+
+put('older/sunbeam@example.org/2023-11-12_latest/conversations.json', '[]'); put('older/sunbeam@example.org/2023-11-12_latest.zip', 'beside its folder'); put('older/sunbeam@example.org/2023-09-24_has_1.zip', 'alone'); put('older/a/b/c/too deep.zip', 'four down');
+check('an older zip without its folder beside it is found', zipsWithoutFolder(path.join(ROOT, 'older')).map(e => path.basename(e.at)).join() === '2023-09-24_has_1.zip', zipsWithoutFolder(path.join(ROOT, 'older')));
+const tt = (role, t, text) => ({ role, t, text }), names = r => r.turns.map(t => t.text).join();
+const both = [tt('user', 1, 'a'), tt('assistant', 3, 'b')];
+check('a tool turn is put between the turns it was between', names(withQuietTurns(both, [both[0], tt('tool', 2, 'x'), both[1]])) === 'a,x,b', null);
+check('two of them keep their order', names(withQuietTurns(both, [both[0], tt('tool', 2, 'x'), tt('tool_error', 2, 'y'), both[1], tt('tool', 4, 'z')])) === 'a,x,y,b,z', null);
+check('instructions before the first turn come first', names(withQuietTurns(both, [tt('system', 0, 'i'), both[0]])) === 'i,a,b', null);
+check('one both have is there once', withQuietTurns([both[0], tt('tool', 2, 'x'), both[1]], [both[0], tt('tool', 2, 'x'), both[1]]).added === 0, null);
+check('a prompt or reply of the earlier copy alone is left, since it can be of a branch edited later', names(withQuietTurns(both, [both[0], tt('assistant', 2, 'an earlier reply'), tt('user', 2.5, 'an earlier prompt'), both[1]])) === 'a,b', null);
+check('a reply whose text was written another way still marks the place', names(withQuietTurns(both, [both[0], tt('assistant', 3, 'b, written another way'), tt('tool', 4, 'z')])) === 'a,b,z', null);
+check('no earlier turns change nothing', withQuietTurns(both, []).turns.length === 2, null);
 
 const t0 = performance.now(), real = findExports(['D:\\Users\\hanjo\\Downloads', 'D:\\Downloads']), ms = Math.round(performance.now() - t0);
 console.log('on this PC', real.length, 'exports in', ms, 'ms', real.map(e => (e.zip ? 'zip ' : 'folder ') + path.basename(e.at).slice(0, 8) + ' in ' + path.dirname(e.at)));

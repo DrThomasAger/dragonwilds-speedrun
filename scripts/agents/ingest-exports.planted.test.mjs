@@ -71,6 +71,29 @@ const r3 = run();
 check('one new part is read, and the rest again with it', r3.status === 0 && conv('sunrise')?.turns.length === 2 && index().length === 7, { n: index().length, err: String(r3.stderr).slice(0, 300) });
 check('the fuller copy stays fuller at a later reading', conv('brook').turns.length === 3 && conv('brook').turns[0].text.length === 6000, conv('brook').turns.length);
 
+// two exports of 2023 with other names, one of them a zip, and a Claude on the web export
+const withTool = conversation('meadow', 'A blessing for the meadow', [long(5533), 'A gentle reply', 'thanks']);
+withTool.mapping.tool = { id: 'tool', parent: 'm0', children: ['m1'], message: { author: { role: 'assistant' }, recipient: 'browser', create_time: T + 0.5, content: { content_type: 'code', text: 'search blessings' }, metadata: {} } };
+withTool.mapping.m0.children = ['tool']; withTool.mapping.m1.parent = 'tool'; withTool.current_node = 'm1'; withTool.update_time = T;
+put('older/sunbeam@gmail.com/2023-07-16_early/conversations.json', JSON.stringify([withTool, conversation('violet', 'A violet only here', ['Name a violet', long(5000)])]));
+put('packing2/conversations.json', JSON.stringify([conversation('clover', 'A clover in a zip', ['Four leaves', 'A kind find'])]));
+fs.mkdirSync(path.join(ROOT, 'older', 'orchard@gmail.com'), { recursive: true });
+spawnSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-a', '-cf', path.join(ROOT, 'older', 'orchard@gmail.com', '2023-09-24_has_1.zip'), '-C', path.join(ROOT, 'packing2'), 'conversations.json']);
+put('web/Hanjo/claude/conversations.json', JSON.stringify([{ uuid: 'dawn', name: '', created_at: '2025-10-24T02:20:06Z', updated_at: '2025-10-24T02:30:06Z', chat_messages: [
+  { sender: 'human', created_at: '2025-10-24T02:20:06Z', text: '', attachments: [{ file_name: 'garden.txt', extracted_content: 'Roses by the wall' }] },
+  { sender: 'human', created_at: '2025-10-24T02:20:07Z', text: 'Read the garden', attachments: [] },
+  { sender: 'assistant', created_at: '2025-10-24T02:20:16Z', text: 'It has roses', content: [{ type: 'thinking', thinking: 'quietly' }, { type: 'text', text: 'It has roses' }, { type: 'tool_use', name: 'web_search', input: { query: 'roses' } }] }] }, { uuid: 'empty', chat_messages: [{ sender: 'human', text: '' }] }]));
+process.env.SANGHA_OLDER_EXPORTS = path.join(ROOT, 'older'); process.env.SANGHA_CLAUDE_WEB = path.join(ROOT, 'web');
+const r4 = run(), m = conv('meadow');
+check('a conversation only an older export has is in the store, whole, under its account', r4.status === 0 && conv('violet')?.turns[1].text.length === 5000 && conv('violet').project === 'chatgpt:sunbeam', { p: conv('violet')?.project, err: String(r4.stderr).slice(0, 400) });
+check('one inside an older zip is too', conv('clover')?.project === 'chatgpt:orchard', conv('clover')?.project);
+check('a tool turn only the older copy has is where it was, and the later copy\'s turns stay', m?.turns.map(t => t.role).join() === 'user,tool,assistant' && m.turns[1].text === 'browser: search blessings' && lastRun().chatgpt.quiet === 1, m?.turns.map(t => [t.role, t.text.slice(0, 40)]));
+put(`${lotus}/conversations-001.json`, JSON.stringify([conversation('sunrise', 'A new part of the export', ['Good morning', 'Good morning to you', 'again'])]));
+run(); check('at a later reading it is there once', conv('meadow')?.turns.length === 3, conv('meadow')?.turns.length);
+const web = spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claudeweb'], { encoding: 'utf8', env: { ...process.env, SANGHA_KB_OUT: STORE, TEMP: 'D:\\Temp', TMP: 'D:\\Temp' } }), wd = conv('dawn', 'claude-web');
+check('the text of an attached file is a turn with its name, and a search is one line', web.status === 0 && wd?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'attachment Roses by the wall|user Read the garden|assistant It has roses|tool web_search: roses' && wd.turns[0].name === 'garden.txt', wd?.turns || String(web.stderr).slice(0, 400));
+check('its title is the first words written, and a conversation with no text is left', wd?.title === 'Read the garden' && conv('empty', 'claude-web') === null, wd?.title);
+
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);
 process.exitCode = fail ? 1 : 0;

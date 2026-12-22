@@ -14,8 +14,11 @@ import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
 import { withTurnsOf, asRead } from './two-transcripts.mjs';
 import { repliesOnlyIn } from './antigravity-databases.mjs';
-import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller } from './chatgpt-exports.mjs';
+import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller, zipsWithoutFolder, withQuietTurns } from './chatgpt-exports.mjs';
 import * as programs from './program-chats.mjs';
+import * as more from './more-programs.mjs';
+import { typedAgain } from './typed-again.mjs';
+import { nameCopies } from './one-session.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -147,7 +150,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
   const turns = [];
   const models = {};
   const tools = {};
-  const seenUser = new Set();
+  const isTurn = typedAgain();
   let title = null, sessionId = null, cwd = null;
   for (const e of eachLine(file)) {
     if (e.sessionId && !sessionId) sessionId = e.sessionId;
@@ -159,9 +162,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
       const txt = e.attachment.prompt.trim();
       const fromPeer = e.attachment.origin?.kind === 'peer' || txt.slice(0, 200).includes('<cross-session-message');
       if (txt && fromPeer) turns.push({ role: 'system', t, text: txt, name: 'peer-session' });
-      else if (txt && !txt.startsWith('<task-notification') && !seenUser.has(txt)) {
-        seenUser.add(txt); turns.push({ role: subagent ? 'agent' : 'user', t, text: txt, name: 'queued' });
-      }
+      else if (txt && !txt.startsWith('<task-notification') && isTurn(txt, { t, uuid: e.uuid, queued: true })) turns.push({ role: subagent ? 'agent' : 'user', t, text: txt, name: 'queued' });
       continue;
     }
     if (e.type === 'user') {
@@ -177,7 +178,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
         if (txt) {
           let role = classifyUserText(txt, e.isMeta, e.origin);
           if (role === 'user' && subagent) role = 'agent';
-          if (role !== 'user' || !seenUser.has(txt)) { seenUser.add(txt); turns.push({ role, t, text: txt }); }
+          if (isTurn(txt, { t, uuid: e.uuid }) || role !== 'user') turns.push({ role, t, text: txt });
         }
       } else if (typeof c === 'string' && c.trim()) {
         let role = classifyUserText(c, e.isMeta, e.origin);
@@ -185,7 +186,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
         const cmd = c.match(/<command-name>([^<]*)<\/command-name>[\s\S]*?(?:<command-args>([^<]*)<\/command-args>)?/);
         const txt = cmd ? `[CMD] ${cmd[1]} ${cmd[2] || ''}`.trim() : c.trim();
         if (cmd) role = subagent ? 'agent' : 'user';
-        if (role !== 'user' || !seenUser.has(txt)) { seenUser.add(txt); turns.push({ role, t, text: txt }); }
+        if (isTurn(txt, { t, uuid: e.uuid }) || role !== 'user') turns.push({ role, t, text: txt });
       }
     } else if (e.type === 'assistant') {
       const m = e.message || {};
@@ -531,7 +532,7 @@ function ingestHarvests() {
 function ingestClaudeWeb() {
   const roots = ['D:\\labyrinth\\Exports\\claude-ai', 'D:\\Exports\\claude-ai', 'D:\\projects\\data_liberation', 'D:\\projects\\ai-friends',
     'D:\\Claude\\Projects\\data_liberation\\data_exports'];
-  const files = [...new Set(roots.filter(exists).flatMap(r => findFiles(r, 'conversations.json', 5)))];
+  const files = [...new Set((process.env.SANGHA_CLAUDE_WEB ? [process.env.SANGHA_CLAUDE_WEB] : roots).filter(exists).flatMap(r => findFiles(r, 'conversations.json', 5)))];
   let n = 0;
   const seenWeb = new Map(); // conversation uuid -> message count of the copy already saved
   for (const f of files) {
@@ -544,17 +545,16 @@ function ingestClaudeWeb() {
       if ((seenWeb.get(cid) ?? -1) >= (c.chat_messages || []).length) continue;
       const again = seenWeb.has(cid);
       seenWeb.set(cid, (c.chat_messages || []).length);
-      const turns = (c.chat_messages || []).map(m => ({
-        role: m.sender === 'human' ? 'user' : 'assistant',
-        t: iso(m.created_at),
-        text: m.text || (Array.isArray(m.content) ? m.content.map(p => p.text || '').join('\n') : ''),
-      })).filter(t => t.text && t.text.trim());
+      // The text of an attached file is a turn before its message, and each tool it ran is one line. Its thinking, and
+      // what a tool gave back, stay in the export, as they do for the turns of the other programs. 65 conversations have
+      // no text in any message and are left (2026-12-22).
+      const turns = (c.chat_messages || []).flatMap(more.claudeWebTurns), said = turns.find(t => t.role === 'user' || t.role === 'assistant');
       if (!turns.length) continue;
       const entry = saveConversation({
         source: 'claude-web',
         model: 'claude.ai',
         id: cid,
-        title: c.name || turns[0]?.text?.slice(0, 80),
+        title: c.name || (said ? said.text.slice(0, 80) : turns[0].name),
         project: account ? `claude.ai:${account}` : 'claude.ai',
         started: iso(c.created_at),
         ended: iso(c.updated_at),
@@ -582,18 +582,21 @@ const OPENAI_ROOTS = process.env.SANGHA_EXPORT_PLACES ? [] : [
   'D:\\projects\\SophiaEmergentAGI',
   'D:\\projects\\Archive',
   'D:\\Consolidated Exports\\01 ChatGPT exports',
+  'D:\\Work\\Sangha History\\vault\\exports\\chatgpt',
 ];
+// The exports of 2023, a folder for each account. Three conversations are in the one of July alone, and one in September's.
+const OLDER_EXPORTS = process.env.SANGHA_OLDER_EXPORTS ?? (process.env.SANGHA_EXPORT_PLACES ? '' : 'D:\\Claude\\Projects\\Ekadanta\\old-pc-arrival\\Consolidated_Exports\\Consolidated Exports\\01_ChatGPT_exports');
 // An export is also found by its own name anywhere in these, so one moved into a folder of Downloads is still read.
 const EXPORT_PLACES = (process.env.SANGHA_EXPORT_PLACES || 'D:\\Users\\hanjo\\Downloads;D:\\Downloads;D:\\Claude\\Projects\\Ekadanta\\documents\\hanjoyoutaku').split(';').filter(Boolean);
 // Raised when the reading of an export changes, so exports that are as they were are read again once.
-const CHATGPT_READING = 2;
+const CHATGPT_READING = 3;
 let foundExports = null;
 function chatgptFiles() {
   if (foundExports) return foundExports;
   const files = [], accounts = new Map();
   const plain = file => { const s = fs.statSync(file); return { file, name: path.basename(file), size: s.size, mtime: s.mtimeMs, text: () => fs.readFileSync(file, 'utf8') }; };
-  for (const f of new Set(OPENAI_ROOTS.flatMap(r => findFiles(r, /^(conversations(-\d+)?|codex)\.json$/)))) files.push(plain(f));
-  for (const e of findExports(EXPORT_PLACES)) {
+  for (const f of new Set([...OPENAI_ROOTS, ...(OLDER_EXPORTS ? [OLDER_EXPORTS] : [])].flatMap(r => findFiles(r, /^(conversations(-\d+)?|codex)\.json$/)))) files.push(plain(f));
+  for (const e of [...findExports(EXPORT_PLACES), ...(OLDER_EXPORTS ? zipsWithoutFolder(OLDER_EXPORTS) : [])]) {
     let own; try { own = exportFiles(e); } catch (x) { log('chatgpt export not read', e.at, x.message); (RUN.unreadExports = RUN.unreadExports || []).push(path.basename(e.at)); continue; }
     const name = accountFor(e.at) || accountName(own);
     for (const f of own) if (f.name !== 'user.json') { files.push(f); if (name) accounts.set(f.file, name); }
@@ -604,9 +607,10 @@ const ACCOUNT_BY_HASH = { '29fd9696': 'hanjoyoutaku', '83e8151a': 'crystallizati
 function accountFor(p) {
   const s = p.toLowerCase();
   for (const [h, a] of Object.entries(ACCOUNT_BY_HASH)) if (s.includes(h)) return a;
-  if (/opensophia\\data_exports\\1\\/.test(s)) return 'hanjoyoutaku';
-  if (/opensophia\\data_exports\\2\\/.test(s)) return 'crystallizationculture';
-  if (/opensophia\\data_exports\\3\\/.test(s)) return 'hanjopurebuddha';
+  const numbered = /(?:opensophia\\data_exports|vault\\exports\\chatgpt)\\([123])\\/.exec(s);
+  if (numbered) return ['hanjoyoutaku', 'crystallizationculture', 'hanjopurebuddha'][numbered[1] - 1];
+  const named = /\\([^\\@]+)@gmail\.com\\/.exec(s);
+  if (named) return named[1];
   if (/\\cryst(allizationculture)?\\/.test(s)) return 'crystallizationculture';
   if (s.includes('\\hanjoyoutaku\\')) return 'hanjoyoutaku';
   if (s.includes('\\hanjopurebuddha\\')) return 'hanjopurebuddha';
@@ -628,6 +632,42 @@ function partsText(content) {
   if (typeof content.result === 'string') return content.result;
   return '';
 }
+// The turns of one exported conversation, the visible branch from current_node back to its root.
+function chatgptRead(c) {
+  const m = c.mapping || {};
+  const chain = [];
+  let k = c.current_node;
+  if (!k || !m[k]) k = Object.keys(m).find(x => !(m[x].children || []).length);
+  const guard = new Set();
+  while (k && m[k] && !guard.has(k)) { guard.add(k); chain.push(m[k]); k = m[k].parent; }
+  chain.reverse();
+  const turns = []; const models = {}; const tools = {};
+  for (const node of chain) {
+    const msg = node.message; if (!msg) continue;
+    const role = msg.author?.role;
+    const md = msg.metadata || {};
+    if (md.is_visually_hidden_from_conversation) continue;
+    const text = partsText(msg.content);
+    const t = iso(msg.create_time) || iso(c.create_time);
+    if (role === 'user') turns.push({ role: 'user', t, text });
+    else if (role === 'assistant') {
+      if (md.model_slug) models[md.model_slug] = (models[md.model_slug] || 0) + 1;
+      const ct = msg.content?.content_type;
+      if (ct === 'code' || msg.recipient && msg.recipient !== 'all') {
+        const nm = msg.recipient || 'code'; tools[nm] = (tools[nm] || 0) + 1;
+        turns.push({ role: 'tool', t, text: `${nm}: ${text.slice(0, 300)}`, name: nm });
+      } else turns.push({ role: 'assistant', t, text });
+    } else if (role === 'tool') {
+      if (/error|traceback/i.test(text.slice(0, 400)) && msg.content?.content_type === 'execution_output')
+        turns.push({ role: 'tool_error', t, text: text.slice(0, 600) });
+    } else if (role === 'system' && text.trim() && !md.is_user_system_message) {
+      // skip hidden system prompts
+    } else if (role === 'system' && md.is_user_system_message) {
+      turns.push({ role: 'system', t, text: `[custom instructions] ${text}` });
+    }
+  }
+  return { turns: turns.filter(t => t.text && String(t.text).trim()), models, tools };
+}
 function ingestChatGPT() {
   const { files: every, account } = chatgptFiles();
   const seenPath = path.join(OUT, 'exports-seen.json');
@@ -645,6 +685,7 @@ function ingestChatGPT() {
   }
   log('chatgpt', files.length, 'conversations.json files,', byHash.size, 'unique');
   const best = new Map(); // conv id -> {conv, nodes, account}
+  const others = new Map(); // conv id -> its other copies' tool turns and custom instructions, with the turns around them
   const accountById = new Map();
   for (const f of byHash.values()) {
     let arr;
@@ -657,47 +698,18 @@ function ingestChatGPT() {
       const nodes = Object.keys(c.mapping || {}).length;
       const prev = best.get(id);
       const later = (c.update_time || 0) - (prev?.conv.update_time || 0);
-      if (!prev || later > 0 || (later === 0 && nodes > prev.nodes))
-        best.set(id, { conv: c, nodes, file: f.file });
+      const first = !prev || later > 0 || (later === 0 && nodes > prev.nodes), less = first ? prev?.conv : c;
+      if (first) best.set(id, { conv: c, nodes, file: f.file });
+      if (less) { if (!others.has(id)) others.set(id, []); others.get(id).push(chatgptRead(less).turns); }
     }
     arr = null;
   }
-  let n = 0, fuller = 0, filled = 0;
+  let n = 0, fuller = 0, filled = 0, quiet = 0;
   const perAccount = {};
   for (const [id, { conv: c, file }] of best) {
-    const m = c.mapping || {};
-    // Walk the visible branch from current_node back to root.
-    const chain = [];
-    let k = c.current_node;
-    if (!k || !m[k]) k = Object.keys(m).find(x => !(m[x].children || []).length);
-    const guard = new Set();
-    while (k && m[k] && !guard.has(k)) { guard.add(k); chain.push(m[k]); k = m[k].parent; }
-    chain.reverse();
-    const turns = []; const models = {}; const tools = {};
-    for (const node of chain) {
-      const msg = node.message; if (!msg) continue;
-      const role = msg.author?.role;
-      const md = msg.metadata || {};
-      if (md.is_visually_hidden_from_conversation) continue;
-      const text = partsText(msg.content);
-      const t = iso(msg.create_time) || iso(c.create_time);
-      if (role === 'user') turns.push({ role: 'user', t, text });
-      else if (role === 'assistant') {
-        if (md.model_slug) models[md.model_slug] = (models[md.model_slug] || 0) + 1;
-        const ct = msg.content?.content_type;
-        if (ct === 'code' || msg.recipient && msg.recipient !== 'all') {
-          const nm = msg.recipient || 'code'; tools[nm] = (tools[nm] || 0) + 1;
-          turns.push({ role: 'tool', t, text: `${nm}: ${text.slice(0, 300)}`, name: nm });
-        } else turns.push({ role: 'assistant', t, text });
-      } else if (role === 'tool') {
-        if (/error|traceback/i.test(text.slice(0, 400)) && msg.content?.content_type === 'execution_output')
-          turns.push({ role: 'tool_error', t, text: text.slice(0, 600) });
-      } else if (role === 'system' && text.trim() && !md.is_user_system_message) {
-        // skip hidden system prompts
-      } else if (role === 'system' && md.is_user_system_message) {
-        turns.push({ role: 'system', t, text: `[custom instructions] ${text}` });
-      }
-    }
+    const { turns: own, models, tools } = chatgptRead(c);
+    let turns = own;
+    for (const o of others.get(id) || []) { const w = withQuietTurns(turns, o); turns = w.turns; quiet += w.added; }
     if (!turns.some(t => t.role === 'user')) continue;
     const acct = accountById.get(id) || account(file) || 'unknown';
     perAccount[acct] = (perAccount[acct] || 0) + 1;
@@ -707,9 +719,10 @@ function ingestChatGPT() {
     const at = path.join(CONV_DIR, `${safeId('chatgpt')}-${safeId(id)}.json`);
     let was = null; try { was = readJSON(at); } catch {}
     const ended = iso(c.update_time);
-    const kept = keepTheFuller(was?.turns, turns.filter(t => t.text && String(t.text).trim()), !!(was?.ended && ended && was.ended > ended));
+    const kept = keepTheFuller(was?.turns, turns, !!(was?.ended && ended && was.ended > ended));
     if (kept.from === 'store') {
       fuller++; filled += kept.filled;
+      const w = withQuietTurns(kept.turns, turns); kept.turns = w.turns; quiet += w.added;
       const { source, model, id: own, title, project, started, ended, turns: _, ...extra } = was;
       index.push(saveConversation({ source, model, id: own, title, project, started, ended, turns: kept.turns, extra })); n++; continue;
     }
@@ -725,8 +738,8 @@ function ingestChatGPT() {
     files: files.length, uniqueFiles: byHash.size, perAccount,
     note: 'Deduplicated by conversation id, keeping the copy updated last. A conversation of an export no longer on this PC stays as it was read.' });
   writeJSON(seenPath, { ...seen, chatgpt: asSeen(every, CHATGPT_READING) });
-  RUN.chatgpt = { files: files.length, conversations: n, fuller, filled };
-  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'fuller or newer in the store,', filled, 'of their turns written whole');
+  RUN.chatgpt = { files: files.length, conversations: n, fuller, filled, quiet };
+  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'fuller or newer in the store,', filled, 'of their turns written whole,', quiet, 'tool turns and instructions from an earlier export');
 }
 
 // Codex tasks arrive inside a ChatGPT export as codex.json: [{id, title, turns:[{input_items, output_items}]}].
@@ -851,6 +864,28 @@ function ingestPrograms() {
   }
   sources.push({ source: 'open-webui', location: db, status: w ? 'ingested' : exists(db) ? 'found-empty' : 'not-found', conversations: w });
   log('deepseek-harness', n, 'of', files.length, 'sessions, open-webui', w, 'chats');
+  // OpenCode has its chats in opencode.db, in the tables session, message and part.
+  const oc = process.env.SANGHA_OPENCODE || path.join(HOME, '.local', 'share', 'opencode', 'opencode.db'); let o = 0;
+  if (exists(oc)) {
+    try {
+      const { DatabaseSync } = process.getBuiltinModule('node:sqlite'), open = new DatabaseSync(oc, { readOnly: true });
+      const all = t => open.prepare(`select * from ${t}`).all(), rows = { sessions: all('session'), messages: all('message'), parts: all('part') }; open.close();
+      for (const c of more.opencodeConversations(rows)) { index.push(saveConversation(c)); o++; }
+    } catch (e) { log('opencode', 'was not read,', e.message); }
+  }
+  sources.push({ source: 'opencode-session', location: oc, status: o ? 'ingested' : exists(oc) ? 'found-empty' : 'not-found', conversations: o });
+  // What instances wrote to each other, in the Pi folder, the shared ledger and the two bridges. The second bridge file
+  // begins as a copy of the first, and a message in two files is one turn.
+  const V = path.join(HOME, 'Claude', 'Projects');
+  const channels = [['Pi messages', path.join(HOME, '.pi', 'agent', 'gana', 'messages.edn')], ['Sangha ledger', path.join(V, 'V1CT0R10U5', 'V1CT0R10U5', 'Sangha', 'bus', 'public_ledger.jsonl')],
+    ['Bridge', path.join(V, 'V1CT0R10U5', 'V1CT0R10U5', 'Bridge', 'messages.jsonl')], ['Bridge', path.join(V, 'osrs', 'Bridge', 'messages.jsonl')]].filter(([, f]) => exists(f));
+  const read = channels.map(([channel, f]) => { try { return { channel, ...more.messageRows(fs.readFileSync(f, 'utf8')) }; } catch (e) { log('instance-messages', f, 'was not read,', e.message); return { channel, rows: [], unread: 1 }; } });
+  const between = more.messageConversations(read);
+  for (const c of between) index.push(saveConversation(c));
+  const unreadLines = read.reduce((a, r) => a + r.unread, 0);
+  sources.push({ source: 'instance-messages', location: channels.map(c => c[1]).join(' | '), status: between.length ? 'ingested' : 'not-found', conversations: between.length, unreadLines,
+    note: 'Messages instances wrote to each other. One with a conversation id is under it, the others are under the file they were written to.' });
+  log('opencode', o, 'sessions, instance-messages', between.length, 'conversations,', between.reduce((a, c) => a + c.turns.length, 0), 'messages,', unreadLines, 'lines not read');
 }
 
 // ---------------------------------------------------------------- RuneLite panel chats (one to_ganapati.edn per character)
@@ -865,6 +900,8 @@ function ingestRuneLite() {
     try { return JSON.parse(`"${m[1]}"`); } catch { return m[1]; }
   };
   let n = 0, asks = 0;
+  // Seven of these folders also have an older ganapati.jsonl, 1,482 rows until 2026-09-24. A program wrote them, about the
+  // players near an account, and none is a question of a person or an answer of a model, so they are left.
   for (const d of ls(base)) {
     if (!d.isDirectory() || !d.name.startsWith('live_')) continue;
     const f = path.join(base, d.name, 'to_ganapati.edn');
@@ -894,26 +931,20 @@ function ingestCopilot() {
   const files = [];
   for (const w of ls(path.join(base, 'workspaceStorage'))) {
     const d = path.join(base, 'workspaceStorage', w.name, 'chatSessions');
-    for (const f of ls(d)) if (f.name.endsWith('.json')) files.push(path.join(d, f.name));
+    for (const f of ls(d)) if (/\.jsonl?$/.test(f.name)) files.push(path.join(d, f.name));
   }
   for (const f of ls(path.join(base, 'globalStorage', 'emptyWindowChatSessions'))) files.push(path.join(base, 'globalStorage', 'emptyWindowChatSessions', f.name));
-  let n = 0;
+  let n = 0, unread = 0;
   for (const f of files) {
-    let j; try { j = readJSON(f); } catch { continue; }
-    const turns = [];
-    for (const r of j.requests || []) {
-      const t = iso(r.timestamp);
-      turns.push({ role: 'user', t, text: r.message?.text || '' });
-      const resp = (r.response || []).map(x => typeof x.value === 'string' ? x.value : x.value?.value || '').join('');
-      turns.push({ role: 'assistant', t, text: resp });
-    }
+    let j; try { j = more.vscodeSession(fs.readFileSync(f, 'utf8')); } catch (e) { unread++; log('vscode-copilot', f, 'was not read,', e.message); continue; }
+    const turns = more.vscodeTurns(j);
     if (!turns.length) continue;
-    index.push(saveConversation({ source: 'vscode-copilot', model: 'github-copilot', id: j.sessionId, title: j.customTitle, turns, started: iso(j.creationDate), ended: iso(j.lastMessageDate) }));
+    index.push(saveConversation({ source: 'vscode-copilot', model: 'github-copilot', id: j.sessionId || path.basename(f).replace(/\.jsonl?$/, ''), title: j.customTitle, turns, started: iso(j.creationDate), ended: iso(j.lastMessageDate) || turns.at(-1).t }));
     n++;
   }
   sources.push({ source: 'vscode-copilot', location: `${base}\\{workspaceStorage\\*\\chatSessions,globalStorage\\emptyWindowChatSessions}`,
-    status: n ? 'ingested' : 'found-empty', sessionFiles: files.length, conversations: n,
-    note: n ? undefined : 'Session files exist but every one has an empty requests[] (Copilot chat opened, never used).' });
+    status: n ? 'ingested' : 'found-empty', sessionFiles: files.length, conversations: n, unread,
+    note: n || unread ? undefined : 'Session files exist but every one has an empty requests[] (Copilot chat opened, never used).' });
 }
 
 // ---------------------------------------------------------------- Antigravity IDE & CLI / Gemini CLI / Cursor / LM Studio
@@ -926,13 +957,18 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
   if (only.length) { rows.push(...only); rows.sort((a, b) => a.step_index - b.step_index); }
   const turns = [];
   const tools = {};
+  const messages = more.antigravityTurns();
   for (const r of rows) {
     const t = iso(r.created_at);
-    if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
+    if (r.type === 'SYSTEM_MESSAGE' && r.source === 'SYSTEM') {
+      const m = messages.message(r.content, convId);
+      if (m) turns.push(m);
+    } else if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
       const m = r.content.match(/<USER_REQUEST>\r?\n?([\s\S]*?)\r?\n?<\/USER_REQUEST>/);
       const txt = (m ? m[1] : r.content).trim();
       if (txt) turns.push({ role: 'user', t, text: txt });
     } else if (r.type === 'PLANNER_RESPONSE') {
+      messages.reply();
       if (typeof r.content === 'string' && r.content.trim()) {
         turns.push({ role: 'assistant', t, text: r.content.trim() });
       }
@@ -945,7 +981,7 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
     }
   }
   if (!turns.length) return null;
-  const firstUser = turns.find(t => t.role === 'user');
+  const firstUser = turns.find(t => t.role === 'user' || t.role === 'agent'), giver = messages.giver();
   return {
     source: surface,
     model: 'gemini-antigravity',
@@ -953,7 +989,7 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
     title: (ws?.title || firstUser?.text || convId).slice(0, 80),
     project: ws?.folder || surface,
     turns,
-    extra: { tools, ...(ws?.folder ? { workspace: ws.folder } : {}), ...(only.length ? { fromDatabase: only.length } : {}) },
+    extra: { tools, ...(ws?.folder ? { workspace: ws.folder } : {}), ...(only.length ? { fromDatabase: only.length } : {}), ...(giver ? { parent: `${surface}-${giver}` } : {}) },
   };
 }
 
@@ -964,7 +1000,7 @@ function ingestOthers() {
     { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
   ];
   let agCount = 0;
-  let agNamed = 0, agReplies = 0;
+  let agNamed = 0, agReplies = 0, agTasks = 0;
   for (const { dir, surface } of agBrainDirs) {
     const workspaces = readWorkspaces(path.dirname(dir));
     for (const d of ls(dir)) {
@@ -974,7 +1010,7 @@ function ingestOthers() {
       const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
       if (!useFile) continue;
       const conv = parseAntigravityTranscript(useFile, d.name, surface, workspaces.get(d.name), path.join(path.dirname(dir), 'conversations', `${d.name}.db`));
-      agReplies += conv?.extra.fromDatabase || 0;
+      agReplies += conv?.extra.fromDatabase || 0; if (conv?.extra.parent) agTasks++;
       if (conv) { index.push(saveConversation(conv)); agCount++; if (conv.extra.workspace) agNamed++; }
     }
   }
@@ -985,7 +1021,7 @@ function ingestOthers() {
     conversations: agCount,
     note: `${agNamed} filed under the workspace folder recorded in conversation_summaries.db, the rest under the surface name.`,
   });
-  log('antigravity', agCount, 'conversations,', agNamed, 'under their workspace folder,', agReplies, 'replies read from their databases');
+  log('antigravity', agCount, 'conversations,', agNamed, 'under their workspace folder,', agReplies, 'replies read from their databases,', agTasks, 'given their task by another conversation');
 
   // Gemini CLI
   const gemRoots = [path.join(HOME, '.gemini', 'tmp'), 'D:\\claude-temp\\gemini-tmp', path.join('D:\\claude-temp', '.gemini', 'tmp')];
@@ -1023,7 +1059,7 @@ function ingestOthers() {
         const text = (v.content || []).map(x => x.text || '').join('') || (v.steps || []).map(s => (s.content || []).map(x => x.text || '').join('')).join('\n');
         return { role: v.role === 'user' ? 'user' : 'assistant', t: null, text };
       });
-      if (turns.length) { index.push(saveConversation({ source: 'lmstudio', model: j.lastUsedModel?.identifier || 'local', id: path.basename(f, '.json'), title: j.name, turns, started: iso(j.createdAt) })); ln++; }
+      if (turns.length) { index.push(saveConversation({ source: 'lmstudio', model: j.lastUsedModel?.identifier || 'local', id: path.basename(f, '.json'), title: j.name, turns, started: iso(j.createdAt), ended: iso(Math.max(j.userLastMessagedAt || 0, j.assistantLastMessagedAt || 0) || null) })); ln++; }
     } catch {}
   }
   sources.push({ source: 'lmstudio', location: lms.join(' ; '), status: ln ? 'ingested' : 'not-found', conversations: ln });
@@ -1034,7 +1070,6 @@ function ingestOthers() {
   const piRoots = [
     { dir: path.join(HOME, '.pi', 'agent', 'sessions'), surface: 'pi-session' },
     { dir: path.join(HOME, 'Claude', 'Projects', 'Ganapati', 'sessions'), surface: 'pi-session' },
-    { dir: path.join(HOME, '.local', 'share', 'opencode', 'sessions'), surface: 'opencode-session' },
   ];
   const seenPiIds = new Set();
   let piCount = 0;
@@ -1151,9 +1186,10 @@ const newFiles = new Set(index.map(c => c.file));
 const finalIndex = [...prevIndex.filter(c => !newFiles.has(c.file)), ...index];
 const finalSources = [...prevSources.filter(s => !ranSources.has(s.source)), ...sources];
 finalIndex.sort((a, b) => String(a.started).localeCompare(String(b.started)));
+const copies = nameCopies(finalIndex);
 const bySource = {};
 for (const c of finalIndex) bySource[c.source] = (bySource[c.source] || 0) + 1;
-writeWhole(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, bySource, conversations: finalIndex });
+writeWhole(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, copies, bySource, conversations: finalIndex });
 writeWhole(sourcesPath, { generated: new Date().toISOString(), sources: finalSources }, true);
-log('index', finalIndex.length, bySource);
+log('index', finalIndex.length, bySource, copies, 'of them a second copy of another');
 runLine({ total: finalIndex.length });

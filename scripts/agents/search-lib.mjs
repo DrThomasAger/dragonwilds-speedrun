@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'node:string_decoder';
 import { ROOT, OUT, TEMP_ROOT, HOME, readJSON, exists, iso } from './lib.mjs';
+import { antigravityTurns } from './more-programs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -143,7 +144,6 @@ function getLocalPiConversations(existingIds) {
     const roots = [
       { dir: path.join(HOME, '.pi', 'agent', 'sessions'), surface: 'pi-session' },
       { dir: path.join(HOME, 'Claude', 'Projects', 'Ganapati', 'sessions'), surface: 'pi-session' },
-      { dir: path.join(HOME, '.local', 'share', 'opencode', 'sessions'), surface: 'opencode-session' },
     ];
     for (const { dir, surface } of roots) {
       for (const sfile of walkJsonlFiles(dir)) {
@@ -164,16 +164,21 @@ function parseLocalAntigravityTranscript(tfile, convId, surface) {
   try { raw = fs.readFileSync(tfile, 'utf8'); } catch { return null; }
   const turns = [];
   const tools = {};
+  const messages = antigravityTurns();
   for (const line of raw.split('\n')) {
     if (!line.trim()) continue;
     let r;
     try { r = JSON.parse(line); } catch { continue; }
     const t = iso(r.created_at);
-    if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
+    if (r.type === 'SYSTEM_MESSAGE' && r.source === 'SYSTEM') {
+      const m = messages.message(r.content, convId);
+      if (m) turns.push(m);
+    } else if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
       const m = r.content.match(/<USER_REQUEST>\r?\n?([\s\S]*?)\r?\n?<\/USER_REQUEST>/);
       const txt = (m ? m[1] : r.content).trim();
       if (txt) turns.push({ role: 'user', t, text: txt });
     } else if (r.type === 'PLANNER_RESPONSE') {
+      messages.reply();
       if (typeof r.content === 'string' && r.content.trim()) {
         turns.push({ role: 'assistant', t, text: r.content.trim() });
       }
@@ -186,7 +191,7 @@ function parseLocalAntigravityTranscript(tfile, convId, surface) {
     }
   }
   if (!turns.length) return null;
-  const firstUser = turns.find(t => t.role === 'user');
+  const firstUser = turns.find(t => t.role === 'user' || t.role === 'agent');
   const started = turns.find(t => t.t)?.t || null;
   const ended = [...turns].reverse().find(t => t.t)?.t || null;
   return {
@@ -326,6 +331,10 @@ function matchesSourceFilter(convSource, filter, names) {
   return names?.has(f) ? s === f : s.includes(f);
 }
 
+// A second copy of a session, such as its harvest, is found when its own source is chosen by name, and otherwise the
+// session's own entry is, which names its copies.
+const secondCopy = (c, filter) => !!c.copyOf && String(filter || '').toLowerCase() !== String(c.source || '').toLowerCase();
+
 // The word search as it was: opens every conversation file for each query. Kept so the store search below can be
 // checked against it, and as the way to answer when the store has not been built.
 export function searchConversationsScan({ query = '', source = 'all', project = '', role = '', limit = 15 } = {}) {
@@ -337,7 +346,7 @@ export function searchConversationsScan({ query = '', source = 'all', project = 
   const maxResults = Math.max(1, Math.min(Number(limit) || 15, 100));
 
   const candidates = idx.conversations.filter(c => {
-    if (!matchesSourceFilter(c.source, source, names)) return false;
+    if (!matchesSourceFilter(c.source, source, names) || secondCopy(c, source)) return false;
     if (projFilter && !String(c.project || '').toLowerCase().includes(projFilter)) return false;
     return true;
   });
@@ -514,7 +523,7 @@ export function searchConversations({ query = '', source = 'all', project = '', 
   const maxResults = Math.max(1, Math.min(Number(limit) || 15, 100));
 
   const candidates = idx.conversations.filter(c => {
-    if (!matchesSourceFilter(c.source, source, names)) return false;
+    if (!matchesSourceFilter(c.source, source, names) || secondCopy(c, source)) return false;
     if (projFilter && !String(c.project || '').toLowerCase().includes(projFilter)) return false;
     return true;
   });

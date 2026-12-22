@@ -51,10 +51,16 @@ To keep future transcripts:
 
 ## 5. Antigravity IDE
 
-Antigravity was installed on 2026-11-02 and has no agent conversations yet. `trajectorySummaries` is empty and `~/.gemini/antigravity/conversations` does not exist. After you use the Agent Manager, re-run ingest: the `others` step checks those locations every run. Antigravity stores its trajectories as protobuf files under `~/.gemini/antigravity/conversations/*.pb`. If those appear, ask Claude to add a decoder.
+Nothing to export. The `others` step reads each conversation from the files Antigravity keeps:
+
+- `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript_full.jsonl` has the prompts, the tool calls and the replies. The CLI has the same under `~/.gemini/antigravity-cli/brain`.
+- `~/.gemini/antigravity/conversations/<id>.db` is a SQLite database with protobuf rows. A reply the transcript lacks is read from it (`antigravity-databases.mjs`).
+- `~/.gemini/antigravity/conversation_summaries.db` has the workspace folder and the title (`antigravity-workspaces.mjs`).
+- An agent started by another conversation has its task in the first `SYSTEM_MESSAGE` of its transcript, with the id of the conversation that gave it. It is stored as a turn of the role `agent`, and `parent` names that conversation (`more-programs.mjs`).
 
 ## 6. Other assistants
 
 - **Kimi, Grok, Perplexity, DeepSeek web:** each has *Settings → Export / Download data*. Save the file to `D:\labyrinth\Exports\<service>\` and ask for a parser.
-- **GitHub Copilot (VS Code):** the 3 chat-session files are empty. Nothing to export.
-- **LM Studio:** `~/.lmstudio` does not exist and `D:\LMStudio\LM Studio` is empty. If you move LM Studio's home to D:, the `conversations\*.conversation.json` files are parsed automatically.
+- **GitHub Copilot (VS Code):** nothing to export. The `copilot` step reads the `.json` and `.jsonl` files in `chatSessions` of every workspace and in `globalStorage\emptyWindowChatSessions`. A session with no request is left out.
+- **LM Studio:** nothing to export. The `others` step reads `conversations\*.json` under `~/.lmstudio`, `D:\LMStudio\LM Studio` and `D:\LMStudio`.
+- **OpenCode:** nothing to export. The `programs` step reads `~/.local/share/opencode/opencode.db`.

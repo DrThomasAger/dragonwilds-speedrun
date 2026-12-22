@@ -68,3 +68,27 @@ export function keepTheFuller(stored, turns, storedIsNewer = false) {
   });
   return { turns: out, from: 'store', filled };
 }
+
+// Older exports have other names, a folder or zip for each, inside a folder named by the account. A zip with its unpacked
+// folder beside it is left, since the folder is read.
+export const zipsWithoutFolder = (root, depth = 2) => ls(root).flatMap(e => {
+  const p = path.join(root, e.name);
+  if (e.isDirectory()) return depth > 0 ? zipsWithoutFolder(p, depth - 1) : [];
+  return /\.zip$/i.test(e.name) && !fs.existsSync(p.slice(0, -4)) ? [{ at: p, zip: true }] : [];
+});
+
+// OpenAI's later exports leave out some of the tool turns and custom instructions an earlier export of the same
+// conversation has. Those are put where they were among the turns both have. The person's and the model's turns are
+// those of the copy that was chosen, since an earlier copy can have a branch that was edited afterwards.
+const QUIET = new Set(['tool', 'tool_error', 'system']);
+export function withQuietTurns(turns, earlier) {
+  const key = t => `${t.role}|${t.t}|${String(t.text).slice(0, 200)}`, spot = t => `${t.role}|${t.t}`;
+  const have = new Set(turns.map(key)), out = [...turns]; let at = 0, added = 0;
+  for (const e of earlier) {
+    const same = QUIET.has(e.role) ? key : spot, i = out.findIndex((x, k) => k >= at && same(x) === same(e));
+    if (i >= 0) { at = i + 1; continue; }
+    if (!QUIET.has(e.role) || have.has(key(e))) continue;
+    out.splice(at++, 0, e); have.add(key(e)); added++;
+  }
+  return { turns: out, added };
+}
