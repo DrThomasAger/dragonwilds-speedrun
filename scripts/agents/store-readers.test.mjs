@@ -32,7 +32,7 @@ keep('claude-web', 'pond', [turn('user', 'How deep is the pond'), { ...turn('ass
 fs.writeFileSync(path.join(STORE, 'index.json'), JSON.stringify({ generated: T, total: rows.length, copies: 1, bySource: {}, conversations: rows }));
 // an Antigravity conversation of this PC that is not in the index yet, whose messages are
 const log = path.join(PLACE, '.gemini', 'antigravity', 'brain', 'river', '.system_generated', 'logs'); fs.mkdirSync(log, { recursive: true });
-fs.writeFileSync(path.join(log, 'transcript_full.jsonl'), [{ step_index: 0, type: 'USER_INPUT', created_at: T, content: '<USER_REQUEST>\nFollow the brook\n</USER_REQUEST>' }, { step_index: 1, type: 'PLANNER_RESPONSE', created_at: T, content: 'Followed' }].map(r => JSON.stringify(r)).join('\n') + '\n');
+fs.writeFileSync(path.join(log, 'transcript_full.jsonl'), [{ step_index: 0, type: 'USER_INPUT', created_at: T, content: '<USER_REQUEST>\nFollow the brook\n</USER_REQUEST>' }, { step_index: 1, type: 'PLANNER_RESPONSE', created_at: T, content: 'Followed the "silver water" to C:\\meadow\\brook\nwith joy' }].map(r => JSON.stringify(r)).join('\n') + '\n');
 const env = { ...process.env, SANGHA_KB_OUT: STORE, USERPROFILE: PLACE, HOME: PLACE, TEMP: ROOT, TMP: ROOT, SANGHA_TEXT_CACHE: path.join(ROOT, 'text') };
 Object.assign(process.env, env);
 
@@ -68,47 +68,85 @@ check('the library reads the planted store', lib.resolveKbDir() === STORE, lib.r
   check('a wording that was edited is left out', said('moon').join('|') === 'Hanjo: Name a flower|gpt: A lotus', said('moon'));
 }
 {
-  // the search text, taken over line by line where a conversation is as it was
-  const text = path.join(STORE, 'search-text.jsonl'), manifest = path.join(STORE, 'search-text.manifest.json');
-  // of several lines of one conversation the last is the one that counts
-  const lines = () => [...new Map(fs.readFileSync(text, 'utf8').split('\n').filter(Boolean).map(l => [JSON.parse(l).f, l])).values()].sort();
-  const all = () => fs.readFileSync(text, 'utf8').split('\n').filter(Boolean).length;
-  const change = (file, words) => { const f = path.join(STORE, 'conversations', file), c = JSON.parse(fs.readFileSync(f, 'utf8')); c.turns.push({ role: 'user', t: T, text: words }); fs.writeFileSync(f, JSON.stringify(c)); };
+  // the search text, whose form is in text-store.mjs
+  const manifest = path.join(STORE, 'turns-text.manifest.json'), turnFile = path.join(STORE, 'turns-text.turn.tmp'), read = f => fs.readFileSync(f, 'utf8');
+  const named = () => JSON.parse(read(manifest)), text = () => path.join(STORE, `turns-text.${named().id}.jsonl`);
+  const all = () => read(text()).split('\n').filter(Boolean).length, texts = () => fs.readdirSync(STORE).filter(n => n.endsWith('.jsonl'));
+  // the lines that count, each from the bytes the manifest names
+  const lines = () => { const m = named(), t = fs.readFileSync(text()); return Object.values(m.files).filter(r => r[3]).map(r => t.toString('utf8', r[2], r[2] + r[3])).sort(); };
+  const conv = file => path.join(STORE, 'conversations', file);
+  const change = (file, words) => { const c = JSON.parse(read(conv(file))); c.turns.push({ role: 'user', t: T, text: words }); fs.writeFileSync(conv(file), JSON.stringify(c)); };
+  const found = search => q => search({ query: q, limit: 50 }).results.map(r => r.id).join(), finds = found(lib.searchConversations), scans = found(lib.searchConversationsScan);
+  change('chatgpt-moon.json', 'and a petal'); fs.writeFileSync(path.join(STORE, 'search-text.jsonl'), 'the text of the form before'); fs.writeFileSync(path.join(STORE, 'search-text.manifest.json'), '{}');
   lib.ensureTextStore();
+  check('the text is written, and the one of the form before is taken away', texts().length === 1 && !fs.existsSync(path.join(STORE, 'search-text.manifest.json')) && lines().length === rows.length, fs.readdirSync(STORE));
   check('a text that is current is not written again', lib.ensureTextStore().built === false, null);
-  change('chatgpt-moon.json', 'Ünd where does the jasmine grow\nin "spring" 🌸');
+  const count = all(); change('chatgpt-moon.json', 'Ünd where does the jasmine grow\nin "spring" 🌸');
   const again = lib.ensureTextStore();
   check('one changed conversation is read, and the lines of the others are taken over', again.built && again.kept === rows.length - 1 && again.files === rows.length, again);
-  check('its line is added at the end, and nothing else is written', !again.whole && again.bytes < 2000 && all() === rows.length + 1, [again, all()]);
-  check('its new words are found', lib.searchConversations({ query: 'jasmine grow', limit: 5 }).results.map(r => r.id).join() === 'moon', null);
-  const taken = lines(); fs.unlinkSync(text); fs.unlinkSync(manifest); const whole = lib.ensureTextStore();
-  check('a text with lines taken over is the same as one written whole', whole.kept === 0 && JSON.stringify(taken) === JSON.stringify(lines()), [taken.length, lines().length]);
-  change('chatgpt-moon.json', 'and the marigold'); fs.writeFileSync(text + '.turn.tmp', ''); fs.writeFileSync(text + '.2.tmp', 'a line'); fs.utimesSync(text + '.2.tmp', new Date(Date.now() - 1e6), new Date(Date.now() - 1e6));
+  check('its line is added at the end, and nothing else is written', !again.whole && again.bytes < 2000 && all() === count + 1, [again, count, all()]);
+  check('its new words are found', finds('jasmine grow') === 'moon', null);
+  const taken = lines(); fs.unlinkSync(manifest); const whole = lib.ensureTextStore();
+  check('a text with lines taken over is the same as one written whole, and one text is there', whole.kept === 0 && JSON.stringify(taken) === JSON.stringify(lines()) && texts().length === 1, [taken.length, lines().length, texts()]);
+  const old = path.join(STORE, 'turns-text.manifest.2.tmp'), long = new Date(Date.now() - 1e6);
+  change('chatgpt-moon.json', 'and the marigold'); fs.writeFileSync(turnFile, 'another program');
   const beside = lib.ensureTextStore();
-  check('while another program writes the text, the one there is used', beside.built === false && beside.beingWritten === true && lib.searchConversations({ query: 'jasmine grow', limit: 5 }).totalMatched === 1, beside);
-  check('a file a stopped program left is taken away', !fs.existsSync(text + '.2.tmp') && fs.existsSync(text + '.turn.tmp'), null);
-  fs.unlinkSync(text + '.turn.tmp');
+  check('while another program writes the text, the one there is used', beside.built === false && beside.beingWritten === true && finds('jasmine grow') === 'moon' && read(turnFile) === 'another program', beside);
+  fs.utimesSync(turnFile, long, long); fs.writeFileSync(old, 'a line'); fs.utimesSync(old, long, long); lib.ensureTextStore();
+  check('the turn and the file of a program that stopped are taken away after ten minutes', finds('marigold') === 'moon' && !fs.existsSync(old) && !fs.existsSync(turnFile), fs.readdirSync(STORE));
   const four = Array.from({ length: 4 }, () => spawn(process.execPath, ['--input-type=module', '-e', `const l = await import(${JSON.stringify(pathToFileURL(path.join(HERE, 'search-lib.mjs')).href)}); console.log(l.searchConversations({ query: 'jasmine grow' }).totalMatched)`], { env }));
   const said = await Promise.all(four.map(p => new Promise(done => { let s = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { s += d; }); p.on('close', c => done(`${c} ${s.trim()}`)); })));
   check('four programs that search at once are each answered', said.every(s => s === '0 1'), said);
-  const finds = q => lib.searchConversations({ query: q, limit: 50 }).results.map(r => r.id).join(), scans = q => lib.searchConversationsScan({ query: q, limit: 50 }).results.map(r => r.id).join();
   change('chatgpt-moon.json', 'It was 300 \u212aelvin by the \u0130ris, C:\\garden\\pond "sunrise"\ttea'); lib.ensureTextStore();
-  for (const q of ['kelvin', 'JASMINE', '\u00fcnd', '\u00dcND', '"spring"', 'c:\\garden\\pond', '\ud83c\udf38', 'marigold jasmine', 'moon', 'flowers', 'garden moon', 'a word that is nowhere'])
-    check(`a search for ${q} finds what reading each conversation finds`, finds(q) === scans(q) && (q === 'a word that is nowhere') === (finds(q) === ''), [finds(q), scans(q)]);
-  fs.appendFileSync(text, '{"f":"chatgpt-moon.json","turns":[{"r":"user","x":"half a li'); change('chatgpt-moon.json', 'and the last stamen');
-  const after = lib.ensureTextStore();
-  check('a line a stopped program left is taken away before the next', after.built && !after.whole && finds('stamen') === 'moon' && !fs.readFileSync(text, 'utf8').includes('half a li'), after);
-  change('chatgpt-moon.json', 'nectar '.repeat(20000)); lib.ensureTextStore(); const many = all(); change('chatgpt-moon.json', 'and the dew'); const tidy = lib.ensureTextStore({ spare: 0 });
-  check('once enough lines no longer count, the text is written whole without them', tidy.built && tidy.whole && all() === rows.length && many > rows.length && finds('dew') === 'moon' && finds('stamen') === 'moon', [tidy, many, all()]);
-  fs.writeFileSync(manifest, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(manifest, 'utf8'))).map(([k, m]) => [k, m.slice(0, 2)])))); { const l = lines().find(x => x.startsWith('{"f":"chatgpt-moon.json"')); fs.writeFileSync(text, '{"f":"claude-code-rose.json","turns":[{"r":"user","x":"an earlier line"}]}\n'.replace('claude-code-rose.json', JSON.parse(lines().find(x => x !== l)).f) + fs.readFileSync(text, 'utf8')); } change('chatgpt-moon.json', 'and the hail');
-  const older = lib.ensureTextStore();
-  check('a manifest of the earlier form is taken over, with its lines', older.built && older.whole && older.kept === rows.length - 1 && finds('hail') === 'moon' && all() === rows.length && !fs.readFileSync(text, 'utf8').includes('an earlier line'), older);
-  fs.truncateSync(text, 200); change('chatgpt-moon.json', 'and the rain'); const cut = lib.ensureTextStore();
-  check('a text that lost its end is made whole from the conversations', cut.built && lines().length === rows.length && finds('rain') === 'moon' && finds('flowers') === scans('flowers'), cut);
-  fs.unlinkSync(text); fs.unlinkSync(manifest); fs.writeFileSync(text + '.turn.tmp', '');
-  check('with no text yet, while another program writes the first, a search still answers', finds('rain') === 'moon' && !fs.existsSync(text), null);
-  fs.unlinkSync(text + '.turn.tmp'); lib.ensureTextStore();
-  check('and the text is whole after them, with nothing beside it', lib.ensureTextStore().built === false && lines().length === rows.length && !fs.readdirSync(STORE).some(f => f.endsWith('.tmp')), fs.readdirSync(STORE));
+  for (const q of ['kelvin', 'JASMINE', '\u00fcnd', '\u00dcND', '"spring"', 'c:\\garden\\pond', '\ud83c\udf38', 'marigold jasmine', 'moon', 'flowers', 'garden moon', '"silver water"', 'c:\\meadow\\brook', 'water"', 'a word that is nowhere', 'planner', 'nwith', 'truncatedturns'])
+    check(`a search for ${q} finds what reading each conversation finds`, finds(q) === scans(q) && ['a word that is nowhere', 'planner', 'nwith', 'truncatedturns'].includes(q) === (finds(q) === ''), [finds(q), scans(q)]);
+  change('claude-code-subagent-bee.json', 'and the wall');
+  check('equal results are in the order of the index, also after one of them changed', finds('garden') === scans('garden') && finds('garden').split(',').length > 4, [finds('garden'), scans('garden')]);
+  fs.appendFileSync(text(), '{"f":"chatgpt-moon.json","turns":[{"r":"user","x":"hoarfrost"}]}\n{"f":"chatgpt-moon.json","turns":[{"r":"user","x":"half a li'); change('chatgpt-moon.json', 'and the last stamen');
+  check('the lines a stopped program left are not read, and are taken away before the next', finds('hoarfrost') === '' && finds('stamen') === 'moon' && !read(text()).includes('half a li') && !read(text()).includes('hoarfrost'), null);
+  change('chatgpt-moon.json', 'nectar '.repeat(20000)); lib.ensureTextStore(); const many = all(); change('chatgpt-moon.json', 'and the dew');
+  const before = text(), open = fs.openSync(before, 'r'), tidy = lib.ensureTextStore({ spare: 0 });
+  check('once enough lines no longer count, the text is written whole without them, also while a program has it open', tidy.built && tidy.whole && all() === rows.length && many > rows.length && finds('dew') === 'moon' && finds('stamen') === 'moon' && text() !== before, [tidy, many, all()]);
+  fs.closeSync(open); change('chatgpt-moon.json', 'and the hail'); const m = fs.openSync(manifest, 'r'); lib.ensureTextStore(); fs.closeSync(m);
+  check('the manifest is put in place while a program has it open', finds('hail') === 'moon' && texts().length === 1, texts());
+  for (const [what, spoil] of Object.entries({ 'that lost its end': () => fs.truncateSync(text(), 200), 'that lost its last bytes': () => fs.truncateSync(text(), named().end - 10), 'of no bytes': () => fs.truncateSync(text(), 0), 'whose last line is empty bytes': () => { const r = Object.values(named().files).sort((x, y) => y[2] - x[2])[0], fd = fs.openSync(text(), 'r+'); fs.writeSync(fd, Buffer.alloc(r[3]), 0, r[3], r[2]); fs.closeSync(fd); }, 'that is gone': () => fs.unlinkSync(text()) })) {
+    spoil(); const made = lib.ensureTextStore();
+    check(`a text ${what} is made whole from the conversations, with nothing changed since`, made.built && made.whole && lines().length === rows.length && finds('hail') === 'moon' && finds('flowers') === scans('flowers'), made);
+  }
+  for (const [what, spoil] of Object.entries({ 'of no bytes': t => '', 'with its first half': t => t.slice(0, t.length / 2), 'of empty bytes': t => '\0'.repeat(t.length), 'of another form': () => '{"chatgpt-moon.json":[1,2]}' })) {
+    fs.writeFileSync(manifest, spoil(read(manifest)));
+    check(`with a manifest ${what} a search answers, and the text is written anew`, finds('hail') === 'moon' && lib.ensureTextStore().built === false && texts().length === 1, texts());
+  }
+  for (const spare of [1 << 20, 0]) {
+    change('chatgpt-moon.json', 'and the ' + (spare ? 'mist' : 'rime')); const full = read(conv('chatgpt-moon.json')); fs.writeFileSync(conv('chatgpt-moon.json'), full.slice(0, full.length / 2)); if (!spare) change('claude-code-lotus.json', 'three '.repeat(20000));
+    const half = lib.ensureTextStore({ spare }), next = lib.ensureTextStore({ spare });
+    check(`a conversation that is half written keeps its earlier line, ${spare ? 'with a line added' : 'with the text written whole'}`, half.built && !!half.whole === !spare && finds('hail') === 'moon' && next.built === false, [half, next]);
+    fs.writeFileSync(conv('chatgpt-moon.json'), full);
+    check('and its new words are found once it is whole', finds(spare ? 'mist' : 'rime') === 'moon', null);
+  }
+  { const full = read(conv('chatgpt-moon.json')); fs.unlinkSync(manifest); fs.writeFileSync(conv('chatgpt-moon.json'), full.slice(0, 200)); const one = lib.ensureTextStore(), two = lib.ensureTextStore();
+    check('a conversation that is cut and has no earlier line is left out, and the text is not written at each search', one.built && two.built === false && finds('hail') === '' && scans('hail') === '', [one, two]);
+    fs.unlinkSync(conv('chatgpt-moon.json')); check('a conversation whose file is gone is not found', finds('hail') === '' && lib.ensureTextStore().built === false, null);
+    fs.writeFileSync(conv('chatgpt-moon.json'), full); check('and is found again when it is there', finds('hail') === 'moon', null);
+    lib.ensureTextStore(); fs.unlinkSync(conv('chatgpt-moon.json')); check('the same when the text has its line', finds('hail') === '' && scans('hail') === '', finds('hail')); fs.writeFileSync(conv('chatgpt-moon.json'), full); lib.ensureTextStore(); }
+  { const sync = fs.fsyncSync, was = read(manifest); change('chatgpt-moon.json', 'and the fog');
+    fs.fsyncSync = fd => { fs.fsyncSync = sync; sync(fd); fs.writeFileSync(turnFile, 'another program'); };
+    const left = lib.ensureTextStore(); fs.fsyncSync = sync;
+    check('a program whose turn was taken meanwhile leaves the manifest and the turn as they are', left.beingWritten === true && read(manifest) === was && read(turnFile) === 'another program', left);
+    fs.unlinkSync(turnFile); check('and the next one takes its lines away and writes them', finds('fog') === 'moon' && lib.ensureTextStore().built === false, null); }
+  { const wr = fs.writeSync; change('chatgpt-moon.json', 'and the thaw'); let err;
+    fs.writeSync = () => { throw Object.assign(new Error('no room'), { code: 'ENOSPC' }); };
+    const answer = finds('fog'); try { lib.ensureTextStore(); } catch (e) { err = e.code; } fs.writeSync = wr;
+    check('with a full drive a search reads the text there is, and the hourly run is told', answer === 'moon' && err === 'ENOSPC' && !fs.existsSync(turnFile), [answer, err]);
+    check('and the new words are found once there is room', finds('thaw') === 'moon', null); }
+  fs.unlinkSync(text()); fs.unlinkSync(manifest); fs.writeFileSync(turnFile, 'another program');
+  check('with no text yet, while another program writes the first, a search still answers', finds('hail') === 'moon' && !fs.existsSync(manifest), null);
+  fs.unlinkSync(turnFile); lib.ensureTextStore();
+  check('and the text is whole after them, with nothing beside it', lib.ensureTextStore().built === false && lines().length === rows.length && !fs.readdirSync(STORE).some(f => f.endsWith('.tmp')) && texts().length === 1, fs.readdirSync(STORE));
+}
+{
+  const { firstOf, trunc } = await import(pathToFileURL(path.join(HERE, 'lib.mjs')));
+  check('a cut leaves each emoji whole', firstOf('a lotus 🪷', 9) === 'a lotus ' && firstOf('a lotus 🪷', 10) === 'a lotus 🪷' && firstOf('garden', 3) === 'gar' && firstOf(null, 3) === '' && trunc('a lotus 🪷 opens', 9) === 'a lotus …[+8 chars]', [firstOf('a lotus 🪷', 9), trunc('a lotus 🪷 opens', 9)]);
 }
 check('the sync starts one reader, wherever this folder is', path.basename(lib.INGEST_SCRIPT) === 'ingest.mjs', lib.INGEST_SCRIPT);
 {

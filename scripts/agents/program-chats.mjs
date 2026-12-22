@@ -7,7 +7,8 @@ import zlib from 'node:zlib';
 const iso = v => { const d = new Date(v); return v == null || Number.isNaN(+d) ? null : d.toISOString(); };
 const textOf = c => typeof c === 'string' ? c : Array.isArray(c) ? c.map(p => typeof p === 'string' ? p : (p?.text || '')).join('\n') : JSON.stringify(c ?? '');
 import { besideItsTurn } from './thinking.mjs';
-const short = v => String(typeof v === 'string' ? v : JSON.stringify(v ?? {})).slice(0, 300);
+import { firstOf } from './lib.mjs';
+const short = v => firstOf(typeof v === 'string' ? v : JSON.stringify(v ?? {}), 300);
 
 // ---- DeepSeek harness (dsh), session.jsonl.zstd, one compressed frame for each write
 const FRAME = Buffer.from([0x28, 0xb5, 0x2f, 0xfd]);
@@ -98,7 +99,7 @@ export function piConversation(rows, { id, cwd, model }) {
     const m = r.message, t = iso(r.timestamp || m.timestamp), parts = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : Array.isArray(m.content) ? m.content : [];
     const words = list => list.map(p => typeof p === 'string' ? p : p?.text || '').join('\n').trim();
     if (m.role === 'user') { const text = words(parts); if (text) turns.push({ role: 'user', t, text }); }
-    else if (m.role === 'toolResult' && m.isError) turns.push({ role: 'tool_error', t, text: words(parts).slice(0, 600) || '[tool error]' });
+    else if (m.role === 'toolResult' && m.isError) turns.push({ role: 'tool_error', t, text: firstOf(words(parts), 600) || '[tool error]' });
     if (m.role !== 'assistant') continue;
     n++; let said = []; const say = () => { const text = words(said); said = []; if (text) beside.said({ role: 'assistant', t, text }, n); };
     for (const p of parts) {

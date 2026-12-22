@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { StringDecoder } from 'node:string_decoder';
 import {
-  OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation, safeId,
+  OUT, CONV_DIR, SCRATCH, HOME, ensureDirs, writeJSON, readJSON, exists, iso, trunc, saveConversation, safeId, firstOf,
 } from './lib.mjs';
 import { ensureTextStore } from './search-lib.mjs';
 import { readAgainWhole } from './read-again-whole.mjs';
@@ -133,7 +133,7 @@ function projectFromDir(d) { return d.replace(/^([A-Z])--/, '$1:\\').replace(/-/
 function toolSummary(p) {
   const i = p.input || {};
   const s = i.description || i.command || i.file_path || i.pattern || i.query || i.url || i.prompt || i.skill || JSON.stringify(i);
-  return `${p.name}: ${String(s).slice(0, 300)}`;
+  return `${p.name}: ${firstOf(s, 300)}`;
 }
 // A record a program wrote in a person's place says so, a summary written at a compaction, a scheduled run, a skill's text,
 // a note of the app. Any kind of origin other than human was not typed by the person either.
@@ -210,7 +210,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
         for (const p of c) {
           if (p.type === 'tool_result' && p.is_error) {
             const txt = typeof p.content === 'string' ? p.content : (p.content || []).map(q => q.text || '').join('\n');
-            turns.push({ role: 'tool_error', t, text: txt.slice(0, 600) || '[tool error]' });
+            turns.push({ role: 'tool_error', t, text: firstOf(txt, 600) || '[tool error]' });
           }
         }
         say(t, partsOf(c), e);
@@ -242,7 +242,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
   return {
     source: subagent ? 'claude-code-subagent' : 'claude-code',
     model, id, session: sessionId, project: cwd || project,
-    title: (subagent && meta.description) || title || (firstUser ? firstUser.text.slice(0, 80) : null),
+    title: (subagent && meta.description) || title || (firstUser ? firstOf(firstUser.text, 80) : null),
     turns,
     extra: {
       models, tools,
@@ -406,7 +406,7 @@ function ingestClaude() {
     const turns = rows.map(e => ({ role: 'user', t: iso(e.timestamp), text: e.display || '' }));
     const conv = {
       source: 'claude-code-history', model: 'claude (transcript not retained)', id: sid, project,
-      title: (rows[0]?.display || '').slice(0, 80), turns, extra: { userOnly: true },
+      title: firstOf(rows[0]?.display, 80), turns, extra: { userOnly: true },
     };
     index.push(saveConversation(conv)); hconv++;
   }
@@ -533,7 +533,7 @@ function ingestHarvests() {
       model: 'claude (instance-harvest)',
       id: sid,
       project: meta.project || d.name.split(' ')[0],
-      title: meta.agent_name ? `${meta.agent_name}: ${(firstUser?.text || '').slice(0, 60)}` : (firstUser?.text || d.name).slice(0, 80),
+      title: meta.agent_name ? `${meta.agent_name}: ${firstOf(firstUser?.text, 60)}` : firstOf(firstUser?.text || d.name, 80),
       started: iso(meta.started),
       ended: iso(meta.last_statement),
       turns,
@@ -587,7 +587,7 @@ function ingestClaudeWeb() {
         source: 'claude-web',
         model: 'claude.ai',
         id: cid,
-        title: c.name || (said ? said.text.slice(0, 80) : turns[0].name || null),
+        title: c.name || (said ? firstOf(said.text, 80) : turns[0].name || null),
         project: account ? `claude.ai:${account}` : 'claude.ai',
         started: iso(c.created_at),
         ended: iso(c.updated_at),
@@ -1029,7 +1029,7 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
       for (const tc of r.tool_calls || []) {
         const nm = tc.name || 'tool';
         tools[nm] = (tools[nm] || 0) + 1;
-        const argStr = JSON.stringify(tc.args || {}).slice(0, 260);
+        const argStr = firstOf(JSON.stringify(tc.args || {}), 260);
         beside.said({ role: 'tool', t, text: `${nm}: ${argStr}`, name: nm }, r.step_index);
       }
     }
@@ -1043,7 +1043,7 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
     source: surface,
     model: 'gemini-antigravity',
     id: convId,
-    title: (ws?.title || firstUser?.text || convId).slice(0, 80),
+    title: firstOf(ws?.title || firstUser?.text || convId, 80),
     project: ws?.folder || surface,
     turns,
     extra: { tools, ...(ws?.folder ? { workspace: ws.folder } : {}), ...(only.length ? { fromDatabase: only.length } : {}), ...(giver ? { parent: `${surface}-${giver}` } : {}) },
@@ -1138,7 +1138,7 @@ function ingestOthers() {
         source: surface,
         model,
         id: sid,
-        title: (firstUser?.text || sid).replace(/\s+/g, ' ').slice(0, 80),
+        title: firstOf((firstUser?.text || sid).replace(/\s+/g, ' '), 80),
         project: cwd,
         started: turns.find(t => t.t)?.t || null,
         ended: [...turns].reverse().find(t => t.t)?.t || null,

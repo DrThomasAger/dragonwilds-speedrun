@@ -5,6 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, OUT, TEMP_ROOT, HOME, readJSON, exists, iso } from './lib.mjs';
+import { bringTextUp, eachTextLine } from './text-store.mjs';
 import { antigravityTurns, antigravityPrompt, antigravityNotice } from './more-programs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -422,126 +423,9 @@ export function searchConversationsScan({ query = '', source = 'all', project = 
   return { totalMatched: scored.length, returned: top.length, results: top };
 }
 
-// The text store: the turn texts of every conversation file in one JSON-lines file beside the index, one line per
-// conversation with its file name and each turn's role, time and text. A word search reads this one file in pieces
-// instead of opening each conversation file. The manifest beside it maps each file to the modified time and size it had
-// when its line was written, and to where the line begins and how many bytes it has. A conversation that changed gets a
-// new line at the end, so an hour's changes are a few megabytes, and of several lines of one file the last is the one
-// that counts. Once a quarter of the text is lines that no longer count, the text is written whole without them.
-const TEXT_STORE = 'search-text.jsonl';
-const TEXT_MANIFEST = 'search-text.manifest.json';
-
-function textStorePaths(kb) {
-  return { store: path.join(kb, TEXT_STORE), manifest: path.join(kb, TEXT_MANIFEST) };
-}
-
-function statOrNull(p) {
-  try { return fs.statSync(p); } catch { return null; }
-}
-
-// Returns true when the store and its manifest match the conversation files of the index.
-function textStoreFresh(kb, direct) {
-  const { store, manifest } = textStorePaths(kb);
-  if (!exists(store) || !exists(manifest)) return false;
-  const have = readJSON(manifest) || {};
-  for (const c of direct) {
-    const st = statOrNull(path.join(kb, 'conversations', c.file));
-    if (!st) continue;
-    const m = have[c.file];
-    if (!m || m[0] !== st.mtimeMs || m[1] !== st.size) return false;
-  }
-  return true;
-}
-
-// Gives fn each line of the text store as bytes, with the name of the conversation file the line begins with and the
-// byte it begins at. A line without its end is still being written, and is left for the next reading.
-function forEachStoreBytes(file, fn) {
-  const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(8 << 20);
-  let carry = [], begins = 0, place = 0;
-  const give = line => { const m = /^\{"f":("(?:[^"\\]|\\.)*")/.exec(line.toString('utf8', 0, Math.min(line.length, 2000))); if (m) fn(JSON.parse(m[1]), line, begins); };
-  try {
-    let n;
-    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
-      let at = 0, end;
-      while ((end = buf.indexOf(10, at)) !== -1 && end < n) {
-        give(carry.length ? Buffer.concat([...carry, buf.subarray(at, end)]) : buf.subarray(at, end));
-        carry = []; at = end + 1; begins = place + at;
-      }
-      if (at < n) carry.push(Buffer.from(buf.subarray(at, n)));
-      place += n;
-    }
-  } finally { fs.closeSync(fd); }
-}
-
-// One program at a time writes the text. It makes a file beside the text for as long as it writes, and another program
-// that needs the text meanwhile reads the one there is. A file that a stopped program left is taken away after ten minutes.
-function takeTextTurn(kb) {
-  const f = path.join(kb, `${TEXT_STORE}.turn.tmp`);
-  for (const old of fs.readdirSync(kb).filter(n => n.startsWith(TEXT_STORE + '.') && n.endsWith('.tmp')))
-    if (Date.now() - (statOrNull(path.join(kb, old))?.mtimeMs ?? 0) > 600000) try { fs.unlinkSync(path.join(kb, old)); } catch {}
-  try { fs.closeSync(fs.openSync(f, 'wx')); } catch { return null; }
-  return { still: () => { const now = new Date(); try { fs.utimesSync(f, now, now); } catch {} }, end: () => { try { fs.unlinkSync(f); } catch {} } };
-}
-
-const textLine = (convDir, file) => {
-  let conv; try { conv = JSON.parse(fs.readFileSync(path.join(convDir, file), 'utf8')); } catch { return null; }
-  return Buffer.from(JSON.stringify({ f: file, turns: (conv.turns || []).map(t => ({ r: t.role, t: t.t, x: String(t.text || '') })) }) + '\n');
-};
-
-// Brings the text up to the conversation files of the index. A file that cannot be read or parsed is left out.
-// Lines that no longer count stay until they are more than a quarter of the text and more than spare bytes.
-function writeTextStore(kb, direct, turn, spare = 1 << 20) {
-  const { store, manifest } = textStorePaths(kb), convDir = path.join(kb, 'conversations'), tmp = `${store}.${process.pid}.tmp`;
-  const have = (exists(store) && exists(manifest) && readJSON(manifest)) || {}, written = {};
-  const changed = [];
-  let counts = 0, end = 0, placed = Object.keys(have).length > 0;
-  for (const c of direct) {
-    const st = statOrNull(path.join(convDir, c.file)), m = have[c.file];
-    if (!st) continue;
-    if (!m || m[0] !== st.mtimeMs || m[1] !== st.size) { changed.push([c.file, st]); continue; }
-    written[c.file] = m; counts += m[3]; if (m[2] === undefined) placed = false;
-  }
-  for (const m of Object.values(have)) end = Math.max(end, (m[2] ?? 0) + (m[3] ?? 0));
-  const size = statOrNull(store)?.size ?? 0, kept = Object.keys(written).length;
-  const append = placed && size >= end && end - counts <= Math.max(end / 4, spare);
-  // a line that a stopped program began after the last one the manifest has is taken away
-  if (append && size > end) fs.truncateSync(store, end);
-  const out = fs.openSync(append ? store : tmp, append ? 'a' : 'w');
-  let place = append ? end : 0, pending = [], waits = 0;
-  const flush = () => { if (waits) { fs.writeSync(out, Buffer.concat(pending)); pending = []; waits = 0; turn.still(); } };
-  const put = (file, stamp, line) => { written[file] = [stamp[0], stamp[1], place, line.length]; pending.push(line); place += line.length; waits += line.length; if (waits > 8 << 20) flush(); };
-  try {
-    if (!append && kept) {
-      const NL = Buffer.from('\n'), taken = new Set(), lastOf = new Map();
-      // a manifest of the earlier form does not say where a line begins, so the last line of each file is found first
-      if (!placed) forEachStoreBytes(store, (file, line, begins) => { lastOf.set(file, begins); });
-      forEachStoreBytes(store, (file, line, begins) => {
-        const m = have[file];
-        if (!written[file] || taken.has(file) || begins !== (m[2] ?? lastOf.get(file))) return;
-        taken.add(file); put(file, m, Buffer.concat([line, NL]));
-      });
-      // a line the manifest names and the text does not have is read from its conversation again
-      for (const file of Object.keys(written)) if (!taken.has(file)) { delete written[file]; const st = statOrNull(path.join(convDir, file)); if (st) changed.push([file, st]); }
-    }
-    for (const [file, st] of changed) { const line = textLine(convDir, file); if (line) put(file, [st.mtimeMs, st.size], line); }
-    flush();
-  } finally { fs.closeSync(out); }
-  try {
-    if (!append) fs.renameSync(tmp, store);
-    fs.writeFileSync(tmp, JSON.stringify(written)); fs.renameSync(tmp, manifest);
-  } catch (e) { try { fs.unlinkSync(tmp); } catch {} if (!exists(store)) throw e; }
-  return { files: Object.keys(written).length, kept, bytes: append ? place - end : place, whole: !append };
-}
-
-function textUpToDate(kb, direct, spare) {
-  if (textStoreFresh(kb, direct)) return { built: false, files: direct.length };
-  const turn = takeTextTurn(kb);
-  if (!turn) return { built: false, files: direct.length, beingWritten: true };
-  try { return { built: true, ...writeTextStore(kb, direct, turn, spare) }; } finally { turn.end(); }
-}
-
+// Brings the search text of the store up to its conversation files. What the text is and how it is written is in text-store.mjs.
 export function ensureTextStore({ spare } = {}) {
-  return textUpToDate(resolveKbDir(), loadIndex().conversations.filter(c => !isLocalFile(c.file)), spare);
+  return bringTextUp(resolveKbDir(), loadIndex().conversations.map(c => c.file).filter(f => !isLocalFile(f)), spare);
 }
 
 function isLocalFile(file) {
@@ -585,7 +469,7 @@ export function searchConversations({ query = '', source = 'all', project = '', 
     return { totalMatched: candidates.length, returned: recent.length, results: recent };
   }
 
-  const scored = [];
+  const found = new Map();
   // Scores one conversation from its meta and its turns, the same way the scan does.
   const score = (meta, turns) => {
     const hayMeta = `${meta.title || ''} ${meta.project || ''} ${meta.id || ''} ${meta.source || ''}`.toLowerCase();
@@ -624,35 +508,31 @@ export function searchConversations({ query = '', source = 'all', project = '', 
     if (!isLocalFile(meta.file)) continue;
     const conv = readConvData(convDir, meta);
     if (!conv) continue;
-    const text = JSON.stringify(conv).toLowerCase();
-    if (!allTermsIn(meta, text)) continue;
-    const r = score(meta, (conv.turns || []).map(t => ({ r: t.role, t: t.t, x: String(t.text || '') })));
-    if (r) scored.push(r);
+    const turns = (conv.turns || []).map(t => ({ r: t.role, t: t.t, x: String(t.text || '') }));
+    if (!allTermsIn(meta, turns.map(t => t.x).join('\n').toLowerCase())) continue;
+    const r = score(meta, turns);
+    if (r) found.set(meta.file, r);
   }
 
-  // The conversation files: the store is written first if it is missing or out of date, then read once.
-  const direct = idx.conversations.filter(c => !isLocalFile(c.file));
-  textUpToDate(kb, direct);
-  // with no text at all, while another program writes the first one, each conversation file is read instead
-  if (!exists(textStorePaths(kb).store)) return searchConversationsScan({ query, source, project, role, limit });
-  const byFile = new Map(candidates.filter(c => !isLocalFile(c.file)).map(c => [c.file, c]));
-  if (byFile.size) {
-    const can = lineCanHave(terms), found = new Map();
-    forEachStoreBytes(textStorePaths(kb).store, (file, line) => {
-      const meta = byFile.get(file);
-      if (!meta) return;
-      found.delete(file);
-      const hayMeta = `${meta.title || ''} ${meta.project || ''} ${meta.id || ''} ${meta.source || ''}`.toLowerCase();
-      if (!can(line, t => hayMeta.includes(t))) return;
-      let rec;
-      try { rec = JSON.parse(line.toString('utf8')); } catch { return; }
-      if (!allTermsIn(meta, rec.turns.map(t => t.x).join('\n').toLowerCase())) return;
-      const r = score(meta, rec.turns);
-      if (r) found.set(file, r);
-    });
-    for (const r of found.values()) scored.push(r);
-  }
+  // The conversation files. The text is brought up to them first, and then read once. When it cannot be brought up, as with
+  // a full drive, the text there is is read, and with no text at all, as while another program writes the first one, each file.
+  const byFile = new Map(candidates.filter(c => !isLocalFile(c.file)).map(c => [c.file, c])), can = lineCanHave(terms);
+  try { bringTextUp(kb, idx.conversations.map(c => c.file).filter(f => !isLocalFile(f))); } catch {}
+  const read = !byFile.size || eachTextLine(kb, (file, line) => {
+    const meta = byFile.get(file);
+    if (!meta) return;
+    const hayMeta = `${meta.title || ''} ${meta.project || ''} ${meta.id || ''} ${meta.source || ''}`.toLowerCase();
+    if (!can(line, t => hayMeta.includes(t))) return;
+    let rec;
+    try { rec = JSON.parse(line.toString('utf8')); } catch { return; }
+    if (!allTermsIn(meta, rec.turns.map(t => t.x).join('\n').toLowerCase())) return;
+    const r = score(meta, rec.turns);
+    if (r) found.set(file, r);
+  });
+  if (!read) return searchConversationsScan({ query, source, project, role, limit });
 
+  // equal results are in the order of the index, as in the scan
+  const scored = candidates.map(c => found.get(c.file)).filter(Boolean);
   scored.sort((a, b) => b.score - a.score || String(b.ended || b.started || '').localeCompare(String(a.ended || a.started || '')));
   const top = scored.slice(0, maxResults);
   return { totalMatched: scored.length, returned: top.length, results: top };

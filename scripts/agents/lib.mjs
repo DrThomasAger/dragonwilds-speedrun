@@ -34,15 +34,28 @@ function guard(p) {
   return abs;
 }
 
+// Puts a written file in the place of another in one step, so a program that reads it meets one of them whole. Windows
+// refuses that while a program has the earlier file open, and still lets its name be taken away, so then that comes first.
+export function putInPlace(tmp, p) {
+  for (let i = 0; ; i++) {
+    try { return fs.renameSync(tmp, p); } catch (e) { if (i > 2) throw e; if (i) try { fs.unlinkSync(p); } catch {} }
+  }
+}
+
 export function writeJSON(p, obj, pretty = false) {
-  fs.writeFileSync(guard(p), pretty ? JSON.stringify(obj, null, 1) : JSON.stringify(obj));
+  const text = pretty ? JSON.stringify(obj, null, 1) : JSON.stringify(obj), tmp = path.join(OUT, `writing.${process.pid}.tmp`);
+  guard(p);
+  try { fs.writeFileSync(tmp, text); putInPlace(tmp, p); } catch { try { fs.unlinkSync(tmp); } catch {} fs.writeFileSync(p, text); }
 }
 export function readJSON(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }
+
+// The first n characters. An emoji is two of them, and a cut that falls between the two leaves the whole emoji out.
+export const firstOf = (s, n) => { const c = String(s ?? '').charCodeAt(n - 1); return String(s ?? '').slice(0, c >= 0xD800 && c <= 0xDBFF ? n - 1 : n); };
 
 export function trunc(s, n = TEXT_MAX) {
   if (s == null) return '';
   s = String(s);
-  return s.length > n ? s.slice(0, n) + `…[+${s.length - n} chars]` : s;
+  return s.length > n ? firstOf(s, n) + `…[+${s.length - firstOf(s, n).length} chars]` : s;
 }
 export function safeId(s) { return String(s).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120); }
 export function iso(t) {

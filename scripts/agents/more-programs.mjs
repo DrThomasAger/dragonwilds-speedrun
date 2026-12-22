@@ -2,6 +2,7 @@
 // What eight readers found on 2026-12-22 that the store left out, each as a function of the text or rows alone.
 // A task given to an Antigravity agent, the text of a file attached on claude.ai, the chats of OpenCode and VS Code in
 // the places those programs keep them now, and the messages instances sent each other through the Pi folder.
+import { firstOf } from './lib.mjs';
 const iso = t => { if (t == null || t === '') return null; if (typeof t === 'string' && /^\d{10,13}$/.test(t)) t = Number(t); const d = new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t); return isNaN(d) ? null : d.toISOString(); };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -67,7 +68,7 @@ export function claudeWebTurns(m) {
     const i = p.input || {}, wrote = WRITERS.test(p.name) ? WRITTEN.filter(k => i[k] != null && i[k] !== '').map(k => written(i, k)) : [];
     const what = [i.title, i.description, i.query, i.command, i.subject, i.path, i.url].find(v => typeof v === 'string' && v.trim()) || '';
     if (wrote.length && typeof i.description === 'string' && i.description.trim() && i.description !== what) wrote.unshift(i.description);
-    add({ role: 'tool', t, name: p.name, text: wrote.length ? `${p.name}: ${what}${i.path && i.path !== what ? ` ${i.path}` : ''}\n${wrote.join('\n')}` : `${p.name}: ${String(what || JSON.stringify(i)).slice(0, 300)}` });
+    add({ role: 'tool', t, name: p.name, text: wrote.length ? `${p.name}: ${what}${i.path && i.path !== what ? ` ${i.path}` : ''}\n${wrote.join('\n')}` : `${p.name}: ${firstOf(what || JSON.stringify(i), 300)}` });
   }
   say();
   const last = out.at(-1);
@@ -119,7 +120,7 @@ export function opencodeConversations({ sessions, messages, parts }) {
         const x = data(p), t = iso(x.time?.start || p.time_created);
         if (x.type === 'text' && x.text?.trim()) turns.push({ role: x.synthetic ? 'system' : d.role === 'user' ? (s.parent_id ? 'agent' : 'user') : 'assistant', t, text: x.text });
         else if (x.type === 'tool') { const n = x.tool || 'tool'; tools[n] = (tools[n] || 0) + 1; const failed = x.state?.status === 'error';
-          turns.push({ role: failed ? 'tool_error' : 'tool', t, name: n, text: failed ? `${n}: ${String(x.state.error || '').slice(0, 600)}` : `${n}: ${String(x.state?.title || JSON.stringify(x.state?.input || {})).slice(0, 300)}` }); }
+          turns.push({ role: failed ? 'tool_error' : 'tool', t, name: n, text: failed ? `${n}: ${firstOf(x.state.error || '', 600)}` : `${n}: ${firstOf(x.state?.title || JSON.stringify(x.state?.input || {}), 300)}` }); }
       }
     }
     return { source: 'opencode-session', id: s.id, title: s.title || null, project: s.directory || 'opencode', model: model || 'opencode', started: iso(s.time_created), ended: iso(s.time_updated), turns,
@@ -203,10 +204,10 @@ export function messageConversations(channels, person = /^hanjo\b/i) {
   }
   for (const m of kept) {
     const id = m.id || m.channel; if (!by.has(id)) by.set(id, []);
-    by.get(id).push({ role: person.test(m.from) ? 'user' : 'agent', t: m.at, text: m.text, name: `${m.from} to ${m.to}${m.act ? ', ' + m.act : ''}`.slice(0, 200) });
+    by.get(id).push({ role: person.test(m.from) ? 'user' : 'agent', t: m.at, text: m.text, name: firstOf(`${m.from} to ${m.to}${m.act ? ', ' + m.act : ''}`, 200) });
   }
   return [...by].map(([id, list]) => {
     const turns = list.map((t, i) => [t, i]).sort(([a, i], [b, j]) => (a.t && b.t ? a.t.localeCompare(b.t) : 0) || i - j).map(x => x[0]);
-    return { source: 'instance-messages', model: null, id, title: channels.some(c => c.channel === id) ? id : turns[0].text.replace(/\s+/g, ' ').slice(0, 80), project: 'messages between instances', turns };
+    return { source: 'instance-messages', model: null, id, title: channels.some(c => c.channel === id) ? id : firstOf(turns[0].text.replace(/\s+/g, ' '), 80), project: 'messages between instances', turns };
   });
 }
