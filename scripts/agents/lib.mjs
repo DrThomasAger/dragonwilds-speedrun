@@ -18,7 +18,7 @@ export const HOME = process.env.USERPROFILE || process.env.HOME || 'C:\\Users\\H
 // them each run. 1 keeps each turn whole (2026-12-21). 2 has a prompt typed again each time it was typed, the words after
 // a slash command, a message with a command inside it whole, and a queued prompt that is a list of parts (2026-12-22).
 // 3 has the thinking beside the turn it came before (2026-12-22).
-export const CLAUDE_READING = 3;
+export const CLAUDE_READING = 4;
 export const TEXT_MAX = 4000;
 
 export function ensureDirs() {

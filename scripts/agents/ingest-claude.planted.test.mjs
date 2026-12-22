@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { CLAUDE_READING } from './lib.mjs';
 
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, '| got', JSON.stringify(got)); } };
@@ -78,7 +79,7 @@ check('the agent of the workflow is kept with the name of its workflow, 6,000 ch
 check('the journal of the workflow is no conversation', !fs.readdirSync(path.join(STORE, 'conversations')).some(f => /journal/.test(f)), fs.readdirSync(path.join(STORE, 'conversations')));
 check('the reader says it read one unchanged transcript again', /claude-code 1 unchanged transcripts read again/.test(r.stdout), (r.stdout.match(/.*read again.*/) || [''])[0]);
 const after = JSON.parse(fs.readFileSync(path.join(STORE, 'transcripts-seen.json'), 'utf8'));
-check('each transcript read is marked with the way it was read in', [lotus, amber].every(f => after[f] && after[f].reading === 3 && !('whole' in after[f])) && after[cedar]?.reading === 99, [lotus, amber, cedar].map(f => after[f]));
+check('each transcript read is marked with the way it was read in', [lotus, amber].every(f => after[f] && after[f].reading === CLAUDE_READING && !('whole' in after[f])) && after[cedar]?.reading === 99, [lotus, amber, cedar].map(f => after[f]));
 const idx = JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8'));
 check('the index lists the two sessions read and the two agents', ['claude-code-sess-lotus.json', 'claude-code-sess-amber.json', 'claude-code-subagent-sess-lotus-agent-jasmine.json', 'claude-code-subagent-sess-lotus-agent-brook.json'].every(f => idx.conversations.some(c => c.file === f)), idx.conversations.map(c => c.file));
 
@@ -195,7 +196,7 @@ check('a command that arrives as a list of parts is read as a command', at('07:5
   const f = Object.keys(all).find(k => k.endsWith('sess-sage.jsonl')); all[f] = { ...all[f], whole: true }; delete all[f].reading; fs.writeFileSync(S, JSON.stringify(all));
   run(); const again = conv('claude-code-sess-sage.json');
   check('a transcript read in the first way is read again, also when the store had one turn more of it', again.turns.length === cs.turns.length && again.turns[0].text === '[CMD] /C-blog a pond at dawn, 22 lines', again.turns.map(t => t.text.slice(0, 30)));
-  check('and is marked with the present way', JSON.parse(fs.readFileSync(S, 'utf8'))[f].reading === 3, null);
+  check('and is marked with the present way', JSON.parse(fs.readFileSync(S, 'utf8'))[f].reading === CLAUDE_READING, null);
 }
 
 { // sessions with two transcripts whose store copy is in an earlier way of reading, a prompt in it twice

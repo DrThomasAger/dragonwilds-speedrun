@@ -11,6 +11,7 @@ check('a reply with thinking and no words comes along', said([u(0, 'Which lily')
 check('a turn with no words and no thinking is left', said([u(0, 'Which lily')], [a(1, ''), a(2, '   ')]), ['Which lily']);
 check('a turn with no time is left, since its place is not known', said([u(0, 'Which lily')], [{ role: 'user', text: 'A rose' }]), ['Which lily']);
 check('a conversation with no times stays as it is', said([{ role: 'user', text: 'Hello' }], [u(1, 'A rose')]), ['Hello']);
+check('two prompts of one moment with words of their own are two', said([u(0, 'Which lily')], [u(0, 'And the rose'), u(0, 'Which lily is white')]), ['Which lily', 'And the rose']);
 check('nothing more gives the same conversation', (c => withTurnsOf(c, { turns: [u(0, 'Which lily')] }) === c)({ turns: [u(0, 'Which lily')] }), true);
 console.log(`${pass} of ${pass + fail} pass`);
 process.exitCode = fail ? 1 : 0;

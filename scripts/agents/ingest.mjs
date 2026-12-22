@@ -19,6 +19,8 @@ import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen,
 import * as programs from './program-chats.mjs';
 import * as more from './more-programs.mjs';
 import { typedAgain, sentAgain } from './typed-again.mjs';
+import { typedQueue, withoutPasteTags } from './typed-queue.mjs';
+import { THROUGH_A_PROGRAM, throughAProgram, isSummary } from './through-a-program.mjs';
 import { nameCopies } from './one-session.mjs';
 import { besideItsTurn } from './thinking.mjs';
 
@@ -166,14 +168,18 @@ const partsOf = parts => parts.filter(p => p?.type === 'text' && typeof p.text =
   || (parts.some(p => p?.type === 'image') && !parts.some(p => p?.type === 'tool_result') ? '[image]' : '');
 // The desktop app can put a reminder of its own before what was typed, in the same message. It is a notice, and the words
 // after it are the prompt.
+// In a mention the quotes and signs of the person's words are written as references, &#34; and &amp;.
+const SIGNS = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+const signs = s => s.replace(/&(?:#(\d{1,6})|#x([0-9a-f]{1,5})|(lt|gt|quot|apos|amp));/gi, (w, d, h, n) => n ? SIGNS[n.toLowerCase()] : String.fromCodePoint(d ? Number(d) : parseInt(h, 16)));
 function afterReminders(s) {
-  // A mention in a project comes in a wrapping of the app, with the words of the person who wrote it in a message inside.
-  if (/^\s*<wake reason="mention"/.test(s)) {
-    const said = [...s.matchAll(/<message\b(?=[^>]*\btrigger="true")(?=[^>]*\bfrom="human")[^>]*>([\s\S]*?)<\/message>/g)].map(x => x[1].trim()).filter(Boolean).join('\n');
-    if (said) return { notice: s.trim(), text: said };
-  }
   const m = /^\s*(?:<system-reminder>[\s\S]*?<\/system-reminder>\s*)+/.exec(s), rest = m ? s.slice(m[0].length).trim() : s;
-  return m && rest ? { notice: m[0].trim(), text: rest } : { notice: null, text: s };
+  const notice = m && rest ? m[0].trim() : null, text = notice ? rest : s;
+  // A mention in a project comes in a wrapping of the app, with the words of the person who wrote it in a message inside.
+  if (/^\s*<wake reason="mention"/.test(text)) {
+    const said = [...text.matchAll(/<message\b(?=[^>]*\btrigger="true")(?=[^>]*\bfrom="human")[^>]*>([\s\S]*?)<\/message>/g)].map(x => signs(x[1].trim())).filter(Boolean).join('\n');
+    if (said) return { notice: [notice, text.trim()].filter(Boolean).join('\n'), text: said };
+  }
+  return { notice, text };
 }
 function parseClaudeFile(file, { subagent = false, parent = null, project, originRoot = null, workflow = null }) {
   const turns = [];
@@ -182,15 +188,27 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
   // A command that was queued is in the transcript as it was typed and, once delivered, as a command.
   const isTurn = typedAgain(), sent = sentAgain(), beside = besideItsTurn(turns), asTyped = s => s.replace(/^\[CMD\] /, '').replace(/^(\/\S+)\s+/, '$1 ');
   let title = null, sessionId = null, cwd = null;
+  const queue = typedQueue(); let program = false;
   // What came in a person's place, as a notice when a program wrote it, and once when its typing has two records.
   const say = (t, raw, e, { queued = false, source = null } = {}) => {
-    const { notice, text } = afterReminders(raw.trim()), cmd = commandText(text), txt = cmd || text; if (!txt || txt === '[CMD]') return;
+    // Several commands typed in one prompt have a row each, and the first one has all that was typed.
+    if (e.stackedExpansion) return;
+    const typed = typeof e.stackedOriginalInput === 'string' ? e.stackedOriginalInput.trim() : '', asWritten = afterReminders(typed || raw.trim()), { notice } = asWritten;
+    // The app's tag around pasted text is in prompts typed in it. A text of a program keeps each tag it quotes.
+    const text = byProgram(e) || (!queued && throughAProgram(e, asWritten.text)) ? asWritten.text : withoutPasteTags(asWritten.text), cmd = typed.startsWith('/') ? `[CMD] ${typed}` : commandText(text), txt = cmd || text; queue.given(txt.replace(/^\[CMD\] /, '')); if (!txt || txt === '[CMD]') return;
     if (notice) turns.push({ role: 'system', t, text: notice });
-    let role = byProgram(e) ? 'system' : cmd ? 'user' : classifyUserText(text);
+    let role = byProgram(e) || (!cmd && isSummary(text)) ? 'system' : cmd ? 'user' : classifyUserText(text);
+    if (role === 'user' && !queued) program = throughAProgram(e, text);
     if (role === 'user' && subagent) role = 'agent';
-    const key = asTyped(txt); if (!isTurn(key, { t, uuid: e.uuid, source, queued })) return;
+    // A program's queued record that names no delivery is not the first record of the same words typed later by a person.
+    const key = asTyped(txt); if (!(role === 'system' && queued && !source) && !isTurn(key, { t, uuid: e.uuid, source, queued })) return;
     const again = role === 'user' && sent.again(key, e.parentUuid);
-    turns.push({ role, t, text: txt, ...(queued ? { name: 'queued' } : {}), ...(again ? { again } : {}) });
+    turns.push({ role, t, text: txt, ...(queued ? { name: 'queued' } : role === 'user' && program ? { name: THROUGH_A_PROGRAM } : {}), ...(again ? { again } : {}) });
+  };
+  // Prompts of the queue given together are one row, and each is a turn as it was typed.
+  const sayEach = (t, raw, e) => {
+    const parts = queue.parts(raw, e.mergedSendUuids);
+    if (parts) parts.forEach((p, i) => say(t, p, { ...e, uuid: e.mergedSendUuids[i] ?? e.uuid })); else say(t, raw, e);
   };
   for (const e of eachLine(file)) {
     if (!e || typeof e !== 'object') continue; // a line can be valid JSON and no record, such as null
@@ -199,11 +217,12 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
     if (e.type === 'ai-title' && e.aiTitle) title = e.aiTitle;
     if (e.type === 'summary' && e.summary && !title) title = e.summary;
     const t = iso(e.timestamp);
+    if (e.type === 'queue-operation') { queue.line(e, t); continue; }
     if (e.type === 'attachment' && e.attachment?.type === 'queued_command') {
       const p = e.attachment.prompt, txt = Array.isArray(p) ? partsOf(p) : typeof p === 'string' ? p.trim() : '';
       const fromPeer = e.attachment.origin?.kind === 'peer' || (!commandText(txt) && txt.slice(0, 200).includes('<cross-session-message'));
       if (txt && fromPeer) turns.push({ role: 'system', t, text: txt, name: 'peer-session' });
-      else if (txt && !txt.startsWith('<task-notification')) say(t, txt, { uuid: e.uuid, parentUuid: e.parentUuid, isMeta: e.attachment.isMeta, origin: e.attachment.origin }, { queued: true, source: e.attachment.source_uuid });
+      else if (txt && !txt.startsWith('<task-notification')) say(t, txt, { ...e.attachment, uuid: e.uuid, parentUuid: e.parentUuid }, { queued: true, source: e.attachment.source_uuid });
       continue;
     }
     if (e.type === 'user') {
@@ -215,9 +234,9 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
             turns.push({ role: 'tool_error', t, text: firstOf(txt, 600) || '[tool error]' });
           }
         }
-        say(t, partsOf(c), e);
+        sayEach(t, partsOf(c), e);
       } else if (typeof c === 'string' && c.trim()) {
-        say(t, c, e);
+        sayEach(t, c, e);
       }
     } else if (e.type === 'assistant') {
       const m = e.message || {};
@@ -235,6 +254,8 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
     }
   }
   beside.end();
+  // A prompt that was typed and given to the session, and has no row since the session was stopped or closed, in its time.
+  for (const { text, t } of queue.left()) { const i = turns.findIndex(x => x.t && t && x.t > t); turns.splice(i < 0 ? turns.length : i, 0, { role: subagent ? 'agent' : 'user', t, text, name: program ? THROUGH_A_PROGRAM : 'queued' }); }
   const model = Object.entries(models).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   const firstUser = turns.find(t => t.role === 'user' || t.role === 'agent');
   // A transcript's file name is its session's own id. A session carried on from another begins with the lines of that

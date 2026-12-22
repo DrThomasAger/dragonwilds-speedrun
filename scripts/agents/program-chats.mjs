@@ -7,6 +7,7 @@ import zlib from 'node:zlib';
 const iso = v => { const d = new Date(v); return v == null || Number.isNaN(+d) ? null : d.toISOString(); };
 const textOf = c => typeof c === 'string' ? c : Array.isArray(c) ? c.map(p => typeof p === 'string' ? p : (p?.text || '')).join('\n') : JSON.stringify(c ?? '');
 import { besideItsTurn } from './thinking.mjs';
+import { THROUGH_A_PROGRAM, bridgesText } from './through-a-program.mjs';
 import { firstOf } from './lib.mjs';
 const short = v => firstOf(typeof v === 'string' ? v : JSON.stringify(v ?? {}), 300);
 
@@ -89,7 +90,8 @@ export function geminiCliTurns(messages) {
 }
 
 // ---- Pi, a line for the session, one for each change of model and one for each message. The parts of a reply are in the order
-// they were written, so its words, the line of each tool and the words after it are turns in that order.
+// they were written, so its words, the line of each tool and the words after it are turns in that order. A text of the Pi
+// bridge says that it came through a program, as it does in the Claude Code transcript of the same session.
 export function piConversation(rows, { id, cwd, model }) {
   const turns = [], beside = besideItsTurn(turns); let n = 0;
   for (const r of rows) {
@@ -98,7 +100,7 @@ export function piConversation(rows, { id, cwd, model }) {
     if (r.type !== 'message' || !r.message) continue;
     const m = r.message, t = iso(r.timestamp || m.timestamp), parts = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : Array.isArray(m.content) ? m.content : [];
     const words = list => list.map(p => typeof p === 'string' ? p : p?.text || '').join('\n').trim();
-    if (m.role === 'user') { const text = words(parts); if (text) turns.push({ role: 'user', t, text }); }
+    if (m.role === 'user') { const text = words(parts); if (text) turns.push({ role: 'user', t, text, ...(bridgesText(text) ? { name: THROUGH_A_PROGRAM } : {}) }); }
     else if (m.role === 'toolResult' && m.isError) turns.push({ role: 'tool_error', t, text: firstOf(words(parts), 600) || '[tool error]' });
     if (m.role !== 'assistant') continue;
     n++; let said = []; const say = () => { const text = words(said); said = []; if (text) beside.said({ role: 'assistant', t, text }, n); };
