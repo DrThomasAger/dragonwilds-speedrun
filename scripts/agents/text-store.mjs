@@ -2,7 +2,7 @@
 // search reads one file in pieces instead of opening each conversation file.
 //
 //   turns-text.<id>.jsonl      a line {"f": file, "turns": [{r, t, x}]} for each conversation
-//   turns-text.manifest.json   {id, end, files: {file: [modified time, size, first byte of its line, bytes of its line]}}
+//   turns-text.manifest.json   {id, end, index: [modified time, size], files: {file: [modified time, size, first byte of its line, bytes of its line]}}
 //
 // The manifest names the text it is of, and a line counts only where the manifest says it begins. A program that has read
 // the manifest therefore has one whole state of the text, whatever another program adds or writes meanwhile.
@@ -10,6 +10,10 @@
 // A conversation that changed gets a new line at the end, so an hour's changes are a few megabytes. Once the lines that no
 // longer count are more than a quarter of the text, it is written whole under a new id. Windows refuses to put a file in
 // the place of one that is open, so the new text has a name of its own and the earlier one is taken away after.
+//
+// The reader writes the conversation files first and index.json last. The manifest has the time and size of the index its
+// text was set beside, and as long as index.json has the same, the text is the one of that index and no conversation file is
+// looked at. Looking at 53,496 of them took 2 seconds in Node and 4 to 5 in Smile Client on 2026-12-22.
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -64,6 +68,10 @@ export function eachTextLine(kb, fn) {
   return true;
 }
 
+// The time and size of the index, read before the index itself, so an index written in between is one not looked at yet.
+export const indexStamp = kb => { const st = statOrNull(path.join(kb, 'index.json')); return st ? [st.mtimeMs, st.size] : null; };
+const isOfIndex = (text, index) => !!text && text.size === text.end && !!index && text.index?.[0] === index[0] && text.index[1] === index[1];
+
 // Whether each conversation file has the time and size its line was written from, and each line its conversation file.
 const isCurrent = (kb, files, text) => !!text && text.size === text.end && files.every(file => {
   const st = statOrNull(path.join(kb, 'conversations', file)), row = text.files[file];
@@ -91,9 +99,14 @@ function lineOf(convDir, file) {
   return { line: Buffer.from(JSON.stringify({ f: file, turns: (conv?.turns || []).map(t => ({ r: t.role, t: t.t, x: String(t.text || '') })) }) + '\n') };
 }
 
-function write(kb, files, turn, spare) {
+function putManifest(kb, turn, m) {
+  const tmp = path.join(kb, `turns-text.manifest.${process.pid}.tmp`);
+  try { fs.writeFileSync(tmp, JSON.stringify(m)); if (!turn.still()) throw TAKEN; putInPlace(tmp, path.join(kb, MANIFEST)); } catch (e) { takeAway(tmp); throw e; }
+}
+
+function write(kb, files, turn, spare, index) {
   const convDir = path.join(kb, 'conversations'), text = openText(kb), rows = text?.files ?? {}, now = {}, changed = [];
-  let out, tmp, counts = 0, newFile = null;
+  let out, unread = false, counts = 0, newFile = null;
   try {
     for (const file of files) {
       const st = statOrNull(path.join(convDir, file)), row = rows[file];
@@ -120,7 +133,7 @@ function write(kb, files, turn, spare) {
       if (line) put(name, row, line); else { delete now[name]; changed.push([name, row]); }
     }
     for (const [name, stamp] of changed) {
-      const { line, cut } = lineOf(convDir, name), row = rows[name];
+      const { line, cut } = lineOf(convDir, name), row = rows[name]; if (!line && !cut) unread = true;
       if (line) { put(name, stamp, line); continue; }
       // It keeps its earlier line. One that is cut is read again once it changes, one that was not read the next time.
       const as = cut ? stamp : row, was = whole ? earlier(name, row) : null;
@@ -129,10 +142,8 @@ function write(kb, files, turn, spare) {
     }
     if (waits) flush();
     fs.fsyncSync(out); fs.closeSync(out); out = undefined;
-    tmp = path.join(kb, `turns-text.manifest.${process.pid}.tmp`);
-    fs.writeFileSync(tmp, JSON.stringify({ id, end: place, files: now }));
-    if (!turn.still()) throw TAKEN;
-    putInPlace(tmp, path.join(kb, MANIFEST)); tmp = newFile = null;
+    // with a file that was not read, the files are looked at again the next time
+    putManifest(kb, turn, { id, end: place, index: unread ? null : index, files: now }); newFile = null;
     for (const n of fs.readdirSync(kb)) {
       const p = path.join(kb, n);
       if ((/^turns-text\.[\w-]+\.jsonl$/.test(n) && p !== file) || EARLIER.includes(n)) takeAway(p);
@@ -142,17 +153,22 @@ function write(kb, files, turn, spare) {
   } finally {
     if (out !== undefined) fs.closeSync(out);
     if (text) fs.closeSync(text.fd);
-    if (tmp) takeAway(tmp);
     if (newFile) takeAway(newFile);
   }
 }
 
 // Brings the text up to the given conversation files. Lines that no longer count stay until they are more than a quarter
 // of the text and more than spare bytes.
-export function bringTextUp(kb, files, spare = 1 << 20) {
+export function bringTextUp(kb, files, spare = 1 << 20, index = indexStamp(kb)) {
   const text = openText(kb); if (text) fs.closeSync(text.fd);
-  if (isCurrent(kb, files, text)) return { built: false, files: files.length };
+  if (isOfIndex(text, index)) return { built: false, files: files.length };
+  const current = isCurrent(kb, files, text); if (current && !index) return { built: false, files: files.length };
   const beingWritten = { built: false, files: files.length, beingWritten: true }, turn = takeTurn(kb);
   if (!turn) return beingWritten;
-  try { return write(kb, files, turn, spare); } catch (e) { if (e === TAKEN) return beingWritten; throw e; } finally { turn.end(); }
+  try {
+    if (!current) return write(kb, files, turn, spare, index);
+    // the text is that of the files, and is now known to be the one of this index
+    const { id, end, files: rows } = text; if (JSON.parse(fs.readFileSync(path.join(kb, MANIFEST), 'utf8')).id === id) putManifest(kb, turn, { id, end, index, files: rows });
+    return { built: false, files: files.length, looked: true };
+  } catch (e) { if (e === TAKEN) return beingWritten; throw e; } finally { turn.end(); }
 }

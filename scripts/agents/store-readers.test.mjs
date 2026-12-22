@@ -75,12 +75,26 @@ check('the library reads the planted store', lib.resolveKbDir() === STORE, lib.r
   // the lines that count, each from the bytes the manifest names
   const lines = () => { const m = named(), t = fs.readFileSync(text()); return Object.values(m.files).filter(r => r[3]).map(r => t.toString('utf8', r[2], r[2] + r[3])).sort(); };
   const conv = file => path.join(STORE, 'conversations', file);
-  const change = (file, words) => { const c = JSON.parse(read(conv(file))); c.turns.push({ role: 'user', t: T, text: words }); fs.writeFileSync(conv(file), JSON.stringify(c)); };
+  // as the reader does, a conversation file first and the index after it, each index with a time of its own
+  const indexFile = path.join(STORE, 'index.json'); let hour = 0; const indexed = () => { const at = new Date(Date.parse(T) + ++hour * 3600000); fs.utimesSync(indexFile, at, at); };
+  const put = (file, words) => { fs.writeFileSync(conv(file), words); indexed(); }, gone = file => { fs.unlinkSync(conv(file)); indexed(); };
+  const change = (file, words) => { const c = JSON.parse(read(conv(file))); c.turns.push({ role: 'user', t: T, text: words }); put(file, JSON.stringify(c)); };
   const found = search => q => search({ query: q, limit: 50 }).results.map(r => r.id).join(), finds = found(lib.searchConversations), scans = found(lib.searchConversationsScan);
   change('chatgpt-moon.json', 'and a petal'); fs.writeFileSync(path.join(STORE, 'search-text.jsonl'), 'the text of the form before'); fs.writeFileSync(path.join(STORE, 'search-text.manifest.json'), '{}');
   lib.ensureTextStore();
   check('the text is written, and the one of the form before is taken away', texts().length === 1 && !fs.existsSync(path.join(STORE, 'search-text.manifest.json')) && lines().length === rows.length, fs.readdirSync(STORE));
   check('a text that is current is not written again', lib.ensureTextStore().built === false, null);
+  { const stat = fs.statSync; let looks = 0; fs.statSync = (p, ...a) => { if (String(p).includes('conversations')) looks++; return stat(p, ...a); };
+    const many = f => { looks = 0; f(); return looks; };
+    const same = many(() => finds('petal')), after = many(() => { indexed(); finds('petal'); }), then = many(() => finds('petal'));
+    check('with the index as it was no conversation file is looked at, and with a new index each is, once', same === 0 && after === rows.length && then === 0, [same, after, then, rows.length]);
+    const read = fs.readFileSync; change('chatgpt-moon.json', 'and the clover'); fs.readFileSync = (p, ...a) => { if (String(p).endsWith('chatgpt-moon.json')) throw Object.assign(new Error('open'), { code: 'EBUSY' }); return read(p, ...a); };
+    const away = [finds('lotus and petal'), finds('clover')]; fs.readFileSync = read; const back = finds('clover'), looksThen = many(() => finds('clover'));
+    check('a conversation that could not be read is read at the next search, with the same index', away[0] === 'moon' && away[1] === '' && back === 'moon' && looksThen === 0, [away, back, looksThen]);
+    fs.statSync = stat; }
+  { const full = read(conv('chatgpt-moon.json')), c = JSON.parse(full); c.turns.push({ role: 'user', t: T, text: 'and the saffron' }); fs.writeFileSync(conv('chatgpt-moon.json'), JSON.stringify(c));
+    const during = finds('saffron'); indexed();
+    check('while the reader writes its files the text is that of the index, and the new one comes with the new index', during === '' && finds('saffron') === 'moon', [during, named().index, fs.statSync(indexFile).mtimeMs]); }
   const count = all(); change('chatgpt-moon.json', 'Ünd where does the jasmine grow\nin "spring" 🌸');
   const again = lib.ensureTextStore();
   check('one changed conversation is read, and the lines of the others are taken over', again.built && again.kept === rows.length - 1 && again.files === rows.length, again);
@@ -118,17 +132,17 @@ check('the library reads the planted store', lib.resolveKbDir() === STORE, lib.r
     check(`with a manifest ${what} a search answers, and the text is written anew`, finds('hail') === 'moon' && lib.ensureTextStore().built === false && texts().length === 1, texts());
   }
   for (const spare of [1 << 20, 0]) {
-    change('chatgpt-moon.json', 'and the ' + (spare ? 'mist' : 'rime')); const full = read(conv('chatgpt-moon.json')); fs.writeFileSync(conv('chatgpt-moon.json'), full.slice(0, full.length / 2)); if (!spare) change('claude-code-lotus.json', 'three '.repeat(20000));
+    change('chatgpt-moon.json', 'and the ' + (spare ? 'mist' : 'rime')); const full = read(conv('chatgpt-moon.json')); put('chatgpt-moon.json', full.slice(0, full.length / 2)); if (!spare) change('claude-code-lotus.json', 'three '.repeat(20000));
     const half = lib.ensureTextStore({ spare }), next = lib.ensureTextStore({ spare });
     check(`a conversation that is half written keeps its earlier line, ${spare ? 'with a line added' : 'with the text written whole'}`, half.built && !!half.whole === !spare && finds('hail') === 'moon' && next.built === false, [half, next]);
-    fs.writeFileSync(conv('chatgpt-moon.json'), full);
+    put('chatgpt-moon.json', full);
     check('and its new words are found once it is whole', finds(spare ? 'mist' : 'rime') === 'moon', null);
   }
-  { const full = read(conv('chatgpt-moon.json')); fs.unlinkSync(manifest); fs.writeFileSync(conv('chatgpt-moon.json'), full.slice(0, 200)); const one = lib.ensureTextStore(), two = lib.ensureTextStore();
+  { const full = read(conv('chatgpt-moon.json')); fs.unlinkSync(manifest); put('chatgpt-moon.json', full.slice(0, 200)); const one = lib.ensureTextStore(), two = lib.ensureTextStore();
     check('a conversation that is cut and has no earlier line is left out, and the text is not written at each search', one.built && two.built === false && finds('hail') === '' && scans('hail') === '', [one, two]);
-    fs.unlinkSync(conv('chatgpt-moon.json')); check('a conversation whose file is gone is not found', finds('hail') === '' && lib.ensureTextStore().built === false, null);
-    fs.writeFileSync(conv('chatgpt-moon.json'), full); check('and is found again when it is there', finds('hail') === 'moon', null);
-    lib.ensureTextStore(); fs.unlinkSync(conv('chatgpt-moon.json')); check('the same when the text has its line', finds('hail') === '' && scans('hail') === '', finds('hail')); fs.writeFileSync(conv('chatgpt-moon.json'), full); lib.ensureTextStore(); }
+    gone('chatgpt-moon.json'); check('a conversation whose file is gone is not found', finds('hail') === '' && lib.ensureTextStore().built === false, null);
+    put('chatgpt-moon.json', full); check('and is found again when it is there', finds('hail') === 'moon', null);
+    lib.ensureTextStore(); gone('chatgpt-moon.json'); check('the same when the text has its line', finds('hail') === '' && scans('hail') === '', finds('hail')); put('chatgpt-moon.json', full); lib.ensureTextStore(); }
   { const sync = fs.fsyncSync, was = read(manifest); change('chatgpt-moon.json', 'and the fog');
     fs.fsyncSync = fd => { fs.fsyncSync = sync; sync(fd); fs.writeFileSync(turnFile, 'another program'); };
     const left = lib.ensureTextStore(); fs.fsyncSync = sync;

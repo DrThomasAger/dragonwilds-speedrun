@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, OUT, TEMP_ROOT, HOME, readJSON, exists, iso } from './lib.mjs';
-import { bringTextUp, eachTextLine } from './text-store.mjs';
+import { bringTextUp, eachTextLine, indexStamp } from './text-store.mjs';
 import { antigravityTurns, antigravityPrompt, antigravityNotice } from './more-programs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -427,7 +427,8 @@ export function searchConversationsScan({ query = '', source = 'all', project = 
 
 // Brings the search text of the store up to its conversation files. What the text is and how it is written is in text-store.mjs.
 export function ensureTextStore({ spare } = {}) {
-  return bringTextUp(resolveKbDir(), loadIndex().conversations.map(c => c.file).filter(f => !isLocalFile(f)), spare);
+  const kb = resolveKbDir(), index = indexStamp(kb);
+  return bringTextUp(kb, loadIndex().conversations.map(c => c.file).filter(f => !isLocalFile(f)), spare, index);
 }
 
 function isLocalFile(file) {
@@ -453,7 +454,7 @@ function lineCanHave(terms) {
 // The word search over the text store. Scoring matches searchConversationsScan: the title, project, id and source
 // of each conversation, then the turns with the terms in them, and the same snippets, role filter and order.
 export function searchConversations({ query = '', source = 'all', project = '', role = '', limit = 15 } = {}) {
-  const kb = resolveKbDir();
+  const kb = resolveKbDir(), index = indexStamp(kb);
   const convDir = path.join(kb, 'conversations');
   const idx = loadIndex(), names = sourceNames(idx);
   const terms = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -519,7 +520,7 @@ export function searchConversations({ query = '', source = 'all', project = '', 
   // The conversation files. The text is brought up to them first, and then read once. When it cannot be brought up, as with
   // a full drive, the text there is is read, and with no text at all, as while another program writes the first one, each file.
   const byFile = new Map(candidates.filter(c => !isLocalFile(c.file)).map(c => [c.file, c])), can = lineCanHave(terms);
-  try { bringTextUp(kb, idx.conversations.map(c => c.file).filter(f => !isLocalFile(f))); } catch {}
+  try { bringTextUp(kb, idx.conversations.map(c => c.file).filter(f => !isLocalFile(f)), undefined, index); } catch {}
   const read = !byFile.size || eachTextLine(kb, (file, line) => {
     const meta = byFile.get(file);
     if (!meta) return;
