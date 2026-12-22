@@ -111,13 +111,26 @@ put('web2/2 later/conversations.json', JSON.stringify([half('garden', 2, 'Snowdr
   half('blessing', 3, '', ['human', '', { files: [{ file_name: 'pond.jpeg' }] }], ['assistant', '', thoughtOf('A pond at dawn')], ['human', 'Say a blessing for this pond'], ['assistant', 'May every being here be at ease']),
   half('thought', 3, '', ['assistant', '', thoughtOf('A lily')])]));
 { const STORE2 = path.join(ROOT, 'store2'), read = name => JSON.parse(fs.readFileSync(path.join(STORE2, name), 'utf8'));
-  const w2 = spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claudeweb'], { encoding: 'utf8', env: { ...process.env, SANGHA_CLAUDE_WEB: path.join(ROOT, 'web2'), SANGHA_KB_OUT: STORE2, TEMP: 'D:\\Temp', TMP: 'D:\\Temp' } });
+  const webRun = () => spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claudeweb'], { encoding: 'utf8', env: { ...process.env, SANGHA_CLAUDE_WEB: path.join(ROOT, 'web2'), SANGHA_KB_OUT: STORE2, TEMP: 'D:\\Temp', TMP: 'D:\\Temp' } });
+  const w2 = webRun(), web2Last = () => JSON.parse(fs.readFileSync(path.join(STORE2, 'runs.jsonl'), 'utf8').trim().split('\n').pop());
   const chat = id => read(`conversations/claude-web-${id}.json`), last = id => chat(id).turns.at(-1).text;
   check('a reply that was half written in the first export is whole', w2.status === 0 && last('garden') === 'The snowdrop opens first', w2.status === 0 ? last('garden') : String(w2.stderr).slice(0, 400));
   check('a chat changed later in the first export stays as it was there', last('orchard') === 'An apple tree', last('orchard'));
   const rows = read('index.json').conversations.filter(c => c.source === 'claude-web'), counted = [read('sources.json')].flat(2).flatMap(s => s.sources || s).find(s => s.source === 'claude-web');
   check('each chat is listed once and counted once, with one whose words came in the second export', rows.length === 5 && counted?.conversations === 5 && chat('brook').turns.length === 2, [rows.map(r => r.id), counted?.conversations]);
-  check('an unnamed chat is titled by its first words, and one with no words has none', chat('blessing').title === 'Say a blessing for this pond' && !chat('thought').title, [chat('blessing').title, chat('thought').title]); }
+  check('an unnamed chat is titled by its first words, and one with no words has none', chat('blessing').title === 'Say a blessing for this pond' && !chat('thought').title, [chat('blessing').title, chat('thought').title]);
+  // the next run leaves exports as they were alone, and one that changed, or is new, has every export read
+  const at = () => fs.statSync(path.join(STORE2, 'conversations/claude-web-garden.json')).mtimeMs, listed = () => read('index.json').conversations.filter(c => c.source === 'claude-web').length;
+  const source = () => [read('sources.json')].flat(2).flatMap(s => s.sources || s).find(s => s.source === 'claude-web')?.conversations, before = at();
+  webRun(); check('exports of Claude on the web as they were are not read again, and their chats stay listed', web2Last().claudeWebUnchanged === 2 && at() === before && listed() === 5 && source() === 5, [web2Last(), listed(), source()]);
+  put('web2/3 newest/conversations.json', JSON.stringify([half('lantern', 5, 'A lantern', ['human', 'Light the lantern'], ['assistant', 'It shines'])]));
+  webRun(); check('a new export is read', web2Last().claudeWeb?.files === 3 && listed() === 6 && last('lantern') === 'It shines', [web2Last(), listed()]);
+  put('web2/3 newest/conversations.json', JSON.stringify([half('lantern', 6, 'A lantern', ['human', 'Light the lantern'], ['assistant', 'It shines'], ['human', 'Set it by the pond'], ['assistant', 'The pond is gold'])]));
+  webRun(); check('an export that changed is read', last('lantern') === 'The pond is gold' && listed() === 6, last('lantern'));
+  put('web2/4 arriving/conversations.json', '[{"uuid":"half of a fi');
+  webRun(); const first = web2Last().claudeWeb?.unread; webRun();
+  check('a set with a file that could not be read is read again at the next run', first === 1 && web2Last().claudeWeb?.unread === 1 && listed() === 6, [first, web2Last(), listed()]);
+  check('and the ChatGPT exports keep their own record of what was read', !('chatgpt' in read('exports-seen.json')) && 'chatgpt' in JSON.parse(fs.readFileSync(path.join(STORE, 'exports-seen.json'), 'utf8')) && 'claudeweb' in JSON.parse(fs.readFileSync(path.join(STORE, 'exports-seen.json'), 'utf8')), null); }
 
 // a conversation whose replies have times before their prompts, with instructions, a file alone, edited prompts and tools
 const node = (id, parent, role, text, at, more = {}) => ({ id, parent, children: [], message: { author: { role }, create_time: T + at, content: { content_type: 'text', parts: [text] }, metadata: {}, ...more } });

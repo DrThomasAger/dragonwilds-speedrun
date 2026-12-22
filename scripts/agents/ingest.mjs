@@ -611,15 +611,24 @@ function ingestHarvests() {
 }
 
 // ---------------------------------------------------------------- Claude.ai web exports (if exported to disk)
+// Raised when the reading of these exports changes, so exports that are as they were are read again once.
+const CLAUDE_WEB_READING = 1;
 function ingestClaudeWeb() {
   const roots = ['D:\\labyrinth\\Exports\\claude-ai', 'D:\\Exports\\claude-ai', 'D:\\projects\\data_liberation', 'D:\\projects\\ai-friends',
     'D:\\Claude\\Projects\\data_liberation\\data_exports'];
   const files = [...new Set((process.env.SANGHA_CLAUDE_WEB ? [process.env.SANGHA_CLAUDE_WEB] : roots).filter(exists).flatMap(r => findFiles(r, 'conversations.json', 5)))];
-  let n = 0;
+  // The exports are read when one of them is new or changed, as those of ChatGPT are. As they were, every earlier entry
+  // stays as it is. Reading them whole each hour took 6 s on a quiet PC and 265 s on a busy one (2026-12-22).
+  const every = files.map(file => { const s = fs.statSync(file); return { file, size: s.size, mtime: s.mtimeMs }; });
+  const seenPath = path.join(OUT, 'exports-seen.json'), seen = exists(seenPath) ? readJSON(seenPath) : {};
+  if (unchanged(every, seen.claudeweb, CLAUDE_WEB_READING) && prevIndex.some(c => c.source === 'claude-web')) {
+    log('claude-web', every.length, 'files of exports, each as it was at the last reading'); RUN.claudeWebUnchanged = every.length; return;
+  }
+  let n = 0, unread = 0;
   const seenWeb = new Map(); // conversation uuid -> how many messages the copy already saved has, and when it was last changed
   for (const f of files) {
     let arr;
-    try { arr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('claude-web skip', f, e.message); continue; }
+    try { arr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('claude-web skip', f, e.message); unread++; continue; }
     if (!Array.isArray(arr) || !arr.length || !arr[0]?.chat_messages) continue; // distinguish from ChatGPT conversations.json
     const account = /\\Ananda\\/i.test(f) ? 'crystallizationculture' : /\\Hanjo\\/i.test(f) ? 'hanjo' : null;
     for (const c of arr) {
@@ -656,6 +665,10 @@ function ingestClaudeWeb() {
     conversations: n,
     note: n ? undefined : 'claude.ai web/desktop chats live on Anthropic servers until exported via claude.ai -> Settings -> Privacy -> Export data.',
   });
+  // A set with a file that was not read is read again by the next run.
+  if (n && !unread) writeJSON(seenPath, { ...seen, claudeweb: asSeen(every, CLAUDE_WEB_READING) });
+  RUN.claudeWeb = { files: files.length, conversations: n, unread };
+  log('claude-web', n, 'conversations of', files.length, 'files,', unread, 'of them not read');
 }
 
 // ---------------------------------------------------------------- ChatGPT / OpenAI exports
