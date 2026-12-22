@@ -87,12 +87,44 @@ process.env.SANGHA_OLDER_EXPORTS = path.join(ROOT, 'older'); process.env.SANGHA_
 const r4 = run(), m = conv('meadow');
 check('a conversation only an older export has is in the store, whole, under its account', r4.status === 0 && conv('violet')?.turns[1].text.length === 5000 && conv('violet').project === 'chatgpt:sunbeam', { p: conv('violet')?.project, err: String(r4.stderr).slice(0, 400) });
 check('one inside an older zip is too', conv('clover')?.project === 'chatgpt:orchard', conv('clover')?.project);
-check('a tool turn only the older copy has is where it was, and the later copy\'s turns stay', m?.turns.map(t => t.role).join() === 'user,tool,assistant' && m.turns[1].text === 'browser: search blessings' && lastRun().chatgpt.quiet === 1, m?.turns.map(t => [t.role, t.text.slice(0, 40)]));
+check('a tool turn only the older copy has is where it was, a prompt past its visible end is there as an earlier wording, and the later copy\'s turns stay', m?.turns.map(t => t.name || t.role).join() === 'user,browser,assistant,edited' && m.turns[1].text === 'browser: search blessings' && m.turns[3].text === 'thanks' && lastRun().chatgpt.quiet === 2, m?.turns.map(t => [t.role, t.text.slice(0, 40)]));
 put(`${lotus}/conversations-001.json`, JSON.stringify([conversation('sunrise', 'A new part of the export', ['Good morning', 'Good morning to you', 'again'])]));
-run(); check('at a later reading it is there once', conv('meadow')?.turns.length === 3, conv('meadow')?.turns.length);
+run(); check('at a later reading it is there once', conv('meadow')?.turns.length === 4, conv('meadow')?.turns.length);
 const web = spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claudeweb'], { encoding: 'utf8', env: { ...process.env, SANGHA_KB_OUT: STORE, TEMP: 'D:\\Temp', TMP: 'D:\\Temp' } }), wd = conv('dawn', 'claude-web');
 check('the text of an attached file is a turn with its name, and a search is one line', web.status === 0 && wd?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'attachment Roses by the wall|user Read the garden|assistant It has roses|tool web_search: roses' && wd.turns[0].name === 'garden.txt', wd?.turns || String(web.stderr).slice(0, 400));
 check('its title is the first words written, and a conversation with no text is left', wd?.title === 'Read the garden' && conv('empty', 'claude-web') === null, wd?.title);
+
+// a conversation whose replies have times before their prompts, with instructions, a file alone, edited prompts and tools
+const node = (id, parent, role, text, at, more = {}) => ({ id, parent, children: [], message: { author: { role }, create_time: T + at, content: { content_type: 'text', parts: [text] }, metadata: {}, ...more } });
+const garden = list => { const mapping = {}; for (const n of list) { mapping[n.id] = n; if (n.parent) mapping[n.parent].children.push(n.id); } return mapping; };
+const picture = 'a lotus pond at dawn, '.repeat(40), listing = 'a listing of a file with the word error in it';
+const river = { id: 'river', title: 'A river', create_time: T, update_time: T + 90, current_node: 'r3', mapping: garden([{ id: 'root', message: null, parent: null, children: [] },
+  node('sys', 'root', 'system', '', 0, { metadata: { is_user_system_message: true, user_context_message_data: { about_user_message: 'I keep a garden', about_model_message: 'Write in full' } } }),
+  node('p1', 'sys', 'user', 'Name a flower', 5), node('r1', 'p1', 'assistant', 'A lotus', 4),
+  node('w1', 'r1', 'user', 'Nane anothr', 6), node('w1r', 'w1', 'assistant', 'An aster', 7), node('w2', 'w1r', 'user', 'And one more on that branch', 8), node('again', 'r1', 'user', 'Name another', 9), node('unseen', 'r1', 'user', 'hidden from view', 9, { metadata: { is_visually_hidden_from_conversation: true } }),
+  node('p2', 'r1', 'user', 'Name another', 30), node('r2', 'p2', 'assistant', 'A lily', 20),
+  node('file', 'r2', 'user', '', 40, { metadata: { attachments: [{ name: 'garden.txt' }, { name: 'pond.png' }] } }),
+  node('call', 'file', 'assistant', picture, 41, { recipient: 'dalle.text2im' }),
+  node('ran', 'call', 'tool', '', 42, { content: { content_type: 'execution_output', text: listing }, metadata: { aggregate_result: { status: 'success' } } }),
+  node('fell', 'ran', 'tool', '', 43, { content: { content_type: 'execution_output', text: 'nothing was returned' }, metadata: { aggregate_result: { status: 'failed_with_in_kernel_exception' } } }),
+  node('quiet', 'fell', 'tool', '', 44, { content: { content_type: 'system_error', name: 'ToolTimeout', text: 'The tool took too long' } }),
+  node('older', 'quiet', 'tool', '', 45, { content: { content_type: 'execution_output', text: 'Traceback (most recent call last)' } }),
+  node('r3', 'older', 'assistant', 'Here is the pond', 46), node('late', 'r3', 'user', 'typed after the visible end', 47)]) };
+const greeting = { id: 'greeting', title: 'A greeting with a prompt of one space', create_time: T, update_time: T + 5, current_node: 'g2', mapping: garden([{ id: 'root', message: null, parent: null, children: [] }, node('g1', 'root', 'user', ' ', 1), node('g2', 'g1', 'assistant', 'Hello and welcome', 2)]) };
+{ // the store has river as the third way of reading left it
+  const was = [turn('system', '[custom instructions] ', 0), turn('assistant', 'A lotus', 4), turn('user', 'Name a flower', 5), turn('assistant', 'A lily', 20), turn('user', 'Name another', 30), { ...turn('tool', `dalle.text2im: ${picture.slice(0, 300)}`, 41), name: 'dalle.text2im' }, turn('tool_error', listing, 42), { ...turn('tool', 'browser: a search only an export of long ago has', 41.5), name: 'browser' }, turn('tool_error', 'Traceback (most recent call last)', 45), turn('assistant', 'Here is the pond', 46)];
+  const I = path.join(STORE, 'index.json'), ix = JSON.parse(fs.readFileSync(I, 'utf8')); ix.conversations.push(planted('river', 'A river', was)); fs.writeFileSync(I, JSON.stringify(ix)); }
+put(`${lotus}/conversations-002.json`, JSON.stringify([river, greeting]));
+const r5 = run(), rv = conv('river'), said = rv?.turns.map(t => t.role + ' ' + t.text.slice(0, 60));
+check('prompts and replies are in the order of the conversation, whatever their times', r5.status === 0 && rv?.turns.filter(t => t.name !== 'edited' && ['user', 'assistant'].includes(t.role)).map(t => t.text).join('|') === 'Name a flower|A lotus|Name another|A lily|[attached] garden.txt\n[attached] pond.png|Here is the pond', said);
+check('custom instructions have their words, once', rv?.turns.filter(t => t.role === 'system').map(t => t.text).join('|') === '[custom instructions] I keep a garden\nWrite in full' && rv.turns[0].role === 'system', said);
+check('each earlier wording is where it was, and one with the words of the visible prompt or hidden from view is left', rv?.turns.map((t, i) => t.name === 'edited' ? `${i} ${t.text}` : null).filter(Boolean).join('|') === '3 Nane anothr|4 And one more on that branch|14 typed after the visible end', rv?.turns.map((t, i) => t.name === 'edited' ? `${i} ${t.text}` : null).filter(Boolean));
+check('a tool call is whole, and there once', rv?.turns.filter(t => t.name === 'dalle.text2im').map(t => t.text).join() === `dalle.text2im: ${picture}`, rv?.turns.filter(t => t.role === 'tool').map(t => t.text.length));
+check('an error is what the export names one, and by its words where it names nothing', rv?.turns.filter(t => t.role === 'tool_error').map(t => t.text).join('|') === 'nothing was returned|The tool took too long|Traceback (most recent call last)', rv?.turns.filter(t => t.role === 'tool_error').map(t => t.text));
+check('a tool turn only the store has stays', rv?.turns.filter(t => t.text.startsWith('browser')).length === 1, said);
+check('a conversation with a reply and no words of the person is in the store', conv('greeting')?.turns.map(t => t.text).join() === 'Hello and welcome', conv('greeting')?.turns);
+put(`${lotus}/conversations-003.json`, JSON.stringify([conversation('noon', 'One more part', ['Noon', 'A warm noon'])]));
+const first = JSON.stringify(rv?.turns); run(); check('a second reading gives the same turns', JSON.stringify(conv('river')?.turns) === first, conv('river')?.turns.length);
 
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);

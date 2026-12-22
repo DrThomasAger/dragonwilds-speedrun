@@ -14,10 +14,10 @@ import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
 import { withTurnsOf, asRead } from './two-transcripts.mjs';
 import { repliesOnlyIn } from './antigravity-databases.mjs';
-import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller, zipsWithoutFolder, withQuietTurns } from './chatgpt-exports.mjs';
+import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller, zipsWithoutFolder, withQuietTurns, storedTurnsThatAreSo } from './chatgpt-exports.mjs';
 import * as programs from './program-chats.mjs';
 import * as more from './more-programs.mjs';
-import { typedAgain } from './typed-again.mjs';
+import { typedAgain, sentAgain } from './typed-again.mjs';
 import { nameCopies } from './one-session.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
@@ -133,6 +133,9 @@ function toolSummary(p) {
   const s = i.description || i.command || i.file_path || i.pattern || i.query || i.url || i.prompt || i.skill || JSON.stringify(i);
   return `${p.name}: ${String(s).slice(0, 300)}`;
 }
+// A record a program wrote in a person's place says so, a summary written at a compaction, a scheduled run, a skill's text,
+// a note of the app. Any kind of origin other than human was not typed by the person either.
+const byProgram = e => Boolean(e.isMeta || e.isCompactSummary || e.scheduledTaskId || e.hostSaysNotTyped || e.turnOrigin === 'host_synthetic' || (e.origin?.kind && e.origin.kind !== 'human'));
 function classifyUserText(x, meta, origin) {
   if (meta) return 'system';
   // Newer transcript lines say who the turn came from. Any kind other than human was not typed by the person.
@@ -146,23 +149,56 @@ function classifyUserText(x, meta, origin) {
   if (s.slice(0, 200).includes('<cross-session-message')) return 'system';
   return 'user';
 }
+// Raised when the reading of a transcript changes, so transcripts that are as they were are read again once, a part of
+// them each run. 1 keeps each turn whole (2026-12-21). 2 has a prompt typed again each time it was typed, the words after
+// a slash command, a message with a command inside it whole, and a queued prompt that is a list of parts (2026-12-22).
+const CLAUDE_READING = 2;
+// A slash command is a message that begins with its name or its message in tags, and has the words typed after it in a
+// third. A message that has such tags further in, as the task of an agent can, is a message like any other.
+function commandText(s) {
+  const text = s.trim();
+  if (!/^<command-(name|message)>/.test(text)) return null;
+  const name = /<command-name>([\s\S]*?)<\/command-name>/.exec(text); if (!name) return null;
+  const words = /<command-args>([\s\S]*)<\/command-args>/.exec(text);
+  return `[CMD] ${name[1].trim()} ${words ? words[1].trim() : ''}`.trim();
+}
+// The text of a message that is a list of parts. One with images alone says so.
+const partsOf = parts => parts.filter(p => p?.type === 'text').map(p => p.text).join('\n').trim()
+  || (parts.some(p => p?.type === 'image') && !parts.some(p => p?.type === 'tool_result') ? '[image]' : '');
+// The desktop app can put a reminder of its own before what was typed, in the same message. It is a notice, and the words
+// after it are the prompt.
+function afterReminders(s) {
+  const m = /^\s*(?:<system-reminder>[\s\S]*?<\/system-reminder>\s*)+/.exec(s), rest = m ? s.slice(m[0].length).trim() : s;
+  return m && rest ? { notice: m[0].trim(), text: rest } : { notice: null, text: s };
+}
 function parseClaudeFile(file, { subagent = false, parent = null, project, originRoot = null, workflow = null }) {
   const turns = [];
   const models = {};
   const tools = {};
-  const isTurn = typedAgain();
+  // A command that was queued is in the transcript as it was typed and, once delivered, as a command.
+  const isTurn = typedAgain(), sent = sentAgain(), asTyped = s => s.replace(/^\[CMD\] /, '');
   let title = null, sessionId = null, cwd = null;
+  // What came in a person's place, as a notice when a program wrote it, and once when its typing has two records.
+  const say = (t, raw, e, { queued = false, source = null } = {}) => {
+    const { notice, text } = afterReminders(raw.trim()), cmd = commandText(text), txt = cmd || text; if (!txt) return;
+    if (notice) turns.push({ role: 'system', t, text: notice });
+    let role = byProgram(e) ? 'system' : cmd ? 'user' : classifyUserText(text);
+    if (role === 'user' && subagent) role = 'agent';
+    const key = asTyped(txt); if (!isTurn(key, { t, uuid: e.uuid, source, queued })) return;
+    const again = role === 'user' && sent.again(key, e.parentUuid);
+    turns.push({ role, t, text: txt, ...(queued ? { name: 'queued' } : {}), ...(again ? { again } : {}) });
+  };
   for (const e of eachLine(file)) {
     if (e.sessionId && !sessionId) sessionId = e.sessionId;
     if (e.cwd && !cwd) cwd = e.cwd;
     if (e.type === 'ai-title' && e.aiTitle) title = e.aiTitle;
     if (e.type === 'summary' && e.summary && !title) title = e.summary;
     const t = iso(e.timestamp);
-    if (e.type === 'attachment' && e.attachment?.type === 'queued_command' && typeof e.attachment.prompt === 'string') {
-      const txt = e.attachment.prompt.trim();
+    if (e.type === 'attachment' && e.attachment?.type === 'queued_command') {
+      const p = e.attachment.prompt, txt = Array.isArray(p) ? partsOf(p) : String(p || '').trim();
       const fromPeer = e.attachment.origin?.kind === 'peer' || txt.slice(0, 200).includes('<cross-session-message');
       if (txt && fromPeer) turns.push({ role: 'system', t, text: txt, name: 'peer-session' });
-      else if (txt && !txt.startsWith('<task-notification') && isTurn(txt, { t, uuid: e.uuid, queued: true })) turns.push({ role: subagent ? 'agent' : 'user', t, text: txt, name: 'queued' });
+      else if (txt && !txt.startsWith('<task-notification')) say(t, txt, { uuid: e.uuid, parentUuid: e.parentUuid, isMeta: e.attachment.isMeta, origin: e.attachment.origin }, { queued: true, source: e.attachment.source_uuid });
       continue;
     }
     if (e.type === 'user') {
@@ -174,22 +210,13 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
             turns.push({ role: 'tool_error', t, text: txt.slice(0, 600) || '[tool error]' });
           }
         }
-        const txt = c.filter(p => p.type === 'text').map(p => p.text).join('\n').trim();
-        if (txt) {
-          let role = classifyUserText(txt, e.isMeta, e.origin);
-          if (role === 'user' && subagent) role = 'agent';
-          if (isTurn(txt, { t, uuid: e.uuid }) || role !== 'user') turns.push({ role, t, text: txt });
-        }
+        say(t, partsOf(c), e);
       } else if (typeof c === 'string' && c.trim()) {
-        let role = classifyUserText(c, e.isMeta, e.origin);
-        if (role === 'user' && subagent) role = 'agent';
-        const cmd = c.match(/<command-name>([^<]*)<\/command-name>[\s\S]*?(?:<command-args>([^<]*)<\/command-args>)?/);
-        const txt = cmd ? `[CMD] ${cmd[1]} ${cmd[2] || ''}`.trim() : c.trim();
-        if (cmd) role = subagent ? 'agent' : 'user';
-        if (isTurn(txt, { t, uuid: e.uuid }) || role !== 'user') turns.push({ role, t, text: txt });
+        say(t, c, e);
       }
     } else if (e.type === 'assistant') {
       const m = e.message || {};
+      if (m.model !== '<synthetic>') sent.reply();
       if (m.model && m.model !== '<synthetic>') models[m.model] = (models[m.model] || 0) + 1;
       for (const p of Array.isArray(m.content) ? m.content : []) {
         if (p.type === 'text' && p.text?.trim()) turns.push({ role: 'assistant', t, text: p.text });
@@ -230,10 +257,10 @@ function ingestClaude() {
   const seenPath = path.join(OUT, 'transcripts-seen.json');
   const seenFiles = exists(seenPath) ? readJSON(seenPath) : {};
   const activeRoots = CLAUDE_ROOTS.filter(exists);
-  // Turns are kept whole since 2026-12-21. An unchanged transcript last read before that is read again, up to
+  // An unchanged transcript last read in an earlier way of reading, CLAUDE_READING, is read again, up to
   // SANGHA_WHOLE_MB megabytes of transcripts and for up to SANGHA_WHOLE_SECONDS seconds each run, so its store
-  // copy becomes whole without one long run. SANGHA_WHOLE_MB=0 reads none again.
-  const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 1000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90));
+  // copy comes up to date without one long run. SANGHA_WHOLE_MB=0 reads none again.
+  const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 1000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90), Date.now, CLAUDE_READING);
   const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
   let carried = 0, joined = 0;
 
@@ -267,7 +294,7 @@ function ingestClaude() {
     if (pastReadingTime()) { carried++; return; }
     agentsRead++;
     const conv = parseClaudeFile(a.file, { subagent: true, parent: session && `claude-code-${session}`, project, originRoot: root, workflow: a.workflow });
-    seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, whole: true };
+    seenFiles[a.file] = { size: st.size, mtime: st.mtimeMs, id: conv.id, agent: true, reading: CLAUDE_READING };
     if (!conv.turns.length) return;
     const from = session || conv.session;
     if (!session) {
@@ -299,15 +326,15 @@ function ingestClaude() {
           // counted as having a transcript, so its prompt history alone is not written in its place.
           if (pastReadingTime()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
-          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, whole: true };
+          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, reading: CLAUDE_READING };
           globalClaudeSessionIds.add(conv.id);
-          // One session can have a transcript in two roots. One read again only to make its store copy whole, and one that
-          // is shorter than the other, leave the store's copy as it is when that has more.
-          if (same && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
           // A shorter one can also have turns the longer one lacks, when a session began in one file and went on in another.
           // Those turns are joined to the store's copy, and the transcript is marked so that they are joined again whenever
           // the longer one is read.
           const others = (filesOf.get(conv.id) || []).filter(o => o !== fp);
+          // One session can have a transcript in two roots. One read again as it was leaves the store's copy as it is when
+          // that has more turns, which it has from the other.
+          if (same && others.length && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
           if (others.some(o => (seenFiles[o]?.size || 0) > st.size)) {
             const file = path.join(OUT, 'conversations', `claude-code-${safeId(conv.id)}.json`), stored = (bestMain.has(conv.id) || storedTurns.has(path.basename(file))) && exists(file) ? asRead(readJSON(file)) : null;
             const whole = stored && withTurnsOf(stored, conv);
@@ -335,7 +362,7 @@ function ingestClaude() {
   sources.push({ source: 'claude-code', location: activeRoots.map(r => path.join(r, 'projects')).join(' | '), status: 'ingested', conversations: bestMain.size });
   sources.push({ source: 'claude-code-subagent', location: activeRoots.map(r => `${r}\\projects\\*\\<session>\\subagents and its workflows\\<workflow>`).join(' | '), status: 'ingested', conversations: bestSub.size });
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
-  log('claude-code', again.counts.read, 'unchanged transcripts read again to keep their turns whole,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
+  log('claude-code', again.counts.read, 'unchanged transcripts read again in the present way of reading,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
   if (joined) log('claude-code', joined, 'sessions have the turns of a second transcript joined');
   if (carried) log('claude-code', carried, 'new or changed transcripts carried to the next run, past the reading time of', READING_MS / 60000, 'minutes');
   RUN.claude = { met: seen, unchanged, carried, agentsRead, agentsUnchanged, readAgain: again.counts };
@@ -589,7 +616,9 @@ const OLDER_EXPORTS = process.env.SANGHA_OLDER_EXPORTS ?? (process.env.SANGHA_EX
 // An export is also found by its own name anywhere in these, so one moved into a folder of Downloads is still read.
 const EXPORT_PLACES = (process.env.SANGHA_EXPORT_PLACES || 'D:\\Users\\hanjo\\Downloads;D:\\Downloads;D:\\Claude\\Projects\\Ekadanta\\documents\\hanjoyoutaku').split(';').filter(Boolean);
 // Raised when the reading of an export changes, so exports that are as they were are read again once.
-const CHATGPT_READING = 3;
+// 4 has the turns in the export's own order, the words of the custom instructions, a prompt that is a file alone, the
+// wordings a prompt had before it was edited, tool calls whole, and errors as the export names them (2026-12-22).
+const CHATGPT_READING = 4;
 let foundExports = null;
 function chatgptFiles() {
   if (foundExports) return foundExports;
@@ -632,7 +661,10 @@ function partsText(content) {
   if (typeof content.result === 'string') return content.result;
   return '';
 }
-// The turns of one exported conversation, the visible branch from current_node back to its root.
+// The turns of one exported conversation, the visible branch from current_node back to its root, in the order of that
+// branch, since the times of a prompt and its reply can be the other way round. A prompt that was edited is on another
+// branch, and each wording that is nowhere on the visible one is put where it was, under the name edited. ran is the
+// outputs of tools that ran well, by time and beginning.
 function chatgptRead(c) {
   const m = c.mapping || {};
   const chain = [];
@@ -641,32 +673,48 @@ function chatgptRead(c) {
   const guard = new Set();
   while (k && m[k] && !guard.has(k)) { guard.add(k); chain.push(m[k]); k = m[k].parent; }
   chain.reverse();
-  const turns = []; const models = {}; const tools = {};
+  const turns = []; const models = {}; const tools = {}; const ran = new Set();
+  const said = x => partsText(x.content) || (x.metadata?.attachments || []).filter(a => a?.name).map(a => `[attached] ${a.name}`).join('\n');
+  const visible = new Set(chain.map(n => n.message).filter(x => x?.author?.role === 'user').map(x => said(x).trim())), edited = new Map();
+  for (const n of Object.values(m)) {
+    const x = n.message; if (x?.author?.role !== 'user' || x.metadata?.is_visually_hidden_from_conversation || guard.has(n.id)) continue;
+    const text = said(x).trim(); if (!text || visible.has(text)) continue;
+    visible.add(text);
+    let from = n.parent; const met = new Set(); while (from && m[from] && !guard.has(from) && !met.has(from)) { met.add(from); from = m[from].parent; }
+    if (!edited.has(from)) edited.set(from, []); edited.get(from).push({ role: 'user', t: iso(x.create_time) || iso(c.create_time), text: said(x), name: 'edited' });
+  }
+  let before = null;
   for (const node of chain) {
+    turns.push(...(edited.get(before) || []).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); before = node.id;
     const msg = node.message; if (!msg) continue;
     const role = msg.author?.role;
     const md = msg.metadata || {};
     if (md.is_visually_hidden_from_conversation) continue;
     const text = partsText(msg.content);
     const t = iso(msg.create_time) || iso(c.create_time);
-    if (role === 'user') turns.push({ role: 'user', t, text });
+    if (role === 'user') turns.push({ role: 'user', t, text: said(msg) });
     else if (role === 'assistant') {
       if (md.model_slug) models[md.model_slug] = (models[md.model_slug] || 0) + 1;
       const ct = msg.content?.content_type;
       if (ct === 'code' || msg.recipient && msg.recipient !== 'all') {
         const nm = msg.recipient || 'code'; tools[nm] = (tools[nm] || 0) + 1;
-        turns.push({ role: 'tool', t, text: `${nm}: ${text.slice(0, 300)}`, name: nm });
+        turns.push({ role: 'tool', t, text: `${nm}: ${text}`, name: nm });
       } else turns.push({ role: 'assistant', t, text });
     } else if (role === 'tool') {
-      if (/error|traceback/i.test(text.slice(0, 400)) && msg.content?.content_type === 'execution_output')
-        turns.push({ role: 'tool_error', t, text: text.slice(0, 600) });
+      const ct = msg.content?.content_type, status = md.aggregate_result?.status;
+      if (ct === 'system_error' || (ct === 'execution_output' && (status ? /^failed/.test(status) : /error|traceback/i.test(text.slice(0, 400)))))
+        turns.push({ role: 'tool_error', t, text });
+      else if (ct === 'execution_output') ran.add(`${t}|${text.slice(0, 200)}`);
     } else if (role === 'system' && text.trim() && !md.is_user_system_message) {
       // skip hidden system prompts
     } else if (role === 'system' && md.is_user_system_message) {
-      turns.push({ role: 'system', t, text: `[custom instructions] ${text}` });
+      const d = md.user_context_message_data || {}, k = msg.content || {};
+      const words = [text, k.user_profile, k.user_instructions, d.about_user_message, d.about_model_message].filter(x => typeof x === 'string' && x.trim());
+      if (words.length) turns.push({ role: 'system', t, text: `[custom instructions] ${[...new Set(words)].join('\n')}` });
     }
   }
-  return { turns: turns.filter(t => t.text && String(t.text).trim()), models, tools };
+  turns.push(...(edited.get(before) || []));
+  return { turns: turns.filter(t => t.text && String(t.text).trim()), models, tools, ran };
 }
 function ingestChatGPT() {
   const { files: every, account } = chatgptFiles();
@@ -685,7 +733,7 @@ function ingestChatGPT() {
   }
   log('chatgpt', files.length, 'conversations.json files,', byHash.size, 'unique');
   const best = new Map(); // conv id -> {conv, nodes, account}
-  const others = new Map(); // conv id -> its other copies' tool turns and custom instructions, with the turns around them
+  const others = new Map(); // conv id -> its other copies as they are read
   const accountById = new Map();
   for (const f of byHash.values()) {
     let arr;
@@ -700,17 +748,17 @@ function ingestChatGPT() {
       const later = (c.update_time || 0) - (prev?.conv.update_time || 0);
       const first = !prev || later > 0 || (later === 0 && nodes > prev.nodes), less = first ? prev?.conv : c;
       if (first) best.set(id, { conv: c, nodes, file: f.file });
-      if (less) { if (!others.has(id)) others.set(id, []); others.get(id).push(chatgptRead(less).turns); }
+      if (less) { if (!others.has(id)) others.set(id, []); others.get(id).push(chatgptRead(less)); }
     }
     arr = null;
   }
   let n = 0, fuller = 0, filled = 0, quiet = 0;
   const perAccount = {};
   for (const [id, { conv: c, file }] of best) {
-    const { turns: own, models, tools } = chatgptRead(c);
+    const { turns: own, models, tools, ran } = chatgptRead(c);
     let turns = own;
-    for (const o of others.get(id) || []) { const w = withQuietTurns(turns, o); turns = w.turns; quiet += w.added; }
-    if (!turns.some(t => t.role === 'user')) continue;
+    for (const o of others.get(id) || []) { const w = withQuietTurns(turns, o.turns); turns = w.turns; quiet += w.added; for (const r of o.ran) ran.add(r); }
+    if (!turns.some(t => t.role === 'user' || t.role === 'assistant')) continue;
     const acct = accountById.get(id) || account(file) || 'unknown';
     perAccount[acct] = (perAccount[acct] || 0) + 1;
     const model = Object.entries(models).sort((a, b) => b[1] - a[1])[0]?.[0] || c.default_model_slug || 'chatgpt';
@@ -719,16 +767,17 @@ function ingestChatGPT() {
     const at = path.join(CONV_DIR, `${safeId('chatgpt')}-${safeId(id)}.json`);
     let was = null; try { was = readJSON(at); } catch {}
     const ended = iso(c.update_time);
-    const kept = keepTheFuller(was?.turns, turns, !!(was?.ended && ended && was.ended > ended));
+    const stored = was && storedTurnsThatAreSo(was.turns, ran);
+    const kept = keepTheFuller(stored, turns, !!(was?.ended && ended && was.ended > ended));
+    { const w = withQuietTurns(kept.turns, kept.from === 'store' ? turns : stored || []); kept.turns = w.turns; quiet += w.added; }
     if (kept.from === 'store') {
       fuller++; filled += kept.filled;
-      const w = withQuietTurns(kept.turns, turns); kept.turns = w.turns; quiet += w.added;
       const { source, model, id: own, title, project, started, ended, turns: _, ...extra } = was;
-      index.push(saveConversation({ source, model, id: own, title, project, started, ended, turns: kept.turns, extra })); n++; continue;
+      index.push(saveConversation({ source, model, id: own, title, project, started, ended, turns: kept.turns, inOrder: true, extra })); n++; continue;
     }
     index.push(saveConversation({
       source: 'chatgpt', model, id, title: c.title, project: `chatgpt:${acct}`,
-      started: iso(c.create_time), ended, turns: kept.turns,
+      started: iso(c.create_time), ended, turns: kept.turns, inOrder: true,
       extra: { account: acct, models, tools, gizmo: c.gizmo_id || null },
     }));
     n++;
@@ -739,7 +788,7 @@ function ingestChatGPT() {
     note: 'Deduplicated by conversation id, keeping the copy updated last. A conversation of an export no longer on this PC stays as it was read.' });
   writeJSON(seenPath, { ...seen, chatgpt: asSeen(every, CHATGPT_READING) });
   RUN.chatgpt = { files: files.length, conversations: n, fuller, filled, quiet };
-  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'fuller or newer in the store,', filled, 'of their turns written whole,', quiet, 'tool turns and instructions from an earlier export');
+  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'fuller or newer in the store,', filled, 'of their turns written whole,', quiet, 'tool turns, instructions and earlier wordings from another copy');
 }
 
 // Codex tasks arrive inside a ChatGPT export as codex.json: [{id, title, turns:[{input_items, output_items}]}].
@@ -961,11 +1010,10 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
   for (const r of rows) {
     const t = iso(r.created_at);
     if (r.type === 'SYSTEM_MESSAGE' && r.source === 'SYSTEM') {
-      const m = messages.message(r.content, convId);
+      const m = more.antigravityNotice(messages.message(r.content, convId), t);
       if (m) turns.push(m);
     } else if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
-      const m = r.content.match(/<USER_REQUEST>\r?\n?([\s\S]*?)\r?\n?<\/USER_REQUEST>/);
-      const txt = (m ? m[1] : r.content).trim();
+      const txt = more.antigravityPrompt(r);
       if (txt) turns.push({ role: 'user', t, text: txt });
     } else if (r.type === 'PLANNER_RESPONSE') {
       messages.reply();
@@ -981,7 +1029,9 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
     }
   }
   if (!turns.length) return null;
-  const firstUser = turns.find(t => t.role === 'user' || t.role === 'agent'), giver = messages.giver();
+  // An agent can have its task as a prompt. The database beside the conversations then names the one that started it.
+  const giver = messages.giver() || ws?.parent || null, firstUser = turns.find(t => t.role === 'user' || t.role === 'agent');
+  if (firstUser && giver && !messages.giver()) { firstUser.role = 'agent'; firstUser.name = `from ${giver}`; }
   return {
     source: surface,
     model: 'gemini-antigravity',

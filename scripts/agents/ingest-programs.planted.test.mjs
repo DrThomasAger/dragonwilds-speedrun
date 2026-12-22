@@ -84,6 +84,20 @@ const parent = '931b8b5b-22c8-469b-aafd-99b6c7e2b0fd', agent = '0095ad64-f4f2-4d
 const said = (sender, text) => `The following is a <SYSTEM_MESSAGE> not actually sent by the user.\n\n<SYSTEM_MESSAGE>\n[Message] timestamp=2026-12-03T04:23:26Z sender=${sender} priority=MESSAGE_PRIORITY_HIGH content=${text}\n</SYSTEM_MESSAGE>`;
 put(`user/.gemini/antigravity/brain/${agent}/.system_generated/logs/transcript_full.jsonl`, lines([{ step_index: 0, type: 'SYSTEM_MESSAGE', source: 'SYSTEM', created_at: '2026-12-03T04:23:27Z', content: said(parent, 'Water the garden') },
   { step_index: 1, type: 'SYSTEM_SDK', source: 'SYSTEM', content: 'a hook wrote this' }, { step_index: 2, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T04:24:00Z', content: 'Watered' }]));
+// an agent whose task came as a prompt, with a picture alone, an approval of a plan and a notice sent earlier than it came
+const sprout = '1c1c1c1c-2222-4444-8888-111111111111', other = '2d2d2d2d-2222-4444-8888-111111111111';
+put(`user/.gemini/antigravity/brain/${sprout}/.system_generated/logs/transcript_full.jsonl`, lines([
+  { step_index: 0, type: 'USER_INPUT', created_at: '2026-12-03T05:00:00Z', content: '<USER_REQUEST>\nRead the garden notes\n</USER_REQUEST>' },
+  { step_index: 1, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T05:00:10Z', content: 'Read' },
+  { step_index: 2, type: 'USER_INPUT', created_at: '2026-12-03T05:01:00Z', content: '<USER_REQUEST>\n\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\nthe time\n</ADDITIONAL_METADATA>', media: [{ mime_type: 'image/png', uri: 'file:///d%3A/Garden/rose.png' }] },
+  { step_index: 3, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T05:01:10Z', content: 'A rose' },
+  { step_index: 4, type: 'USER_INPUT', created_at: '2026-12-03T05:02:00Z', content: 'Comments on artifact URI: file:///d%3A/Garden/plan.md The user has approved this document.\n<USER_REQUEST>\n\n</USER_REQUEST>' },
+  { step_index: 5, type: 'USER_INPUT', created_at: '2026-12-03T05:02:30Z', content: '<USER_REQUEST>\n\n</USER_REQUEST>' },
+  { step_index: 6, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T05:03:00Z', content: 'Begun' },
+  { step_index: 7, type: 'SYSTEM_MESSAGE', source: 'SYSTEM', created_at: '2026-12-03T05:04:00Z', content: said(other, 'The brook is full') }]));
+const summaries = new DatabaseSync(path.join(PLACE, '.gemini', 'antigravity', 'conversation_summaries.db'));
+summaries.exec('create table conversation_summaries (conversation_id text, title text, workspace_uris text, nesting_depth integer, parent_conversation_id text)');
+summaries.prepare('insert into conversation_summaries values (?,?,?,?,?)').run(sprout, 'Garden Notes', '["file:///d%3A/Garden"]', 1, other); summaries.close();
 const oc = put('opencode.db', ''); fs.rmSync(oc); const o = new DatabaseSync(oc);
 o.exec('pragma journal_mode=wal; create table session (id text, parent_id text, directory text, title text, time_created integer, time_updated integer); create table message (id text, session_id text, time_created integer, data text); create table part (id text, message_id text, session_id text, time_created integer, data text)');
 o.prepare('insert into session values (?,?,?,?,?,?)').run('ses_1', null, 'D:\\Garden', 'A rose', T, T + 9000);
@@ -100,6 +114,10 @@ check('one of the earlier form is too, and an empty one is not', conv('vscode-co
 check('an LM Studio chat has the time of its last message', conv('lmstudio-dew')?.ended === new Date(T + 90000).toISOString(), conv('lmstudio-dew'));
 const ag = conv(`antigravity-${agent}`);
 check('an Antigravity agent has its task, its title from it, and the conversation that gave it', ag?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'agent Water the garden|assistant Watered' && ag.title === 'Water the garden' && index().find(r => r.id === agent)?.parent === `antigravity-${parent}`, ag);
+const sp = conv(`antigravity-${sprout}`);
+check('a task that came as a prompt is the parent\'s, where the database names the parent', sp?.turns[0].role === 'agent' && sp.turns[0].name === `from ${other}` && index().find(r => r.id === sprout)?.parent === `antigravity-${other}` && sp.project === 'D:\\Garden', sp?.turns[0]);
+check('a prompt that is a picture alone has its file, an approval has its words, and an empty one has no turn', sp?.turns.filter(t => t.role === 'user').map(t => t.text).join('|') === '[attached] rose.png|Comments on artifact URI: file:///d%3A/Garden/plan.md The user has approved this document.', sp?.turns);
+check('a notice has the time it came, and the time it was sent beside it', sp?.turns.at(-1).text === 'The brook is full' && sp.turns.at(-1).t === '2026-12-03T05:04:00.000Z' && sp.turns.at(-1).sent === '2026-12-03T04:23:26.000Z', sp?.turns.at(-1));
 check('an OpenCode session is in the store, read while the database is open', conv('opencode-session-ses_1')?.turns[0].text === 'Plant a rose' && conv('opencode-session-ses_1')?.project === 'D:\\Garden', conv('opencode-session-ses_1'));
 check('messages between instances are in the store, one in two files once', conv('instance-messages-x')?.turns.length === 1 && conv('instance-messages-Bridge')?.turns.length === 1, [conv('instance-messages-x'), conv('instance-messages-Bridge')]);
 o.close();

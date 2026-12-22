@@ -56,14 +56,17 @@ export const asSeen = (files, reading) => ({ reading, files: Object.fromEntries(
 // A turn an older run kept in part is its first 4,000 characters and then …[+N chars].
 const KEPT = 4000, MARK = /^\u2026\[\+(\d+) chars\]$/;
 export const wholeLength = text => { const m = typeof text === 'string' && text.length > KEPT ? MARK.exec(text.slice(KEPT)) : null; return m ? KEPT + Number(m[1]) : null; };
-// The store's copy when it has more turns than the export's, with each of its turns kept in part written whole from
-// the export's turn of the same role, length and beginning. The export's own turns otherwise.
+// The store's copy when it has more prompts and replies than the export's, with each of its turns kept in part written
+// whole from the export's turn of the same role, length and beginning. The export's own turns otherwise. A tool call was
+// kept to its first 300 characters until 2026-12-22, and is written whole from the call of its time and beginning.
+export const spoken = turns => turns.filter(t => (t.role === 'user' || t.role === 'assistant') && t.name !== 'edited').length;
 export function keepTheFuller(stored, turns, storedIsNewer = false) {
-  if (!stored || (!storedIsNewer && stored.length <= turns.length)) return { turns, from: 'export', filled: 0 };
+  if (!stored || (!storedIsNewer && spoken(stored) <= spoken(turns))) return { turns, from: 'export', filled: 0 };
   let filled = 0;
   const out = stored.map(t => {
-    const whole = wholeLength(t.text); if (!whole) return t;
-    const same = turns.find(x => x.role === t.role && x.text.length === whole && x.text.startsWith(t.text.slice(0, KEPT)));
+    const whole = wholeLength(t.text), call = !whole && t.role === 'tool'; if (!whole && !call) return t;
+    const same = call ? turns.find(x => x.role === 'tool' && x.t === t.t && x.text.length > t.text.length && x.text.startsWith(t.text))
+      : turns.find(x => x.role === t.role && x.text.length === whole && x.text.startsWith(t.text.slice(0, KEPT)));
     if (!same) return t; filled++; return { ...t, text: same.text };
   });
   return { turns: out, from: 'store', filled };
@@ -78,16 +81,21 @@ export const zipsWithoutFolder = (root, depth = 2) => ls(root).flatMap(e => {
 });
 
 // OpenAI's later exports leave out some of the tool turns and custom instructions an earlier export of the same
-// conversation has. Those are put where they were among the turns both have. The person's and the model's turns are
-// those of the copy that was chosen, since an earlier copy can have a branch that was edited afterwards.
-const QUIET = new Set(['tool', 'tool_error', 'system']);
+// conversation has. Those are put where they were among the turns both have, and so is an earlier wording of a prompt.
+// The person's and the model's other turns are those of the copy that was chosen, since an earlier copy can have a
+// branch that was edited afterwards.
+const quiet = t => t.role === 'tool' || t.role === 'tool_error' || t.role === 'system' || t.name === 'edited';
+// The turns of a stored copy without those an earlier way of reading made of nothing, custom instructions with no words
+// and an error of a tool that ran well.
+export const storedTurnsThatAreSo = (turns, ran) => turns.filter(t => !(t.role === 'system' && t.text.trim() === '[custom instructions]')
+  && !(t.role === 'tool_error' && ran.has(`${t.t}|${t.text.slice(0, 200)}`)));
 export function withQuietTurns(turns, earlier) {
   const key = t => `${t.role}|${t.t}|${String(t.text).slice(0, 200)}`, spot = t => `${t.role}|${t.t}`;
   const have = new Set(turns.map(key)), out = [...turns]; let at = 0, added = 0;
   for (const e of earlier) {
-    const same = QUIET.has(e.role) ? key : spot, i = out.findIndex((x, k) => k >= at && same(x) === same(e));
+    const same = quiet(e) ? key : spot, i = out.findIndex((x, k) => k >= at && same(x) === same(e));
     if (i >= 0) { at = i + 1; continue; }
-    if (!QUIET.has(e.role) || have.has(key(e))) continue;
+    if (!quiet(e) || have.has(key(e))) continue;
     out.splice(at++, 0, e); have.add(key(e)); added++;
   }
   return { turns: out, added };

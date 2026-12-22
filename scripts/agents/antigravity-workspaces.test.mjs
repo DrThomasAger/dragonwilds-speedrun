@@ -18,6 +18,8 @@ check('a title with a word of three letters is kept and trimmed, a command fragm
   readableTitle(' Vakratunda ') === 'Vakratunda' && readableTitle('Ode') === 'Ode' && readableTitle("/c'/") === '' && readableTitle(null) === '', null);
 const row = fromRow({ workspace_uris: '["https://example.org","file:///d%3A/Claude/Projects/Ekadanta"]', title: ' Jasmine Notes ', nesting_depth: 1 });
 check('a row takes its first file address, its trimmed title and its depth', row.folder === 'D:\\Claude\\Projects\\Ekadanta' && row.title === 'Jasmine Notes' && row.depth === 1, row);
+check('a row started by another conversation names it, and any other row has no parent',
+  fromRow({ parent_conversation_id: 'conv-lotus' }).parent === 'conv-lotus' && [{}, { parent_conversation_id: '' }, { parent_conversation_id: null }].every(r => !('parent' in fromRow(r))), null);
 check('an empty list, a list that is not JSON and no list give no folder',
   ['[]', 'lotus', null].every(w => fromRow({ workspace_uris: w }).folder === ''), null);
 

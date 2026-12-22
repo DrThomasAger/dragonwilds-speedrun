@@ -27,11 +27,13 @@ export const folderOfUri = uri => {
 // A title kept when it has a word of three letters or more. One title was the command fragment /c'/ on 2026-12-08.
 export const readableTitle = t => (/\p{L}{3,}/u.test(String(t || '')) ? String(t).trim() : '');
 
-// One row of the table as { folder, title, depth }, the folder from the first file address in workspace_uris.
+// One row of the table as { folder, title, depth }, the folder from the first file address in workspace_uris, and with
+// parent when another conversation started this one.
 export const fromRow = r => {
   let uris = []; try { uris = JSON.parse(r.workspace_uris || '[]'); } catch { uris = []; }
   const folder = (Array.isArray(uris) ? uris : []).map(folderOfUri).find(Boolean) || '';
-  return { folder, title: readableTitle(r.title), depth: Number(r.nesting_depth) || 0 };
+  const parent = String(r.parent_conversation_id || '').trim();
+  return { folder, title: readableTitle(r.title), depth: Number(r.nesting_depth) || 0, ...(parent ? { parent } : {}) };
 };
 
 // conversation id -> { folder, title, depth } for every row of <root>\conversation_summaries.db.
@@ -42,7 +44,7 @@ export const readWorkspaces = (root, sqlite = typeof process.getBuiltinModule ==
   let conn = null;
   try {
     conn = new sqlite.DatabaseSync(db, { readOnly: true });
-    for (const r of conn.prepare('select conversation_id, workspace_uris, title, nesting_depth from conversation_summaries').all()) {
+    for (const r of conn.prepare('select * from conversation_summaries').all()) {
       if (r.conversation_id) out.set(String(r.conversation_id), fromRow(r));
     }
   } catch { out.clear(); }

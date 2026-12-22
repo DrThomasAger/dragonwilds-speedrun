@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { findExports, exportFiles, accountName, unchanged, asSeen, wholeLength, keepTheFuller, zipsWithoutFolder, withQuietTurns } from './chatgpt-exports.mjs';
+import { findExports, exportFiles, accountName, unchanged, asSeen, wholeLength, keepTheFuller, zipsWithoutFolder, withQuietTurns, storedTurnsThatAreSo, spoken } from './chatgpt-exports.mjs';
 
 let pass = 0, fail = 0;
 const check = (name, ok, got) => { if (ok) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, '| got', JSON.stringify(got)); } };
@@ -79,6 +79,18 @@ check('instructions before the first turn come first', names(withQuietTurns(both
 check('one both have is there once', withQuietTurns([both[0], tt('tool', 2, 'x'), both[1]], [both[0], tt('tool', 2, 'x'), both[1]]).added === 0, null);
 check('a prompt or reply of the earlier copy alone is left, since it can be of a branch edited later', names(withQuietTurns(both, [both[0], tt('assistant', 2, 'an earlier reply'), tt('user', 2.5, 'an earlier prompt'), both[1]])) === 'a,b', null);
 check('a reply whose text was written another way still marks the place', names(withQuietTurns(both, [both[0], tt('assistant', 3, 'b, written another way'), tt('tool', 4, 'z')])) === 'a,b,z', null);
+const was = (t, text) => ({ role: 'user', t, text, name: 'edited' });
+check('an earlier wording of a prompt is put where it was', names(withQuietTurns(both, [both[0], was(2, 'an earlier wording'), both[1]])) === 'a,an earlier wording,b', null);
+check('one that is the visible prompt of the other copy is there once', withQuietTurns(both, [was(1, 'a'), both[1]]).added === 0, null);
+check('prompts and replies are counted without tools, instructions and earlier wordings', spoken([...both, was(2, 'w'), tt('tool', 2, 'x'), tt('system', 0, 'i')]) === 2, null);
+check('a copy with more lines of tools alone does not stay', keepTheFuller([...both, tt('tool', 2, 'x'), tt('tool_error', 2, 'y')], both).from === 'export', null);
+const call = 'dalle.text2im: ' + 'a lotus pond at dawn, '.repeat(40);
+{ const k = keepTheFuller([...both, tt('user', 5, 'c'), tt('tool', 4, call.slice(0, 316))], [...both, tt('tool', 4, call)]);
+  check('a tool call kept to its first 300 characters is written whole', k.from === 'store' && k.turns[3].text === call && k.filled === 1, k.filled); }
+{ const k = keepTheFuller([...both, tt('user', 5, 'c'), tt('tool', 4, call.slice(0, 316))], [...both, tt('tool', 6, call)]);
+  check('a call of another time fills nothing', k.filled === 0, k.filled); }
+{ const ran = new Set(['2|a list with the word error in it']), left = storedTurnsThatAreSo([tt('system', 0, '[custom instructions] '), tt('system', 0, '[custom instructions] Write in full'), tt('tool_error', 2, 'a list with the word error in it'), tt('tool_error', 3, 'NameError'), both[0]], ran);
+  check('instructions without words and an error of a tool that ran well are left out of a stored copy', left.map(t => t.text).join() === '[custom instructions] Write in full,NameError,a', left.map(t => t.text)); }
 check('no earlier turns change nothing', withQuietTurns(both, []).turns.length === 2, null);
 
 const t0 = performance.now(), real = findExports(['D:\\Users\\hanjo\\Downloads', 'D:\\Downloads']), ms = Math.round(performance.now() - t0);

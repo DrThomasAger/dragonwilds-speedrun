@@ -1,6 +1,6 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
 // Cases for more-programs.mjs, run with node scripts/agents/more-programs.test.mjs.
-import { antigravityMessage, antigravityTurns, claudeWebTurns, vscodeSession, vscodeTurns, opencodeConversations, readEdn, messageRows, messageConversations } from './more-programs.mjs';
+import { antigravityMessage, antigravityTurns, claudeWebTurns, vscodeSession, vscodeTurns, opencodeConversations, readEdn, messageRows, messageConversations, objectsOf } from './more-programs.mjs';
 let pass = 0, fail = 0;
 const check = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? pass++ : fail++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : `| got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
 const P = '931b8b5b-22c8-469b-aafd-99b6c7e2b0fd', Q = '11111111-2222-4333-8444-555555555555', OWN = '0095ad64-f4f2-4dea-b6d4-14f80fd355db';
@@ -25,6 +25,14 @@ check('an attachment without text gives no turn', claudeWebTurns(web({ attachmen
 check('a text in its content alone is read', claudeWebTurns(web({ sender: 'assistant', content: [{ type: 'text', text: 'Hello' }] })).map(t => [t.role, t.text]), [['assistant', 'Hello']]);
 check('a search is one short line', claudeWebTurns(web({ sender: 'assistant', content: [{ type: 'tool_use', name: 'web_search', input: { query: 'lotus' } }] })).map(t => [t.role, t.text, t.name]), [['tool', 'web_search: lotus', 'web_search']]);
 check('a file it wrote is whole', claudeWebTurns(web({ sender: 'assistant', content: [{ type: 'tool_use', name: 'artifacts', input: { title: 'Poem', content: 'a'.repeat(5555) } }] }))[0].text.length, 5555 + 'artifacts: Poem\n'.length);
+{ const wt = o => claudeWebTurns(web({ sender: 'assistant', ...o })).map(t => `${t.role} ${t.text}`), T = text => ({ type: 'text', text });
+  check('words before, between and after tools are turns in the order they were written', wt({ text: 'all of it joined', content: [T('First'), { type: 'tool_use', name: 'web_search', input: { query: 'lotus' } }, { type: 'tool_result', content: 'x' }, T('Then'), T('and more'), { type: 'tool_use', name: 'view', input: { path: 'a.md' } }, T('Last')] }), ['assistant First', 'tool web_search: lotus', 'assistant Then\nand more', 'tool view: a.md', 'assistant Last']);
+  check('thinking stays out of the words', wt({ text: 'quiet thoughtHello', content: [{ type: 'thinking', thinking: 'quiet thought' }, T('Hello')] }), ['assistant Hello']);
+  check('a message of thinking alone has no turn', wt({ text: 'quiet thought', content: [{ type: 'thinking', thinking: 'quiet thought' }] }), []);
+  check('a message with no parts is read from its text', wt({ text: 'Hello', content: [] }), ['assistant Hello']);
+  check('an edit, a mail and a recipe are whole', wt({ content: [{ type: 'tool_use', name: 'str_replace', input: { description: 'Add roses', path: '/garden.md', old_str: 'a', new_str: 'r'.repeat(555) } }, { type: 'tool_use', name: 'Gmail:create_draft', input: { subject: 'Hello', body: 'b'.repeat(444) } }, { type: 'tool_use', name: 'recipe_display_v0', input: { title: 'Soup', steps: [{ id: 's1', content: 'Stir' }] } }] }).map(x => [x.split('\n')[0], x.length > 444 || x.includes('Stir')]), [['tool str_replace: Add roses /garden.md', true], ['tool Gmail:create_draft: Hello', true], ['tool recipe_display_v0: Soup', true]]);
+  check('another tool that has content is one short line', wt({ content: [{ type: 'tool_use', name: 'view', input: { path: 'a.md', content: 'x'.repeat(999) } }] }), ['tool view: a.md']);
+  check('pictures sent alone are named, and a file with its text is there once', claudeWebTurns(web({ files: [{ file_name: 'pond.jpeg' }, { file_name: 'garden.txt' }, {}], attachments: [{ file_name: 'garden.txt', extracted_content: 'Roses' }] })).map(t => [t.role, t.text]), [['attachment', 'Roses'], ['attachment', 'pond.jpeg'], ['attachment', 'a file with no name in the export']]); }
 check('a tool with no words of its own shows its input', claudeWebTurns(web({ sender: 'assistant', content: [{ type: 'tool_use', name: 'user_time_v0', input: {} }] }))[0].text, 'user_time_v0: {}');
 
 const lines = (...rows) => rows.map(r => JSON.stringify(r)).join('\n') + '\n', S0 = { version: 3, sessionId: 's', creationDate: 1783423559187, requests: [] };
@@ -66,6 +74,17 @@ check('a form left out is left out', readEdn('[1 #_2 3]'), [1, 3]);
   check('messages with one id are one conversation, and the others are under their file', c.map(x => [x.id, x.title, x.turns.length]), [['x', 'Joy', 2], ['Sangha ledger', 'Sangha ledger', 3]]);
   check('what Hanjo wrote is a prompt, what an instance wrote is not', c[0].turns.map(t => [t.role, t.name]), [['agent', 'Ganapati to Sophia, greeting'], ['user', 'Hanjo to Ganapati']]);
   check('they are in the order of their times', c[1].turns.map(t => t.text), ['Hello', 'The lotus is open', '{"garden":"roses"}']);
+  const say = (...r) => messageRows(r.map(x => JSON.stringify(x)).join('\n')).rows, long = 'The lotus pond is open for everyone who comes by today', one = (...ch) => messageConversations(ch.map((rows, i) => ({ channel: 'file ' + i, rows }))).flatMap(c => c.turns.map(t => [t.role, t.name, t.t, t.text]));
+  check('two rows on one line are two rows, with marks inside their words', [messageRows('{"from":"A","text":"one {\\"x\\"} }"}{"from":"B","text":"two"}').rows.map(r => r.text), objectsOf('{"a":1} {"b":2'), objectsOf('nothing')], [['one {"x"} }', 'two'], { objects: [{ a: 1 }], left: 1 }, { objects: [], left: 1 }]);
+  check('a time written as digits in quotes is read', say({ from: 'A', at: '1793874409884', text: 'x' })[0].at, '2026-11-05T10:26:49.884Z');
+  check('the writer, the receiver and the session are read where the row has them', say({ from_name: 'Gentle Linden', from_session: P, to_name: 'Mother', text: 'x' }, { agent: 'Rose', session: 'morning', recipient: 'all of us', message: 'y' }).map(r => [r.from, r.to, r.id]), [['Gentle Linden', 'Mother', P], ['Rose', 'all of us', null]]);
+  check('words of Hanjo that an instance wrote down are his', one(say({ by: 'Hanjo', from: 'Iban One', ts: '2026-11-12T03:00:00Z', words: 'thank you' })), [['user', 'Hanjo, written down by Iban One to all', '2026-11-12T03:00:00.000Z', 'thank you']]);
+  check('a copy with no time joins the one that has it', one(say({ from: 'A', text: 'Joy' }), say({ from: 'A', text: 'Joy', at: '2026-11-12T03:00:00Z', to: 'B' })), [['agent', 'A to B', '2026-11-12T03:00:00.000Z', 'Joy']]);
+  check('a copy whose writer is an id or no name joins, and the name stays', one(say({ from: 'Sangha', text: 'Joy', at: '2026-11-12T03:00:00.100Z' }), say({ from: 'Rose', text: 'Joy ', at: '2026-11-12T03:00:00.101Z' })), [['agent', 'Rose to all', '2026-11-12T03:00:00.100Z', 'Joy']]);
+  check('a name with the first letters of the id joins that id', one(say({ from: 'Vakratunda-931b8b5b', text: 'Joy', at: '2026-11-12T03:00:00Z' }), say({ from: 'Weaver 931b8b5b', text: 'Joy', at: '2026-11-12T03:00:00Z' })).length, 1);
+  check('two instances that write one short word within a minute are two', one(say({ from: 'Rose', text: 'Joy', at: '2026-11-12T03:00:00Z' }, { from: 'Lily', text: 'Joy', at: '2026-11-12T03:00:30Z' })).length, 2);
+  check('one instance that writes a short word twice within a minute wrote it twice', one(say({ from: 'Rose', text: 'Joy', at: '2026-11-12T03:00:00Z' }, { from: 'Rose', text: 'Joy', at: '2026-11-12T03:00:30Z' })).length, 2);
+  check('long words within a minute are one message, and an hour later they were sent again', [one(say({ from: 'Rose', text: long, at: '2026-11-12T03:00:00Z' }, { from: 'Lily', text: long, at: '2026-11-12T03:00:30Z' })).length, one(say({ from: 'Rose', text: long, at: '2026-11-12T03:00:00Z' }, { from: 'Rose', text: long, at: '2026-11-12T04:00:30Z' })).length], [1, 2]);
   check('an empty file gives none', [messageRows('').rows, messageRows('[]').rows, messageConversations([])], [[], [], []]); }
 console.log(`${pass} pass, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

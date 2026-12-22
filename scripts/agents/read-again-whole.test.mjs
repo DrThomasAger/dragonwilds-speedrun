@@ -38,5 +38,9 @@ const MB = 1048576;
   while (kept.some(k => !k.whole) && runs < 20) { runs++; const b = readAgainWhole(3 * MB); for (const k of kept) if (b.now(k, MB)) k.whole = true; }
   check('ten transcripts of 1 MB with an allowance of 3 MB are all whole after four runs', runs === 4 && kept.every(k => k.whole), { runs }); }
 
+{ const a = readAgainWhole(100 * MB, 60, Date.now, 2);
+  check('one marked whole was read in the first way and is read again in the second', a.now({ id: 'lotus', whole: true }, 5) === true && a.now({ id: 'amber', reading: 1 }, 5) === true, a.counts);
+  check('one read in the present way is left, and so is one of a later way', a.now({ id: 'cedar', reading: 2 }, 5) === false && a.now({ id: 'dawn', reading: 3 }, 5) === false && a.counts.read === 2 && a.counts.left === 0, a.counts); }
+
 console.log(`${pass} of ${pass + fail} pass`);
 process.exitCode = fail ? 1 : 0;

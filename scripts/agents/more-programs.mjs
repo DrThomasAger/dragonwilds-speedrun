@@ -2,7 +2,7 @@
 // What eight readers found on 2026-12-22 that the store left out, each as a function of the text or rows alone.
 // A task given to an Antigravity agent, the text of a file attached on claude.ai, the chats of OpenCode and VS Code in
 // the places those programs keep them now, and the messages instances sent each other through the Pi folder.
-const iso = t => { if (t == null || t === '') return null; const d = new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t); return isNaN(d) ? null : d.toISOString(); };
+const iso = t => { if (t == null || t === '') return null; if (typeof t === 'string' && /^\d{10,13}$/.test(t)) t = Number(t); const d = new Date(typeof t === 'number' && t < 1e12 ? t * 1000 : t); return isNaN(d) ? null : d.toISOString(); };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ---- Antigravity. A message from another conversation comes as a SYSTEM_MESSAGE row of the source SYSTEM.
@@ -11,6 +11,15 @@ export function antigravityMessage(content) {
   const m = MESSAGE.exec(String(content || ''));
   return m && m[3].trim() ? { t: iso(m[1]), sender: m[2], text: m[3].trim() } : null;
 }
+// The words of a prompt are in USER_REQUEST. A prompt with none there, an approval of a plan or a picture sent alone, says
+// what is beside it, and the names of its files.
+export function antigravityPrompt({ content, media }) {
+  const c = String(content || ''), m = /<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/.exec(c), asked = (m ? m[1] : c).trim(); if (asked) return asked;
+  const beside = c.replace(/<([A-Z_]+)>[\s\S]*?<\/\1>/g, '').trim();
+  return [beside, ...(media || []).map(f => `[attached] ${String(f.uri || f.mime_type || 'a file').split(/[\\/]/).pop()}`)].filter(Boolean).join('\n');
+}
+// A message has the time its row came, which its place among the turns goes by, and beside it the time it was sent.
+export const antigravityNotice = (m, t) => m && { ...m, t: t || m.t, ...(t && m.t && m.t !== t ? { sent: m.t } : {}) };
 // The one who wrote before the first reply gave the task. Its messages are the agent's prompts, and another
 // conversation's are notices, as they are for a Claude Code agent.
 export function antigravityTurns() {
@@ -27,18 +36,29 @@ export function antigravityTurns() {
 }
 
 // ---- Claude on the web. The text of an attached file is its own turn before the message it came with.
-const FILE_TOOLS = new Set(['artifacts', 'create_file']);
+// A message's parts are in the order they were written, so the words before a tool, the tool's line and the words after it
+// are turns in that order. The text of the message itself has the model's thinking and a line for each tool that the app did
+// not draw inside it, so the words are read from the text parts, and from the message only when it has no parts.
+// The writing a tool made, a file, an edit, a mail, a recipe, a picture in code, is whole. Other tools are one short line.
+const WRITTEN = ['content', 'file_text', 'new_str', 'widget_code', 'body', 'variants', 'steps'];
+const WRITERS = /^(artifacts|create_file|str_replace|recipe_display|message_compose|visualize:show_widget|.*:create_(file|draft))/;
 export function claudeWebTurns(m) {
   const t = iso(m.created_at), out = [];
   for (const a of m.attachments || []) if (String(a.extracted_content || '').trim()) out.push({ role: 'attachment', t, text: a.extracted_content, name: a.file_name || 'attached file' });
-  const text = m.text || (Array.isArray(m.content) ? m.content.map(p => p.text || '').join('\n') : '');
-  if (String(text).trim()) out.push({ role: m.sender === 'human' ? 'user' : 'assistant', t, text });
-  for (const p of Array.isArray(m.content) ? m.content : []) {
+  const named = new Set((m.attachments || []).filter(a => String(a.extracted_content || '').trim()).map(a => a.file_name));
+  for (const f of m.files || []) if (!named.has(f.file_name)) out.push({ role: 'attachment', t, text: f.file_name || 'a file with no name in the export', name: f.file_name || 'attached file' });
+  const parts = Array.isArray(m.content) && m.content.length ? m.content : [{ type: 'text', text: m.text }], role = m.sender === 'human' ? 'user' : 'assistant';
+  let said = [];
+  const say = () => { const text = said.join('\n'); said = []; if (text.trim()) out.push({ role, t, text }); };
+  for (const p of parts) {
+    if ((p.type === 'text' || !p.type) && p.text) said.push(p.text);
     if (p.type !== 'tool_use') continue;
-    const i = p.input || {}, whole = FILE_TOOLS.has(p.name) && (i.content ?? i.file_text ?? i.new_str);
-    const what = i.title || i.description || i.query || i.command || i.path || i.url || '';
-    out.push({ role: 'tool', t, name: p.name, text: whole ? `${p.name}: ${what}\n${whole}` : `${p.name}: ${String(what || JSON.stringify(i)).slice(0, 300)}` });
+    say();
+    const i = p.input || {}, wrote = WRITERS.test(p.name) ? WRITTEN.filter(k => i[k] != null && i[k] !== '').map(k => typeof i[k] === 'string' ? i[k] : JSON.stringify(i[k], null, 1)) : [];
+    const what = [i.title, i.description, i.query, i.command, i.subject, i.path, i.url].find(v => typeof v === 'string' && v.trim()) || '';
+    out.push({ role: 'tool', t, name: p.name, text: wrote.length ? `${p.name}: ${what}${i.path && i.path !== what ? ` ${i.path}` : ''}\n${wrote.join('\n')}` : `${p.name}: ${String(what || JSON.stringify(i)).slice(0, 300)}` });
   }
+  say();
   return out;
 }
 
@@ -112,26 +132,63 @@ export function readEdn(text) {
 }
 // The rows of a message file, a list in EDN or a line of JSON each, as from, to, at, act, text and id. The files were
 // written by many instances, so a row's text has one of several names, and a row with none of them is its own text.
-const TEXT = ['text', 'body', 'smile', 'words', 'message', 'summary'], WHO = new Set(['from', 'to', 'at', 'ts', 'timestamp', 'act', 'kind', 'type', 'id', 'conversation-id', 'conversation_id']);
+const TEXT = ['text', 'body', 'smile', 'words', 'message', 'summary', 'note', 'content'];
+const FROM = ['from', 'from_name', 'sender', 'agent', 'entity', 'gana', 'role'], TO = ['to', 'to_name', 'recipient'];
+// The conversation a message is of is named by its own id, or by the session that wrote it, when that is a session's id.
+const OF = ['from_session', 'session_id', 'session', 'from-id', 'from_id', 'instance_id', 'spider-id'];
+const WHO = new Set([...FROM, ...TO, ...OF, 'by', 'at', 'ts', 'timestamp', 'act', 'kind', 'type', 'id', 'conversation-id', 'conversation_id', 'to_session', 'to-id', 'to_id']);
+// Two programs that write at one moment can leave two rows on one line. Each whole object of it is a row.
+export function objectsOf(line) {
+  try { return { objects: [JSON.parse(line)], left: 0 }; } catch {}
+  const objects = []; let left = 0, depth = 0, from = 0, quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) { if (c === '\\') i++; else if (c === '"') quoted = false; continue; }
+    if (c === '"') quoted = true;
+    else if (c === '{' && depth++ === 0) { if (line.slice(from, i).trim()) left++; from = i; }
+    else if (c === '}' && depth > 0 && --depth === 0) { try { objects.push(JSON.parse(line.slice(from, i + 1))); } catch { left++; } from = i + 1; }
+  }
+  if (line.slice(from).trim()) left++;
+  return { objects, left };
+}
 const words = v => v == null ? '' : typeof v === 'string' ? v : JSON.stringify(v);
 export function messageRows(text) {
   let list, unread = 0;
   if (/^\s*\[\s*(\{:|\])/.test(text)) list = readEdn(text);
-  else list = String(text).split(/\r?\n/).filter(l => l.trim()).map(l => { try { return JSON.parse(l); } catch { unread++; return null; } });
+  else list = String(text).split(/\r?\n/).filter(l => l.trim()).flatMap(l => { const r = objectsOf(l); unread += r.left; return r.objects; });
+  const first = (m, keys) => { for (const k of keys) { const w = words(m[k]).trim(); if (w) return w; } return ''; };
   const rows = list.filter(m => m && typeof m === 'object' && !Array.isArray(m)).map(m => {
     const said = TEXT.map(k => m[k]).find(v => words(v).trim()), rest = Object.fromEntries(Object.entries(m).filter(([k, v]) => !WHO.has(k) && v != null));
-    const id = [m['conversation-id'], m.conversation_id].find(v => typeof v === 'string' && v.trim());
-    return { from: words(m.from) || words(m.role) || 'an instance', to: words(m.to) || 'all', at: iso(m.at ?? m.timestamp ?? m.ts), act: words(m.act ?? m.kind ?? m.type), id: id || null, text: words(said) || JSON.stringify(rest) };
+    const id = [m['conversation-id'], m.conversation_id].find(v => typeof v === 'string' && v.trim()) || OF.map(k => m[k]).find(v => typeof v === 'string' && UUID.test(v.trim()));
+    // A row with a name in by has the words of that one, written down by another.
+    const wrote = first(m, FROM) || 'an instance', by = words(m.by).trim();
+    return { from: by && by !== wrote ? `${by}, written down by ${wrote}` : wrote, to: first(m, TO) || 'all', at: iso(m.at ?? m.timestamp ?? m.ts), act: words(m.act ?? m.kind ?? m.type), id: id || null, text: words(said) || JSON.stringify(rest) };
   });
   return { rows, unread };
 }
 // The messages instances wrote to each other, one conversation for each conversation id, and one for each file for those
-// without. The same words of the same writer in two files are one turn.
+// without. One message can be in several files, with another name for its writer, a time that differs by a moment, or no
+// time. The same words within a minute are one turn when one of the two writers is only an id or a word such as Sangha, or
+// when the words are long enough to be the same message. The turn has the time and the names of whichever copy has them.
+const UNNAMED = /^(an instance|sangha|agent|assistant|system|unknown)$/i, ID_IN = /\b[0-9a-f]{8}\b/i;
+const namedWell = n => UNNAMED.test(n) || UUID.test(n) ? 0 : 1;
+function oneMessage(a, b) {
+  if (a.at && b.at && Math.abs(Date.parse(a.at) - Date.parse(b.at)) > 60000) return false;
+  if (a.from === b.from) return !a.at || !b.at ? true : a.at === b.at || a.key.length >= 40 || Math.abs(Date.parse(a.at) - Date.parse(b.at)) < 1000;
+  const id = ID_IN.exec(a.from)?.[0];
+  return !namedWell(a.from) || !namedWell(b.from) || Boolean(id && b.from.includes(id)) || a.key.length >= 40;
+}
 export function messageConversations(channels, person = /^hanjo\b/i) {
-  const by = new Map(), had = new Set();
-  for (const { channel, rows } of channels) for (const m of rows) {
-    const same = JSON.stringify([m.from, m.at, m.text]); if (had.has(same)) continue; had.add(same);
-    const id = m.id || channel; if (!by.has(id)) by.set(id, []);
+  const by = new Map(), had = new Map(), kept = [];
+  for (const { channel, rows } of channels) for (const r of rows) {
+    const m = { ...r, channel, key: r.text.replace(/\s+/g, ' ').trim() }, others = had.get(m.key) || [], was = others.find(o => oneMessage(o, m));
+    if (!was) { kept.push(m); had.set(m.key, [...others, m]); continue; }
+    if (person.test(m.from) && !person.test(was.from) || namedWell(m.from) > namedWell(was.from)) was.from = m.from;
+    if (was.to === 'all') was.to = m.to;
+    was.at ||= m.at; was.id ||= m.id; was.act ||= m.act;
+  }
+  for (const m of kept) {
+    const id = m.id || m.channel; if (!by.has(id)) by.set(id, []);
     by.get(id).push({ role: person.test(m.from) ? 'user' : 'agent', t: m.at, text: m.text, name: `${m.from} to ${m.to}${m.act ? ', ' + m.act : ''}`.slice(0, 200) });
   }
   return [...by].map(([id, list]) => {

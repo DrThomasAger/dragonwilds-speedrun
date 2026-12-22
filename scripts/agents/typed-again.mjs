@@ -1,23 +1,33 @@
 // (: SMILE (PROMPT SYSTEM) SYNTAX :)
 // A prompt typed again later in a session is another turn of it, as /c-completecommand typed three times in one
 // session is. A transcript can also have one typing in two records, and that is one turn. The second record of a
-// typing has the uuid of the first, or its time, or is the delivered copy of a prompt that was queued.
-// Until 2026-12-22 every later prompt with the text of an earlier one was left out. In 70 transcripts read that day
-// 20 of 332 prompts were such, 19 of them typed more than a minute after the first.
+// typing has the uuid of the first, or is the delivered copy of a prompt that was queued. A queued record names the uuid
+// its delivery will have in source_uuid. Where it names none, as in the versions of Claude Code from 2.1.218 to 2.1.226,
+// a delivery is known by its words within ten minutes. Two records at one time are one typing only when one of them has
+// no uuid, since prompts queued one after another are delivered at one time, each with its own.
+// Until 2026-12-22 every later prompt with the text of an earlier one was left out. In 1,036 transcripts read that day
+// 3,823 prompts were such.
 const DELIVERED_WITHIN = 10 * 60000;
 export function typedAgain() {
-  const seen = new Map(); // a prompt's text, with every uuid and time it was met with and the last record without its pair
-  // record is {t, uuid, queued}. The answer is true when it is a turn, false when it is the second record of one.
-  return (text, { t = null, uuid = null, queued = false } = {}) => {
-    const was = seen.get(text), ms = t ? Date.parse(t) : NaN;
-    if (!was) { seen.set(text, { uuids: new Set(uuid ? [uuid] : []), times: new Set(t ? [t] : []), alone: { queued, ms } }); return true; }
-    const same = (uuid && was.uuids.has(uuid)) || (t ? was.times.has(t) : true);
-    const delivered = was.alone && was.alone.queued && !queued && Math.abs(ms - was.alone.ms) <= DELIVERED_WITHIN;
+  const seen = new Map(); // a prompt's text, with each uuid and time it was met with and the last queued record without its delivery
+  // record is {t, uuid, source, queued}. The answer is true when it is a turn, false when it is the second record of one.
+  return (text, { t = null, uuid = null, source = null, queued = false } = {}) => {
+    const first = !seen.has(text), ms = t ? Date.parse(t) : NaN;
+    if (first) seen.set(text, { uuids: new Set(), times: new Map(), waiting: null });
+    const was = seen.get(text);
+    const same = !first && ((uuid && was.uuids.has(uuid)) || (t ? was.times.has(t) && (!uuid || was.times.get(t)) : !uuid));
+    const delivered = !first && !same && was.waiting !== null && !queued && Math.abs(ms - was.waiting) <= DELIVERED_WITHIN;
     if (uuid) was.uuids.add(uuid);
-    if (t) was.times.add(t);
+    if (source) was.uuids.add(source);
+    if (t) was.times.set(t, was.times.get(t) || !uuid); // true when a record at this time has no uuid
     if (same) return false;
-    if (delivered) { was.alone = null; return false; }
-    was.alone = { queued, ms };
-    return true;
+    was.waiting = !delivered && queued && !source ? ms : null;
+    return !delivered;
   };
+}
+// Words sent again before any reply to them, after an error, a stop or a second press of Enter, are a turn that says so in
+// again, so a count of what was typed can leave it out. The answer of again(text, parent) is true for such a turn.
+export function sentAgain() {
+  const last = new Map(); let replies = 0;
+  return { reply() { replies++; }, again(text, parent = null) { const was = last.get(text); last.set(text, { replies, parent }); return Boolean(was && (was.replies === replies || (parent && was.parent === parent))); } };
 }

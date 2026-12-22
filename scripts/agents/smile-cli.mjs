@@ -135,7 +135,7 @@ if (cmd === 'stats' || cmd === 'status' || cmd === 'convos') {
   } else {
     console.log(`=== Sangha & Smile Archive ===`);
     console.log(`Archive source      : ${s.kbSource}`);
-    console.log(`Total conversations : ${s.totalConversations}`);
+    console.log(`Total conversations : ${s.totalConversations}, and ${s.secondCopies} further copies of them`);
     for (const [src, cnt] of Object.entries(s.bySource)) {
       console.log(`  ${src.padEnd(22)} : ${cnt}`);
     }
@@ -180,10 +180,10 @@ if (cmd === 'chat' || cmd === 'show') {
   const { getConversation } = await loadSearchLib();
   const id = positional.join(' ');
   if (!id) {
-    console.error('Usage: smile chat <conversation-id-or-title> [--max-turns=80] [--json]');
+    console.error('Usage: smile chat <conversation-id-or-title> [--max-turns=80 | --last=22] [--whole-files] [--json]');
     process.exit(1);
   }
-  const conv = getConversation(id, { maxTurns: Number(flags['max-turns'] || flags.limit || 80) });
+  const conv = getConversation(id, { maxTurns: Number(flags['max-turns'] || flags.limit || 80), lastTurns: Number(flags.last || 0), fileCharacters: flags['whole-files'] ? 0 : 2000 });
   if (flags.json) {
     console.log(JSON.stringify(conv, null, 2));
   } else {
@@ -192,7 +192,7 @@ if (cmd === 'chat' || cmd === 'show') {
     console.log(`Started: ${conv.started || '-'} | Ended: ${conv.ended || '-'} | Turns: ${conv.totalTurns}\n`);
     for (const t of conv.turns || []) {
       const ts = t.t ? ` [${t.t.slice(0, 19).replace('T', ' ')}]` : '';
-      console.log(`--- ${t.role.toUpperCase()}${ts} ---`);
+      console.log(`--- ${t.role.toUpperCase()}${t.name ? ` ${t.name}` : ''}${ts} ---`);
       console.log(t.text);
       console.log('');
     }
@@ -211,10 +211,10 @@ if (cmd === 'continue') {
   const { continueConversation } = await loadSearchLib();
   const id = positional.join(' ');
   if (!id) {
-    console.error('Usage: smile continue <conversation-id-or-title> [--max-turns=250]');
+    console.error('Usage: smile continue <conversation-id-or-title> [--max-turns=250] [--whole-files]');
     process.exit(1);
   }
-  const text = continueConversation(id, { maxTurns: Number(flags['max-turns'] || flags.limit || 250) });
+  const text = continueConversation(id, { maxTurns: Number(flags['max-turns'] || flags.limit || 250), fileCharacters: flags['whole-files'] ? 0 : 2000 });
   console.log(text);
   process.exit(0);
 }

@@ -42,13 +42,13 @@ const olive = put('sess-olive.jsonl', turns('sess-olive', 8, 'olive')), oliveCop
 fs.mkdirSync(path.join(STORE, 'conversations'), { recursive: true });
 const seen = {};
 const realSeen = 'D:\\Work\\Sangha History\\vault\\agents\\transcripts-seen.json';
-if (fs.existsSync(realSeen)) for (const [f, v] of Object.entries(JSON.parse(fs.readFileSync(realSeen, 'utf8')))) if (!f.toLowerCase().startsWith('c:\\users\\')) seen[f] = { ...v, whole: true, id: path.win32.basename(f, '.jsonl'), ...(path.win32.basename(f).startsWith('agent-') ? { agent: true } : {}) };
+if (fs.existsSync(realSeen)) for (const [f, v] of Object.entries(JSON.parse(fs.readFileSync(realSeen, 'utf8')))) if (!f.toLowerCase().startsWith('c:\\users\\')) seen[f] = { ...v, reading: 99, id: path.win32.basename(f, '.jsonl'), ...(path.win32.basename(f).startsWith('agent-') ? { agent: true } : {}) };
 const outside = Object.keys(seen).length;
 const stat = f => { const s = fs.statSync(f); return { size: s.size, mtime: s.mtimeMs }; };
 seen[amber] = { ...stat(amber), id: 'sess-amber' };
-seen[cedar] = { ...stat(cedar), id: 'sess-cedar', whole: true };
+seen[cedar] = { ...stat(cedar), id: 'sess-cedar', reading: 99 };
 // maple was read as the reader did until 2026-12-22, the agent's ten turns as the session's conversation, and robin has its own copy
-for (const [f, id] of [[maple, 'sess-maple'], [robin, 'sess-maple'], [birch, 'sess-birch'], [later, 'sess-birch'], [olive, 'sess-olive'], [oliveCopy, 'sess-olive']]) seen[f] = { ...stat(f), id, whole: true };
+for (const [f, id] of [[maple, 'sess-maple'], [robin, 'sess-maple'], [birch, 'sess-birch'], [later, 'sess-birch'], [olive, 'sess-olive'], [oliveCopy, 'sess-olive']]) seen[f] = { ...stat(f), id, reading: 99 };
 const planted = (file, id, n, from) => { const c = { id, source: 'claude-code', title: from, turns: Array.from({ length: n }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', text: `${from} turn ${i}` })) };
   fs.writeFileSync(path.join(STORE, 'conversations', file), JSON.stringify(c)); return { file, id, source: 'claude-code', title: from, turns: n }; };
 const rows = [planted('claude-code-sess-maple.json', 'sess-maple', 10, 'robin'), planted('claude-code-subagent-sess-maple-agent-robin.json', 'sess-maple-agent-robin', 10, 'robin kept before'),
@@ -73,7 +73,7 @@ check('the agent of the workflow is kept with the name of its workflow, 6,000 ch
 check('the journal of the workflow is no conversation', !fs.readdirSync(path.join(STORE, 'conversations')).some(f => /journal/.test(f)), fs.readdirSync(path.join(STORE, 'conversations')));
 check('the reader says it read one unchanged transcript again', /claude-code 1 unchanged transcripts read again/.test(r.stdout), (r.stdout.match(/.*read again.*/) || [''])[0]);
 const after = JSON.parse(fs.readFileSync(path.join(STORE, 'transcripts-seen.json'), 'utf8'));
-check('each transcript read is marked whole in the record of what was read', [lotus, amber, cedar].every(f => after[f] && after[f].whole === true), [lotus, amber, cedar].map(f => after[f]));
+check('each transcript read is marked with the way it was read in', [lotus, amber].every(f => after[f] && after[f].reading === 2 && !('whole' in after[f])) && after[cedar]?.reading === 99, [lotus, amber, cedar].map(f => after[f]));
 const idx = JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8'));
 check('the index lists the two sessions read and the two agents', ['claude-code-sess-lotus.json', 'claude-code-sess-amber.json', 'claude-code-subagent-sess-lotus-agent-jasmine.json', 'claude-code-subagent-sess-lotus-agent-brook.json'].every(f => idx.conversations.some(c => c.file === f)), idx.conversations.map(c => c.file));
 
@@ -149,6 +149,49 @@ const cp = conv('claude-code-sess-poppy.json');
 check('each time the same words were typed is a turn', cp?.turns.filter(t => t.text === 'continue').map(t => t.t.slice(11, 16)).join() === '05:00,05:01,06:30,08:31', cp?.turns);
 check('words queued and then delivered are one turn, and typed again later another', cp?.turns.filter(t => t.text === 'Name a flower').map(t => t.t.slice(11, 16)).join() === '07:00,08:00', cp?.turns);
 check('a command given twice is two turns', cp?.turns.filter(t => t.text === '[CMD] /C-auto').length === 2, cp?.turns);
+
+// slash commands with words, a message with a command inside it, and prompts that are a list of parts
+const slash = (name, words) => `<command-message>${name.slice(1)}</command-message>\n<command-name>${name}</command-name>\n<command-args>${words}</command-args>`;
+const task = `[Workflow harness] The harness relays the user request below.\n\n${slash('/C-focus', 'the pond')}\n\nPlant the bed by the brook.`;
+const sage = [typed('05:00', slash('/C-blog', 'a pond at dawn, 22 lines')), typed('05:10', '<command-name>/C-doula</command-name>\n<command-message>C-doula</command-message>\n<command-args></command-args>'),
+  typed('05:20', slash('/C-all', 'keep <b>every</b> flower\nand its </command-args> tag')), typed('05:30', task), queued('06:00', '/C-verify the garden'), typed('06:01', slash('/C-verify', 'the garden')),
+  queued('07:00', [{ type: 'image', source: {} }, { type: 'text', text: '[Image #3] Just tell me which flower this is' }]), queued('07:10', [{ type: 'text', text: 'one' }, { type: 'text', text: 'two' }]), queued('07:20', [{ type: 'image', source: {} }]),
+  typed('07:35', [{ type: 'image', source: {} }]), typed('07:40', [{ type: 'tool_result', content: [{ type: 'image', source: {} }] }]), typed('07:50', [{ type: 'text', text: slash('/C-par', 'in a list') }]), queued('08:00', null)];
+put('sess-sage.jsonl', sage.map(line).join(''));
+run();
+const cs = conv('claude-code-sess-sage.json'), at = t => cs?.turns.filter(x => x.t.slice(11, 16) === t).map(x => x.text);
+check('a command is stored with the words typed after it', at('05:00')?.[0] === '[CMD] /C-blog a pond at dawn, 22 lines', at('05:00'));
+check('a command alone, its name before its message, is stored by its name', at('05:10')?.[0] === '[CMD] /C-doula', at('05:10'));
+check('the words keep their lines, tags and marks', at('05:20')?.[0] === '[CMD] /C-all keep <b>every</b> flower\nand its </command-args> tag', at('05:20'));
+check('a message with a command inside it stays whole', at('05:30')?.[0] === task, at('05:30'));
+check('a command that was queued and then delivered is one turn', at('06:00')?.length === 1 && at('06:01')?.length === 0, [at('06:00'), at('06:01')]);
+check('a queued prompt with an image is stored with its words', at('07:00')?.[0] === '[Image #3] Just tell me which flower this is', at('07:00'));
+check('a queued list of words is stored whole', at('07:10')?.[0] === 'one\ntwo', at('07:10'));
+check('an image alone says so, queued or typed', at('07:20')?.[0] === '[image]' && at('07:35')?.[0] === '[image]', [at('07:20'), at('07:35')]);
+check('an image a tool gave is no prompt, and a queued prompt with nothing in it is left', at('07:40')?.length === 0 && at('08:00')?.length === 0, [at('07:40'), at('08:00')]);
+check('a command that arrives as a list of parts is read as a command', at('07:50')?.[0] === '[CMD] /C-par in a list', at('07:50'));
+{ // what a program wrote in a person's place, reminders before the words, and words sent again
+  const R = '<system-reminder>\nThe garden is open.\n</system-reminder>', u = (s, content, o = {}) => ({ ...typed(s, content), ...o }), id = n => ({ uuid: 'fern-' + n, parentUuid: 'fern-' + (n - 1) });
+  put('sess-fern.jsonl', [u('05:00', R + '\n' + R + '\ndo all of it', id(1)), u('05:10', R, id(2)), { ...queued('05:20', [{ type: 'text', text: R }, { type: 'text', text: 'water it' }]), ...id(3) }, u('05:30', 'This session is being continued', { ...id(4), isCompactSummary: true }),
+    u('05:40', slash('/loop', 'every hour'), { ...id(5), scheduledTaskId: 't1' }), u('05:50', 'a note of the app', { ...id(6), hostSaysNotTyped: true }), u('06:00', slash('/workflow', ''), { ...id(7), isMeta: true }), { ...queued('06:10', 'A delivery notice'), ...id(8), attachment: { type: 'queued_command', prompt: 'A delivery notice', isMeta: true } },
+    u('06:20', 'bloom', id(9)), u('06:22', 'bloom', { ...id(11) }), u('06:25', 'bloom', { uuid: 'fern-13', parentUuid: 'fern-10' }), { type: 'assistant', timestamp: '2026-12-21T06:26:00.000Z', uuid: 'fern-14', message: { model: '<synthetic>', content: [{ type: 'text', text: 'a limit' }] } }, u('06:27', 'bloom', { uuid: 'fern-15', parentUuid: 'fern-14' }),
+    { type: 'assistant', timestamp: '2026-12-21T06:28:00.000Z', uuid: 'fern-16', message: { model: 'rose', content: [{ type: 'text', text: 'It blooms' }] } }, u('06:30', 'bloom', { uuid: 'fern-17', parentUuid: 'fern-16' })].map(line).join(''));
+  run(); const f = conv('claude-code-sess-fern.json'), has = t => f?.turns.filter(x => x.t.slice(11, 16) === t).map(x => `${x.role} ${x.text}`);
+  check('words after a reminder of the app are the prompt, and the reminder is a notice', JSON.stringify(has('05:00')) === JSON.stringify([`system ${R}\n${R}`, 'user do all of it']), has('05:00'));
+  check('a reminder alone is a notice', JSON.stringify(has('05:10')) === JSON.stringify([`system ${R}`]), has('05:10'));
+  check('a queued prompt with a reminder before it has its words', has('05:20')?.join('|') === `system ${R}|user water it`, has('05:20'));
+  check('a compaction summary, a scheduled run, a note of the app, a skill and a delivery notice are notices', ['05:30', '05:40', '05:50', '06:00', '06:10'].every(t => has(t)?.length === 1 && has(t)[0].startsWith('system ')), ['05:30', '05:40', '05:50', '06:00', '06:10'].map(has));
+  check('words sent again before a reply are turns that say so, and after a reply they are typed again', f?.turns.filter(t => t.text === 'bloom').map(t => t.again === true).join() === 'false,true,true,true,false', f?.turns.filter(t => t.text === 'bloom'));
+}
+{ // an unchanged transcript read in an earlier way is read again, and takes the place of what the store had of it
+  const store = path.join(STORE, 'conversations', 'claude-code-sess-sage.json'), old = JSON.parse(fs.readFileSync(store, 'utf8')), S = path.join(STORE, 'transcripts-seen.json'), all = JSON.parse(fs.readFileSync(S, 'utf8'));
+  old.turns = [...old.turns.map(t => ({ ...t, text: t.text.split(' ').slice(0, 2).join(' ') })), { role: 'user', t: '2026-12-21T06:01:00.000Z', text: '[CMD] /C-verify' }]; fs.writeFileSync(store, JSON.stringify(old));
+  const I = path.join(STORE, 'index.json'), ix = JSON.parse(fs.readFileSync(I, 'utf8')); ix.conversations.find(c => c.file === 'claude-code-sess-sage.json').turns = old.turns.length; fs.writeFileSync(I, JSON.stringify(ix));
+  const f = Object.keys(all).find(k => k.endsWith('sess-sage.jsonl')); all[f] = { ...all[f], whole: true }; delete all[f].reading; fs.writeFileSync(S, JSON.stringify(all));
+  run(); const again = conv('claude-code-sess-sage.json');
+  check('a transcript read in the first way is read again, also when the store had one turn more of it', again.turns.length === cs.turns.length && again.turns[0].text === '[CMD] /C-blog a pond at dawn, 22 lines', again.turns.map(t => t.text.slice(0, 30)));
+  check('and is marked with the present way', JSON.parse(fs.readFileSync(S, 'utf8'))[f].reading === 2, null);
+}
 
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);

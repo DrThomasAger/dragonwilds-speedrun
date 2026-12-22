@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'node:string_decoder';
 import { ROOT, OUT, TEMP_ROOT, HOME, readJSON, exists, iso } from './lib.mjs';
-import { antigravityTurns } from './more-programs.mjs';
+import { antigravityTurns, antigravityPrompt, antigravityNotice } from './more-programs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -62,7 +62,13 @@ export const SYNC_REPOS_SCRIPT = firstExisting([
   'D:\\claude-temp\\sync-all-repos.mjs',
 ], path.join(HERE, 'sync-all-repos.mjs'));
 
-export const INGEST_SCRIPT = path.join(HERE, 'ingest.mjs');
+// The one reader that writes the store. Another copy of this folder starts that same reader, since an earlier ingest.mjs
+// beside it would write the index without the sources added since (2,753 conversations on 2026-12-22).
+export const INGEST_SCRIPT = firstExisting([
+  process.env.SANGHA_READER,
+  path.join(HOME, 'Claude', 'Projects', 'V1CT0RY', 'V1CT0R10U5', 'From GitHub', 'dragonwilds-speedrun', 'scripts', 'agents', 'ingest.mjs'),
+  path.join(HERE, 'ingest.mjs'),
+], path.join(HERE, 'ingest.mjs'));
 export const VAULT_SYNC_SCRIPT = path.join(VAULT_DIR, 'sync.mjs');
 
 export function resolveKbDir() {
@@ -171,11 +177,10 @@ function parseLocalAntigravityTranscript(tfile, convId, surface) {
     try { r = JSON.parse(line); } catch { continue; }
     const t = iso(r.created_at);
     if (r.type === 'SYSTEM_MESSAGE' && r.source === 'SYSTEM') {
-      const m = messages.message(r.content, convId);
+      const m = antigravityNotice(messages.message(r.content, convId), t);
       if (m) turns.push(m);
     } else if (r.type === 'USER_INPUT' && typeof r.content === 'string') {
-      const m = r.content.match(/<USER_REQUEST>\r?\n?([\s\S]*?)\r?\n?<\/USER_REQUEST>/);
-      const txt = (m ? m[1] : r.content).trim();
+      const txt = antigravityPrompt(r);
       if (txt) turns.push({ role: 'user', t, text: txt });
     } else if (r.type === 'PLANNER_RESPONSE') {
       messages.reply();
@@ -238,7 +243,8 @@ function loadIndex() {
   const kb = resolveKbDir();
   const p = path.join(kb, 'index.json');
   const base = exists(p) ? readJSON(p) : { total: 0, bySource: {}, conversations: [] };
-  const existingIds = new Set((base.conversations || []).map(c => c.id));
+  // messages between instances are filed under the session that wrote them, which is a conversation of its own
+  const existingIds = new Set((base.conversations || []).filter(c => c.source !== 'instance-messages').map(c => c.id));
   const localAgy = getLocalAntigravityConversations(existingIds);
   for (const c of localAgy) existingIds.add(c.id);
   const localPi = getLocalPiConversations(existingIds);
@@ -306,7 +312,8 @@ export function getStats() {
   return {
     kbSource: kb,
     generated: idx.generated || null,
-    totalConversations: idx.total || 0,
+    totalConversations: idx.conversations.filter(c => !c.copyOf).length,
+    secondCopies: idx.conversations.filter(c => c.copyOf).length,
     bySource: idx.bySource || {},
     standingMemoryItems: memCount,
     instanceHarvestReports: harvCount,
@@ -473,19 +480,60 @@ function textStoreFresh(kb, direct) {
   return true;
 }
 
-// Writes the store from every conversation file of the index. A file that cannot be read or parsed is left out.
+// Gives fn each line of the text store as bytes, with the name of the conversation file the line begins with.
+function forEachStoreBytes(file, fn) {
+  const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(8 << 20);
+  let carry = [];
+  const give = line => { const m = /^\{"f":("(?:[^"\\]|\\.)*")/.exec(line.toString('utf8', 0, Math.min(line.length, 2000))); if (m) fn(JSON.parse(m[1]), line); };
+  try {
+    let n;
+    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      let at = 0, end;
+      while ((end = buf.indexOf(10, at)) !== -1 && end < n) { give(carry.length ? Buffer.concat([...carry, buf.subarray(at, end)]) : buf.subarray(at, end)); carry = []; at = end + 1; }
+      if (at < n) carry.push(Buffer.from(buf.subarray(at, n)));
+    }
+  } finally { fs.closeSync(fd); }
+}
+
+// Another program is writing the text now when a file being written beside it grew within the last minute. One that a
+// stopped program left is taken away after ten minutes.
+function textBeingWritten(kb) {
+  let now = false;
+  for (const f of fs.readdirSync(kb).filter(f => f.startsWith(TEXT_STORE + '.') && f.endsWith('.tmp'))) {
+    const age = Date.now() - (statOrNull(path.join(kb, f))?.mtimeMs ?? 0);
+    if (age < 60000) now = true; else if (age > 600000) try { fs.unlinkSync(path.join(kb, f)); } catch {}
+  }
+  return now;
+}
+
+// Writes the store from the conversation files of the index. The line of a file that is as it was is taken over from
+// the store there is, so an hour's changes take seconds and only the first writing opens every file (194 s for 53,332
+// on 2026-12-22). A file that cannot be read or parsed is left out. Each program writes under a name of its own and then
+// puts its file in place, and one whose file cannot be put in place leaves the text another program put there.
 function writeTextStore(kb, direct) {
   const { store, manifest } = textStorePaths(kb);
   const convDir = path.join(kb, 'conversations');
-  const tmp = store + '.tmp';
+  const tmp = `${store}.${process.pid}.tmp`;
+  const have = (exists(store) && exists(manifest) && readJSON(manifest)) || {};
   const out = fs.openSync(tmp, 'w');
-  const written = {};
-  let pending = [];
+  const written = {}, stats = new Map(direct.map(c => [c.file, statOrNull(path.join(convDir, c.file))]));
+  let pending = [], kept = 0;
   const flush = () => { if (pending.length) { fs.writeSync(out, pending.join('')); pending = []; } };
   try {
+    if (Object.keys(have).length) {
+      let bytes = [], size = 0; const NL = Buffer.from('\n');
+      const put = () => { if (size) { fs.writeSync(out, Buffer.concat(bytes)); bytes = []; size = 0; } };
+      forEachStoreBytes(store, (file, line) => {
+        const st = stats.get(file), m = have[file];
+        if (!st || !m || m[0] !== st.mtimeMs || m[1] !== st.size || written[file]) return;
+        bytes.push(Buffer.from(line), NL); size += line.length + 1; written[file] = m; kept++;
+        if (size > 8 << 20) put();
+      });
+      put();
+    }
     for (const c of direct) {
-      const st = statOrNull(path.join(convDir, c.file));
-      if (!st) continue;
+      const st = stats.get(c.file);
+      if (!st || written[c.file]) continue;
       let conv;
       try { conv = JSON.parse(fs.readFileSync(path.join(convDir, c.file), 'utf8')); } catch { continue; }
       const turns = (conv.turns || []).map(t => ({ r: t.role, t: t.t, x: String(t.text || '') }));
@@ -495,16 +543,19 @@ function writeTextStore(kb, direct) {
     }
     flush();
   } finally { fs.closeSync(out); }
-  fs.renameSync(tmp, store);
-  fs.writeFileSync(manifest, JSON.stringify(written));
-  return Object.keys(written).length;
+  try {
+    fs.renameSync(tmp, store);
+    fs.writeFileSync(tmp, JSON.stringify(written)); fs.renameSync(tmp, manifest);
+  } catch (e) { try { fs.unlinkSync(tmp); } catch {} if (!exists(store)) throw e; }
+  return { files: Object.keys(written).length, kept };
 }
 
 export function ensureTextStore() {
   const kb = resolveKbDir();
   const direct = loadIndex().conversations.filter(c => !isLocalFile(c.file));
   if (textStoreFresh(kb, direct)) return { built: false, files: direct.length };
-  return { built: true, files: writeTextStore(kb, direct) };
+  if (exists(textStorePaths(kb).store) && textBeingWritten(kb)) return { built: false, files: direct.length, beingWritten: true };
+  return { built: true, ...writeTextStore(kb, direct) };
 }
 
 function isLocalFile(file) {
@@ -600,19 +651,24 @@ export function searchConversations({ query = '', source = 'all', project = '', 
   return { totalMatched: scored.length, returned: top.length, results: top };
 }
 
-export function getConversation(idOrFile, { maxTurns = 80 } = {}) {
+// A file attached to a message can be 700,000 characters long. With a number of characters given, such a turn has that
+// many of them, and its last line says how long the file is and where all of it is.
+export const shortFile = (t, characters, file) => (t.role === 'attachment' && characters && t.text.length > characters
+  ? { ...t, characters: t.text.length, text: `${t.text.slice(0, characters)}\n[the first ${characters} of ${t.text.length} characters, all of them in ${file}]` } : t);
+
+export function getConversation(idOrFile, { maxTurns = 80, lastTurns = 0, fileCharacters = 0 } = {}) {
   const q = String(idOrFile || '').trim();
   if (!q) throw new Error('Conversation id is required');
   const kb = resolveKbDir();
   const convDir = path.join(kb, 'conversations');
   const idx = loadIndex();
   const qLower = q.toLowerCase();
-  let hit = idx.conversations.find(c =>
-    c.id.toLowerCase() === qLower ||
-    c.file.toLowerCase() === qLower ||
-    c.file.toLowerCase() === `${qLower}.json` ||
-    c.id.toLowerCase().startsWith(qLower)
-  );
+  // A file is that file. An id is the session's own entry, whatever other copies of the session have the same id.
+  let hit = idx.conversations.find(c => c.file.toLowerCase() === qLower || c.file.toLowerCase() === `${qLower}.json`);
+  if (!hit) {
+    hit = idx.conversations.find(c => c.id.toLowerCase() === qLower) || idx.conversations.find(c => c.id.toLowerCase().startsWith(qLower));
+    if (hit?.copyOf) hit = idx.conversations.find(c => c.file === hit.copyOf) || hit;
+  }
   if (!hit) {
     const terms = qLower.split(/\s+/).filter(Boolean);
     hit = idx.conversations.find(c => {
@@ -629,26 +685,35 @@ export function getConversation(idOrFile, { maxTurns = 80 } = {}) {
     const hs = readJSON(harvPath).harvests || [];
     harvest = hs.find(h => h.id === hit.id || h.id.startsWith(qLower) || (h.label && h.label.toLowerCase().includes(qLower))) || null;
   }
-  const totalTurns = (conv.turns || []).length;
+  const totalTurns = (conv.turns || []).length, shown = lastTurns ? conv.turns.slice(-lastTurns) : (conv.turns || []).slice(0, maxTurns);
   return {
     ...conv,
     totalTurns,
-    turns: (conv.turns || []).slice(0, maxTurns),
-    truncatedTurns: totalTurns > maxTurns ? totalTurns - maxTurns : 0,
+    turns: shown.map(t => shortFile(t, fileCharacters, path.join(convDir, hit.file))),
+    truncatedTurns: totalTurns - shown.length,
     ...(harvest ? { harvestReport: harvest } : {}),
   };
 }
 
-export function continueConversation(idOrTitle, { maxTurns = 250 } = {}) {
-  const conv = getConversation(idOrTitle, { maxTurns });
+// Who wrote a turn. A turn between instances has its writer and its reader as its name, a file has the name of the file,
+// and a task another agent gave has that agent.
+export function writerOf(t, conv) {
+  if (t.role === 'attachment') return `Attached file ${t.name || 'without a name'}`;
+  if (t.role === 'agent') return t.name || 'The agent that gave the task';
+  if (t.role === 'user') return t.name || 'Hanjo';
+  return conv.model || conv.source || 'Assistant';
+}
+
+export function continueConversation(idOrTitle, { maxTurns = 250, fileCharacters = 0 } = {}) {
+  const conv = getConversation(idOrTitle, { maxTurns, fileCharacters });
   const dt = (conv.ended || conv.started || '').slice(0, 10) || 'date unknown';
   const label = `Chat from ${conv.source}, model ${conv.model || 'unknown'}, project ${conv.project || 'general'}, ${dt}, titled ${conv.title || conv.id}. Carry it on from its last turn as the same assistant, in the same manner, and say which service and account it came from if asked.`;
   const lines = [label, ''];
   for (const t of conv.turns || []) {
-    if (t.role === 'tool' || t.role === 'system') continue;
+    // tools and their errors are left out, and so is a wording that was edited into another one
+    if (t.role === 'tool' || t.role === 'tool_error' || t.role === 'system' || t.name === 'edited') continue;
     const stamp = t.t ? `[${t.t.slice(11, 16)}] ` : '';
-    const who = t.role === 'user' ? 'Hanjo' : (conv.model || conv.source || 'Assistant');
-    lines.push(`${stamp}${who}: ${t.text}`);
+    lines.push(`${stamp}${writerOf(t, conv)}: ${t.text}`);
     lines.push('');
   }
   if (conv.harvestReport) {
@@ -727,15 +792,11 @@ export function listRepos({ filter = '', limit = 100 } = {}) {
     let entries;
     try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { return; }
     for (const e of entries) {
-      if (e.name === 'node_modules' || e.name === '.git') continue;
+      if (!e.isDirectory() || e.isSymbolicLink() || e.name === 'node_modules' || e.name === '.git') continue;
       const p = path.join(root, e.name);
-      let lst;
-      try { lst = fs.lstatSync(p); } catch { continue; }
-      if (lst.isSymbolicLink() || !lst.isDirectory()) continue;
-      let real;
-      try { real = fs.realpathSync(p).toLowerCase(); } catch { real = p.toLowerCase(); }
-      if (exists(path.join(p, '.git')) && !seen.has(real)) {
-        seen.add(real);
+      const real = () => { try { return fs.realpathSync(p).toLowerCase(); } catch { return p.toLowerCase(); } };
+      if (exists(path.join(p, '.git')) && !seen.has(real())) {
+        seen.add(real());
         let remote = '';
         try {
           const cfg = fs.readFileSync(path.join(p, '.git', 'config'), 'utf8');
@@ -797,7 +858,7 @@ export function runSync({ repos = true, cloneMissing = false, history = true, va
     out.repos = execFileSync('node', syncArgs, { env, encoding: 'utf8', timeout: 600000 }).trim().split('\n').slice(-5).join('\n');
   }
   if (history && exists(INGEST_SCRIPT)) {
-    out.history = execFileSync('node', [INGEST_SCRIPT, '--only=claude,harvests,claudeweb,smile,copilot,others,drive'], { env, encoding: 'utf8', timeout: 300000 }).trim().split('\n').slice(-8).join('\n');
+    out.history = execFileSync('node', [INGEST_SCRIPT], { env, encoding: 'utf8', timeout: 1500000, maxBuffer: 1 << 28 }).trim().split('\n').slice(-8).join('\n');
   }
   if (vault && exists(VAULT_SYNC_SCRIPT)) {
     out.vault = execFileSync('node', [VAULT_SYNC_SCRIPT], { cwd: path.dirname(VAULT_SYNC_SCRIPT), env, encoding: 'utf8', timeout: 120000 }).trim();

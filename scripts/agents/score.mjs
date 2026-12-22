@@ -90,6 +90,7 @@ const coop = (w, u, n) => (n ? 50 + 50 * (w - u) / n : null);
 let confirmBanDate = null;
 const convs = [];
 for (const meta of index) {
+  if (meta.copyOf) continue; // a further copy of a conversation that is read as its own entry
   const c = readJSON(path.join(CONV_DIR, meta.file));
   c._file = meta.file;
   convs.push(c);
