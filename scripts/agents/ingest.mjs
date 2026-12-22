@@ -12,6 +12,7 @@ import {
 import { readAgainWhole } from './read-again-whole.mjs';
 import { readWorkspaces } from './antigravity-workspaces.mjs';
 import { subagentFiles } from './claude-subagent-files.mjs';
+import { CHATGPT_FILE, findExports, exportFiles, accountName, unchanged, asSeen, keepTheFuller } from './chatgpt-exports.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -554,15 +555,30 @@ function ingestClaudeWeb() {
 }
 
 // ---------------------------------------------------------------- ChatGPT / OpenAI exports
-const OPENAI_ROOTS = [
+const OPENAI_ROOTS = process.env.SANGHA_EXPORT_PLACES ? [] : [
   'D:\\projects\\OpenSophia\\OpenSophia\\data_exports',
   'D:\\projects\\OpenAIDataExportTransformer\\exports',
   'D:\\projects\\SophiaEmergentAGI',
   'D:\\projects\\Archive',
   'D:\\Consolidated Exports\\01 ChatGPT exports',
-  'D:\\Users\\hanjo\\Downloads\\83e8151aeb26e50cb39201e14570df19210fd66063406fdc846622f0091bc31f-2026-08-24-18-48-06-303f8694a35b472f9227ef9f18874c87',
 ];
-const CHATGPT_FILE = /^conversations(-\d+)?\.json$/; // newer exports split the conversations into numbered parts
+// An export is also found by its own name anywhere in these, so one moved into a folder of Downloads is still read.
+const EXPORT_PLACES = (process.env.SANGHA_EXPORT_PLACES || 'D:\\Users\\hanjo\\Downloads;D:\\Downloads').split(';').filter(Boolean);
+// Raised when the reading of an export changes, so exports that are as they were are read again once.
+const CHATGPT_READING = 2;
+let foundExports = null;
+function chatgptFiles() {
+  if (foundExports) return foundExports;
+  const files = [], accounts = new Map();
+  const plain = file => { const s = fs.statSync(file); return { file, name: path.basename(file), size: s.size, mtime: s.mtimeMs, text: () => fs.readFileSync(file, 'utf8') }; };
+  for (const f of new Set(OPENAI_ROOTS.flatMap(r => findFiles(r, /^(conversations(-\d+)?|codex)\.json$/)))) files.push(plain(f));
+  for (const e of findExports(EXPORT_PLACES)) {
+    let own; try { own = exportFiles(e); } catch (x) { log('chatgpt export not read', e.at, x.message); (RUN.unreadExports = RUN.unreadExports || []).push(path.basename(e.at)); continue; }
+    const name = accountFor(e.at) || accountName(own);
+    for (const f of own) if (f.name !== 'user.json') { files.push(f); if (name) accounts.set(f.file, name); }
+  }
+  return foundExports = { files, account: f => accounts.get(f) || accountFor(f) };
+}
 const ACCOUNT_BY_HASH = { '29fd9696': 'hanjoyoutaku', '83e8151a': 'crystallizationculture', '92b1f199': 'hanjopurebuddha' };
 function accountFor(p) {
   const s = p.toLowerCase();
@@ -584,7 +600,6 @@ function findFiles(root, name, depth = 9, out = []) {
   }
   return out;
 }
-function md5(f) { return crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex'); }
 function partsText(content) {
   if (!content) return '';
   if (Array.isArray(content.parts)) return content.parts.map(p => typeof p === 'string' ? p : (p?.text || (p?.content_type ? `[${p.content_type}]` : ''))).join('\n');
@@ -593,32 +608,39 @@ function partsText(content) {
   return '';
 }
 function ingestChatGPT() {
-  const files = [...new Set(OPENAI_ROOTS.flatMap(r => findFiles(r, CHATGPT_FILE)))];
-  ingestCodexTasks();
+  const { files: every, account } = chatgptFiles();
+  const seenPath = path.join(OUT, 'exports-seen.json');
+  const seen = exists(seenPath) ? readJSON(seenPath) : {};
+  // The exports are read when one of them is new or changed. As they were, every earlier entry stays as it is.
+  if (!every.length || (unchanged(every, seen.chatgpt, CHATGPT_READING) && prevIndex.some(c => c.source === 'chatgpt'))) {
+    log('chatgpt', every.length, 'files of exports, each as it was at the last reading'); RUN.exportsUnchanged = every.length; return;
+  }
+  const files = every.filter(f => CHATGPT_FILE.test(f.name) && f.size > 2);
+  ingestCodexTasks(every.filter(f => f.name === 'codex.json'), account);
   const byHash = new Map();
   for (const f of files) {
-    const st = fs.statSync(f); if (st.size < 3) continue;
-    const h = md5(f); if (!byHash.has(h)) byHash.set(h, f);
+    let text; try { text = f.text(); } catch (e) { log('skip', f.file, e.message); continue; }
+    const h = crypto.createHash('md5').update(text).digest('hex'); if (!byHash.has(h)) byHash.set(h, f);
   }
   log('chatgpt', files.length, 'conversations.json files,', byHash.size, 'unique');
   const best = new Map(); // conv id -> {conv, nodes, account}
   const accountById = new Map();
   for (const f of byHash.values()) {
     let arr;
-    try { arr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { log('skip', f, e.message); continue; }
+    try { arr = JSON.parse(f.text()); } catch (e) { log('skip', f.file, e.message); continue; }
     if (!Array.isArray(arr) || (arr[0] && arr[0].chat_messages && !arr[0].mapping)) continue;
-    const acct = accountFor(f);
+    const acct = account(f.file);
     for (const c of arr) {
       const id = c.id || c.conversation_id; if (!id) continue;
       if (acct && !accountById.has(id)) accountById.set(id, acct);
       const nodes = Object.keys(c.mapping || {}).length;
       const prev = best.get(id);
       if (!prev || nodes > prev.nodes || (nodes === prev.nodes && (c.update_time || 0) > (prev.conv.update_time || 0)))
-        best.set(id, { conv: c, nodes, file: f });
+        best.set(id, { conv: c, nodes, file: f.file });
     }
     arr = null;
   }
-  let n = 0;
+  let n = 0, fuller = 0, filled = 0;
   const perAccount = {};
   for (const [id, { conv: c, file }] of best) {
     const m = c.mapping || {};
@@ -655,20 +677,28 @@ function ingestChatGPT() {
       }
     }
     if (!turns.some(t => t.role === 'user')) continue;
-    const acct = accountById.get(id) || accountFor(file) || 'unknown';
+    const acct = accountById.get(id) || account(file) || 'unknown';
     perAccount[acct] = (perAccount[acct] || 0) + 1;
     const model = Object.entries(models).sort((a, b) => b[1] - a[1])[0]?.[0] || c.default_model_slug || 'chatgpt';
+    // A copy the store already has with more turns stays, and its turns kept in part are written whole.
+    const at = path.join(CONV_DIR, `${safeId('chatgpt')}-${safeId(id)}.json`);
+    let stored = null; try { stored = readJSON(at).turns; } catch {}
+    const kept = keepTheFuller(stored, turns.filter(t => t.text && String(t.text).trim()));
+    if (kept.from === 'store') { fuller++; filled += kept.filled; }
     index.push(saveConversation({
       source: 'chatgpt', model, id, title: c.title, project: `chatgpt:${acct}`,
-      started: iso(c.create_time), ended: iso(c.update_time), turns,
+      started: iso(c.create_time), ended: iso(c.update_time), turns: kept.turns,
       extra: { account: acct, models, tools, gizmo: c.gizmo_id || null },
     }));
     n++;
   }
-  sources.push({ source: 'chatgpt', location: OPENAI_ROOTS.join(' | '), status: 'ingested', conversations: n,
+  const places = [...new Set(files.map(f => path.dirname(f.file)))];
+  sources.push({ source: 'chatgpt', location: places.join(' | '), status: 'ingested', conversations: n,
     files: files.length, uniqueFiles: byHash.size, perAccount,
-    note: 'Deduplicated by conversation id, keeping the copy with the most message nodes.' });
-  log('chatgpt', n, 'unique conversations', perAccount);
+    note: 'Deduplicated by conversation id, keeping the copy with the most message nodes. A conversation of an export no longer on this PC stays as it was read.' });
+  writeJSON(seenPath, { ...seen, chatgpt: asSeen(every, CHATGPT_READING) });
+  RUN.chatgpt = { files: files.length, conversations: n, fuller, filled };
+  log('chatgpt', n, 'unique conversations', perAccount, fuller, 'with more turns in the store,', filled, 'of their turns written whole');
 }
 
 // Codex tasks arrive inside a ChatGPT export as codex.json: [{id, title, turns:[{input_items, output_items}]}].
@@ -688,11 +718,11 @@ function itemsText(items) {
   walk(items);
   return out.join('\n').trim();
 }
-function ingestCodexTasks() {
-  const files = OPENAI_ROOTS.flatMap(r => findFiles(r, 'codex.json'));
+function ingestCodexTasks(files, account) {
+  if (!files.length) return;
   let n = 0;
   for (const f of files) {
-    let arr; try { arr = readJSON(f); } catch { continue; }
+    let arr; try { arr = JSON.parse(f.text()); } catch { continue; }
     for (const task of Array.isArray(arr) ? arr : []) {
       const turns = [];
       for (const tr of task.turns || []) {
@@ -701,11 +731,11 @@ function ingestCodexTasks() {
         const a = itemsText(tr.output_items); if (a) turns.push({ role: 'assistant', t, text: a });
       }
       if (!turns.length) continue;
-      index.push(saveConversation({ source: 'codex', model: 'codex', id: task.id, title: task.title, project: `codex:${accountFor(f) || 'unknown'}`, turns }));
+      index.push(saveConversation({ source: 'codex', model: 'codex', id: task.id, title: task.title, project: `codex:${account(f.file) || 'unknown'}`, turns }));
       n++;
     }
   }
-  sources.push({ source: 'codex', location: files.join(' | ') || 'codex.json inside a ChatGPT export', status: n ? 'ingested' : 'not-found', conversations: n,
+  sources.push({ source: 'codex', location: files.map(f => f.file).join(' | ') || 'codex.json inside a ChatGPT export', status: n ? 'ingested' : 'not-found', conversations: n,
     note: 'Codex cloud tasks from the ChatGPT export. No local ~/.codex folder on this PC.' });
   log('codex', n, 'tasks');
 }

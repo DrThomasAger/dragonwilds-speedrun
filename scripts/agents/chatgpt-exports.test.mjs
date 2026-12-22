@@ -1,0 +1,75 @@
+// (: SMILE (PROMPT SYSTEM) SYNTAX :)
+// Cases for chatgpt-exports.mjs, run with node scripts/agents/chatgpt-exports.test.mjs.
+// Planted exports under D:\Temp, one of them a zip made here with the tar of Windows.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { findExports, exportFiles, accountName, unchanged, asSeen, wholeLength, keepTheFuller } from './chatgpt-exports.mjs';
+
+let pass = 0, fail = 0;
+const check = (name, ok, got) => { if (ok) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, '| got', JSON.stringify(got)); } };
+const ROOT = fs.mkdtempSync(path.join(fs.existsSync('D:\\Temp') ? 'D:\\Temp' : os.tmpdir(), 'chatgpt-exports-'));
+const put = (rel, text) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); return f; };
+const name = (c, date = '2026-08-24-18-48-06') => `${c.repeat(64)}-${date}-1111222233334444`;
+const [lotus, amber, cedar, willow] = [name('a'), name('b'), name('c'), name('d')];
+
+put(`Downloads/Private/Archive/${lotus}/conversations-000.json`, '[]');
+put(`Downloads/Private/Archive/${lotus}/conversations-001.json`, '[1]');
+put(`Downloads/Private/Archive/${lotus}/codex.json`, '[]');
+put(`Downloads/Private/Archive/${lotus}/user.json`, '{"email":"sunbeam@example.org"}');
+put(`Downloads/Private/Archive/${lotus}/chat.html`, 'a page');
+put(`Downloads/Private/Archive/${lotus}.zip`, 'the zip of an unpacked export');
+put(`Downloads/${amber}/readme.txt`, 'an unpacked folder with no conversations');
+put(`Downloads/Private/${cedar}/conversations.json`, '[2]');
+put(`Downloads/Second/${cedar}/conversations.json`, '[3]');
+put('Downloads/Garden/conversations.json', '[4]');
+put(`Downloads/one/two/three/four/${willow}/conversations.json`, '[5]');
+put('Downloads/23SHBvi4bnaHHZf1Xl4MrSigoRH2-1796378263594.zip', 'another service');
+put('packing/conversations.json', JSON.stringify([{ id: 'meadow', title: 'A caf\u00e9 by the brook \u2026' }]));
+put('packing/user.json', '{"email":"brook@example.org"}');
+const TAR = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+const zipAt = path.join(ROOT, 'Downloads', `${amber} (1).zip`);
+const made = spawnSync(TAR, ['-a', '-cf', zipAt, '-C', path.join(ROOT, 'packing'), 'conversations.json', 'user.json'], { encoding: 'utf8' });
+check('the planted zip was made', made.status === 0, made.stderr);
+
+const D = path.join(ROOT, 'Downloads'), found = findExports([D, path.join(ROOT, 'no such place')]);
+const at = found.map(e => (e.zip ? 'zip ' : 'folder ') + path.relative(D, e.at)).sort();
+check('an unpacked export is found two folders down, by its own name', at.includes(`folder Private\\Archive\\${lotus}`), at);
+check('the zip beside its unpacked folder is left out', !at.some(x => x.includes(`${lotus}.zip`)), at);
+check('a zip is read when the folder of its name has no conversations, its copy number apart', at.includes(`zip ${amber} (1).zip`), at);
+check('an export in two folders is read once', at.filter(x => x.includes(cedar)).length === 1, at);
+check('a folder with another name, another service\'s zip and one five folders down are left out', at.length === 3, at);
+check('one more level of folders finds it', findExports([D], 4).length === 4, findExports([D], 4).length);
+check('a place that does not exist gives nothing', findExports([path.join(ROOT, 'quiet')]).length === 0, null);
+
+const L = exportFiles(found.find(e => e.at.includes(lotus))), Z = exportFiles(found.find(e => e.zip));
+check('the conversation parts, codex.json and user.json of a folder are given, and no page', L.map(f => f.name).sort().join() === 'codex.json,conversations-000.json,conversations-001.json,user.json', L.map(f => f.name));
+check('the files of a zip are given by name', Z.map(f => f.name).sort().join() === 'conversations.json,user.json', Z.map(f => f.name));
+check('a file inside a zip reads with its accents whole', JSON.parse(Z.find(f => f.name === 'conversations.json').text())[0].title === 'A caf\u00e9 by the brook \u2026', null);
+check('the account is the part of its address before the @', accountName(L) === 'sunbeam' && accountName(Z) === 'brook' && accountName([]) === null, [accountName(L), accountName(Z)]);
+
+const seen = JSON.parse(JSON.stringify(asSeen(L, 2)));
+check('files as they were are unchanged', unchanged(L, seen, 2) === true, null);
+check('a new way of reading reads them again', unchanged(L, seen, 3) === false, null);
+check('a file with another size is read again', unchanged(L.map((f, i) => i ? f : { ...f, size: f.size + 1 }), seen, 2) === false, null);
+check('one file more is read again', unchanged([...L, ...Z], seen, 2) === false, null);
+check('nothing seen before, or no file at all, is not unchanged', unchanged(L, undefined, 2) === false && unchanged([], seen, 2) === false, null);
+
+const long = 'May every being be at ease. '.repeat(200).slice(0, 5533), cut = long.slice(0, 4000) + '\u2026[+1533 chars]';
+check('the whole length of a turn kept in part', wholeLength(cut) === 5533, wholeLength(cut));
+check('a whole turn, a short one and no text have none', [long, 'hello', '', null, long.slice(0, 4000)].every(t => wholeLength(t) === null), null);
+const user = text => ({ role: 'user', text }), reply = text => ({ role: 'assistant', text });
+check('an export with as many turns is taken as it is', keepTheFuller([user(cut)], [user(long)]).from === 'export', null);
+check('no copy in the store takes the export', keepTheFuller(null, [user(long)]).from === 'export', null);
+const kept = keepTheFuller([user(cut), reply('a later reply'), user('and one more')], [user(long)]);
+check('a copy with more turns stays, and its turn kept in part is written whole', kept.from === 'store' && kept.turns.length === 3 && kept.turns[0].text === long && kept.filled === 1, { from: kept.from, filled: kept.filled });
+const other = keepTheFuller([user(cut), reply('one')], [reply(long)]);
+check('a turn of another role fills nothing', other.filled === 0 && other.turns[0].text === cut, other.filled);
+
+const t0 = performance.now(), real = findExports(['D:\\Users\\hanjo\\Downloads', 'D:\\Downloads']), ms = Math.round(performance.now() - t0);
+console.log('on this PC', real.length, 'exports in', ms, 'ms', real.map(e => (e.zip ? 'zip ' : 'folder ') + path.basename(e.at).slice(0, 8) + ' in ' + path.dirname(e.at)));
+check('each export found on this PC has its conversations', real.every(e => exportFiles(e).some(f => /^conversations/.test(f.name))), real.length);
+fs.rmSync(ROOT, { recursive: true, force: true });
+console.log(`${pass} of ${pass + fail} pass`);
+process.exitCode = fail ? 1 : 0;
