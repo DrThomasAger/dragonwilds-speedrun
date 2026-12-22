@@ -572,8 +572,8 @@ function ingestClaudeWeb() {
       if ((seenWeb.get(cid) ?? -1) >= (c.chat_messages || []).length) continue;
       const again = seenWeb.has(cid);
       seenWeb.set(cid, (c.chat_messages || []).length);
-      // The text of an attached file is a turn before its message, and each tool it ran is one line. Its thinking, and
-      // what a tool gave back, stay in the export, as they do for the turns of the other programs. 65 conversations have
+      // The text of an attached file is a turn before its message, and each tool it ran is one line. Its thinking
+      // is a field of the turn it came before. What a tool gave back stays in the export, as it does for the other programs. 65 conversations have
       // no text in any message and are left (2026-12-22).
       const turns = (c.chat_messages || []).flatMap(more.claudeWebTurns), said = turns.find(t => t.role === 'user' || t.role === 'assistant');
       if (!turns.length) continue;

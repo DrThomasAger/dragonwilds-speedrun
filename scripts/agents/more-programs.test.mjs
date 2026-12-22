@@ -33,6 +33,15 @@ check('a file it wrote is whole', claudeWebTurns(web({ sender: 'assistant', cont
   check('an edit, a mail and a recipe are whole', wt({ content: [{ type: 'tool_use', name: 'str_replace', input: { description: 'Add roses', path: '/garden.md', old_str: 'a', new_str: 'r'.repeat(555) } }, { type: 'tool_use', name: 'Gmail:create_draft', input: { subject: 'Hello', body: 'b'.repeat(444) } }, { type: 'tool_use', name: 'recipe_display_v0', input: { title: 'Soup', steps: [{ id: 's1', content: 'Stir' }] } }] }).map(x => [x.split('\n')[0], x.length > 444 || x.includes('Stir')]), [['tool str_replace: Add roses /garden.md', true], ['tool Gmail:create_draft: Hello', true], ['tool recipe_display_v0: Soup', true]]);
   check('another tool that has content is one short line', wt({ content: [{ type: 'tool_use', name: 'view', input: { path: 'a.md', content: 'x'.repeat(999) } }] }), ['tool view: a.md']);
   check('pictures sent alone are named, and a file with its text is there once', claudeWebTurns(web({ files: [{ file_name: 'pond.jpeg' }, { file_name: 'garden.txt' }, {}], attachments: [{ file_name: 'garden.txt', extracted_content: 'Roses' }] })).map(t => [t.role, t.text]), [['attachment', 'Roses'], ['attachment', 'pond.jpeg'], ['attachment', 'a file with no name in the export']]); }
+{ const K = o => claudeWebTurns(web({ sender: 'assistant', ...o })).map(t => [t.role, t.text, t.thinking ?? null]), T = text => ({ type: 'text', text }), H = thinking => ({ type: 'thinking', thinking }), W = { type: 'tool_use', name: 'web_search', input: { query: 'lotus' } };
+  check('thinking is beside the reply it came before', K({ content: [H('Which flower'), T('A lotus')] }), [['assistant', 'A lotus', 'Which flower']]);
+  check('thinking before a tool is beside the tool', K({ content: [H('I will look'), W, H('I have it'), T('A lotus')] }), [['tool', 'web_search: lotus', 'I will look'], ['assistant', 'A lotus', 'I have it']]);
+  check('thinking between two texts leaves two turns', K({ content: [T('First'), H('And then'), T('Second')] }), [['assistant', 'First', null], ['assistant', 'Second', 'And then']]);
+  check('two thoughts in a row are together', K({ content: [H('One'), H('Two'), T('Three')] }), [['assistant', 'Three', 'One\nTwo']]);
+  check('thinking after the last text is beside that text', K({ content: [H('One'), T('Two'), H('Three')] }), [['assistant', 'Two', 'One\nThree']]);
+  check('thinking alone gives no turn', K({ content: [H('One')] }), []);
+  check('an empty thought gives no field', K({ content: [H('  '), T('Hello')] }), [['assistant', 'Hello', null]]);
+  check('the words of the message are the words of its text parts', claudeWebTurns(web({ sender: 'assistant', text: 'Which flower A lotus', content: [H('Which flower'), T('A lotus')] })).map(t => t.text), ['A lotus']); }
 check('a tool with no words of its own shows its input', claudeWebTurns(web({ sender: 'assistant', content: [{ type: 'tool_use', name: 'user_time_v0', input: {} }] }))[0].text, 'user_time_v0: {}');
 
 const lines = (...rows) => rows.map(r => JSON.stringify(r)).join('\n') + '\n', S0 = { version: 3, sessionId: 's', creationDate: 1783423559187, requests: [] };

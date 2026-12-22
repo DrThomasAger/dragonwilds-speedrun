@@ -91,6 +91,7 @@ check('a tool turn only the older copy has is where it was, a prompt past its vi
 put(`${lotus}/conversations-001.json`, JSON.stringify([conversation('sunrise', 'A new part of the export', ['Good morning', 'Good morning to you', 'again'])]));
 run(); check('at a later reading it is there once', conv('meadow')?.turns.length === 4, conv('meadow')?.turns.length);
 const web = spawnSync(process.execPath, [path.join(HERE, 'ingest.mjs'), '--only=claudeweb'], { encoding: 'utf8', env: { ...process.env, SANGHA_KB_OUT: STORE, TEMP: 'D:\\Temp', TMP: 'D:\\Temp' } }), wd = conv('dawn', 'claude-web');
+check('the stored reply has its thinking beside it and its own words alone', (wd?.turns || []).filter(t => t.role === 'assistant').map(t => [t.text, t.thinking]), [['It has roses', 'quietly']]);
 check('the text of an attached file is a turn with its name, and a search is one line', web.status === 0 && wd?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'attachment Roses by the wall|user Read the garden|assistant It has roses|tool web_search: roses' && wd.turns[0].name === 'garden.txt', wd?.turns || String(web.stderr).slice(0, 400));
 check('its title is the first words written, and a conversation with no text is left', wd?.title === 'Read the garden' && conv('empty', 'claude-web') === null, wd?.title);
 

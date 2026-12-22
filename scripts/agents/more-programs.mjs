@@ -38,7 +38,8 @@ export function antigravityTurns() {
 // ---- Claude on the web. The text of an attached file is its own turn before the message it came with.
 // A message's parts are in the order they were written, so the words before a tool, the tool's line and the words after it
 // are turns in that order. The text of the message itself has the model's thinking and a line for each tool that the app did
-// not draw inside it, so the words are read from the text parts, and from the message only when it has no parts.
+// not draw inside it, so the words are read from the text parts, and from the message only when it has no parts. The
+// thinking is in the field thinking of the turn it came before, or of the last turn when nothing came after it.
 // The writing a tool made, a file, an edit, a mail, a recipe, a picture in code, is whole. Other tools are one short line.
 const WRITTEN = ['content', 'file_text', 'new_str', 'widget_code', 'body', 'variants', 'steps'];
 const WRITERS = /^(artifacts|create_file|str_replace|recipe_display|message_compose|visualize:show_widget|.*:create_(file|draft))/;
@@ -48,17 +49,21 @@ export function claudeWebTurns(m) {
   const named = new Set((m.attachments || []).filter(a => String(a.extracted_content || '').trim()).map(a => a.file_name));
   for (const f of m.files || []) if (!named.has(f.file_name)) out.push({ role: 'attachment', t, text: f.file_name || 'a file with no name in the export', name: f.file_name || 'attached file' });
   const parts = Array.isArray(m.content) && m.content.length ? m.content : [{ type: 'text', text: m.text }], role = m.sender === 'human' ? 'user' : 'assistant';
-  let said = [];
-  const say = () => { const text = said.join('\n'); said = []; if (text.trim()) out.push({ role, t, text }); };
+  let said = [], thought = [];
+  const add = turn => { if (thought.length) turn.thinking = thought.join('\n'); thought = []; out.push(turn); };
+  const say = () => { const text = said.join('\n'); said = []; if (text.trim()) add({ role, t, text }); };
   for (const p of parts) {
+    if (p.type === 'thinking' && String(p.thinking || '').trim()) { say(); thought.push(p.thinking); continue; }
     if ((p.type === 'text' || !p.type) && p.text) said.push(p.text);
     if (p.type !== 'tool_use') continue;
     say();
     const i = p.input || {}, wrote = WRITERS.test(p.name) ? WRITTEN.filter(k => i[k] != null && i[k] !== '').map(k => typeof i[k] === 'string' ? i[k] : JSON.stringify(i[k], null, 1)) : [];
     const what = [i.title, i.description, i.query, i.command, i.subject, i.path, i.url].find(v => typeof v === 'string' && v.trim()) || '';
-    out.push({ role: 'tool', t, name: p.name, text: wrote.length ? `${p.name}: ${what}${i.path && i.path !== what ? ` ${i.path}` : ''}\n${wrote.join('\n')}` : `${p.name}: ${String(what || JSON.stringify(i)).slice(0, 300)}` });
+    add({ role: 'tool', t, name: p.name, text: wrote.length ? `${p.name}: ${what}${i.path && i.path !== what ? ` ${i.path}` : ''}\n${wrote.join('\n')}` : `${p.name}: ${String(what || JSON.stringify(i)).slice(0, 300)}` });
   }
   say();
+  const last = out.at(-1);
+  if (thought.length && last && last.role !== 'attachment') last.thinking = [last.thinking, ...thought].filter(Boolean).join('\n');
   return out;
 }
 
