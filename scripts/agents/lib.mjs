@@ -54,7 +54,7 @@ export function iso(t) {
 // Normalised conversation shape:
 // {source, model, id, title, started, ended, project, turns:[{role,t,text}], ...extra}
 export function saveConversation(conv) {
-  const turns = conv.turns.filter(t => t.text && String(t.text).trim());
+  const turns = conv.turns.filter(t => String(t.text ?? '').trim() || t.thinking);
   // A source that gives the order of its turns says so, since the time of a reply can be before the time of its prompt.
   if (!conv.inOrder) turns.sort((a, b) => (a.t && b.t ? (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) : 0));
   const c = {
@@ -66,7 +66,7 @@ export function saveConversation(conv) {
     ...conv.extra,
     // Each turn is kept whole. Until 2026-12-21 a turn was kept to its first TEXT_MAX characters, which left
     // 592,998,700 characters of 65,305 turns only in their transcripts, a reply's later part among them.
-    turns: turns.map(t => ({ role: t.role, t: t.t || null, text: String(t.text), ...(t.name ? { name: t.name } : {}), ...(t.thinking ? { thinking: String(t.thinking) } : {}), ...(t.again ? { again: true } : {}), ...(t.sent ? { sent: t.sent } : {}) })),
+    turns: turns.map(t => ({ role: t.role, t: t.t || null, text: String(t.text ?? ''), ...(t.name ? { name: t.name } : {}), ...(t.thinking ? { thinking: String(t.thinking) } : {}), ...(t.again ? { again: true } : {}), ...(t.sent ? { sent: t.sent } : {}) })),
   };
   const file = `${safeId(c.source)}-${safeId(c.id)}.json`;
   writeJSON(path.join(CONV_DIR, file), c);

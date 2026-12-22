@@ -28,7 +28,7 @@ check('a file it wrote is whole', claudeWebTurns(web({ sender: 'assistant', cont
 { const wt = o => claudeWebTurns(web({ sender: 'assistant', ...o })).map(t => `${t.role} ${t.text}`), T = text => ({ type: 'text', text });
   check('words before, between and after tools are turns in the order they were written', wt({ text: 'all of it joined', content: [T('First'), { type: 'tool_use', name: 'web_search', input: { query: 'lotus' } }, { type: 'tool_result', content: 'x' }, T('Then'), T('and more'), { type: 'tool_use', name: 'view', input: { path: 'a.md' } }, T('Last')] }), ['assistant First', 'tool web_search: lotus', 'assistant Then\nand more', 'tool view: a.md', 'assistant Last']);
   check('thinking stays out of the words', wt({ text: 'quiet thoughtHello', content: [{ type: 'thinking', thinking: 'quiet thought' }, T('Hello')] }), ['assistant Hello']);
-  check('a message of thinking alone has no turn', wt({ text: 'quiet thought', content: [{ type: 'thinking', thinking: 'quiet thought' }] }), []);
+  check('a message of thinking alone has a turn with no words', wt({ text: 'quiet thought', content: [{ type: 'thinking', thinking: 'quiet thought' }] }), ['assistant ']);
   check('a message with no parts is read from its text', wt({ text: 'Hello', content: [] }), ['assistant Hello']);
   check('an edit, a mail and a recipe are whole', wt({ content: [{ type: 'tool_use', name: 'str_replace', input: { description: 'Add roses', path: '/garden.md', old_str: 'a', new_str: 'r'.repeat(555) } }, { type: 'tool_use', name: 'Gmail:create_draft', input: { subject: 'Hello', body: 'b'.repeat(444) } }, { type: 'tool_use', name: 'recipe_display_v0', input: { title: 'Soup', steps: [{ id: 's1', content: 'Stir' }] } }] }).map(x => [x.split('\n')[0], x.length > 444 || x.includes('Stir')]), [['tool str_replace: Add roses /garden.md', true], ['tool Gmail:create_draft: Hello', true], ['tool recipe_display_v0: Soup', true]]);
   check('another tool that has content is one short line', wt({ content: [{ type: 'tool_use', name: 'view', input: { path: 'a.md', content: 'x'.repeat(999) } }] }), ['tool view: a.md']);
@@ -39,7 +39,7 @@ check('a file it wrote is whole', claudeWebTurns(web({ sender: 'assistant', cont
   check('thinking between two texts leaves two turns', K({ content: [T('First'), H('And then'), T('Second')] }), [['assistant', 'First', null], ['assistant', 'Second', 'And then']]);
   check('two thoughts in a row are together', K({ content: [H('One'), H('Two'), T('Three')] }), [['assistant', 'Three', 'One\nTwo']]);
   check('thinking after the last text is beside that text', K({ content: [H('One'), T('Two'), H('Three')] }), [['assistant', 'Two', 'One\nThree']]);
-  check('thinking alone gives no turn', K({ content: [H('One')] }), []);
+  check('thinking alone is a turn with its thinking and no words', K({ content: [H('One')] }), [['assistant', '', 'One']]);
   check('an empty thought gives no field', K({ content: [H('  '), T('Hello')] }), [['assistant', 'Hello', null]]);
   check('the words of the message are the words of its text parts', claudeWebTurns(web({ sender: 'assistant', text: 'Which flower A lotus', content: [H('Which flower'), T('A lotus')] })).map(t => t.text), ['A lotus']); }
 check('a tool with no words of its own shows its input', claudeWebTurns(web({ sender: 'assistant', content: [{ type: 'tool_use', name: 'user_time_v0', input: {} }] }))[0].text, 'user_time_v0: {}');

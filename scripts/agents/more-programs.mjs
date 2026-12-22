@@ -39,7 +39,8 @@ export function antigravityTurns() {
 // A message's parts are in the order they were written, so the words before a tool, the tool's line and the words after it
 // are turns in that order. The text of the message itself has the model's thinking and a line for each tool that the app did
 // not draw inside it, so the words are read from the text parts, and from the message only when it has no parts. The
-// thinking is in the field thinking of the turn it came before, or of the last turn when nothing came after it.
+// thinking is in the field thinking of the turn it came before, or of the last turn when nothing came after it. A reply
+// that was stopped before its first word is a turn with its thinking and no words.
 // The writing a tool made, a file, an edit, a mail, a recipe, a picture in code, is whole. Other tools are one short line.
 const WRITTEN = ['content', 'file_text', 'new_str', 'widget_code', 'body', 'variants', 'steps'];
 const WRITERS = /^(artifacts|create_file|str_replace|recipe_display|message_compose|visualize:show_widget|.*:create_(file|draft))/;
@@ -64,6 +65,7 @@ export function claudeWebTurns(m) {
   say();
   const last = out.at(-1);
   if (thought.length && last && last.role !== 'attachment') last.thinking = [last.thinking, ...thought].filter(Boolean).join('\n');
+  else if (thought.length) add({ role, t, text: '' });
   return out;
 }
 
