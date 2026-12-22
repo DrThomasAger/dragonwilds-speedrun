@@ -843,18 +843,23 @@ function ingestCodexTasks(files, account) {
 function ingestDeepSeek() {
   const roots = ['D:\\Work\\Sangha History\\exports\\deepseek'];
   const files = roots.filter(exists).flatMap(r => findFiles(r, 'conversations.json', 3));
+  // The downloads themselves are read by data/ingest_chats.mjs of Smile Alpha, just before this run, with the account each
+  // chat is from. A chat the store has from there with every turn of this folder stays as it is.
+  const had = new Map(prevIndex.filter(c => c.source === 'deepseek').map(c => [c.id, c])), own = new Set(had.keys());
   let n = 0;
   for (const f of files) {
     let arr; try { arr = readJSON(f); } catch { continue; }
     for (const c of Array.isArray(arr) ? arr : []) {
       const { turns, model } = programs.deepseekConversation(c);
       if (!turns.some(t => t.role === 'user')) continue;
+      own.add(String(c.id));
+      if (/^deepseek:/.test(had.get(String(c.id))?.project || '') && had.get(String(c.id)).turns >= turns.length) { n++; continue; }
       index.push(saveConversation({ source: 'deepseek', model: model || 'deepseek', id: c.id, title: c.title, project: 'deepseek', started: iso(c.inserted_at), ended: iso(c.updated_at), turns }));
       n++;
     }
   }
-  sources.push({ source: 'deepseek', location: roots.join(' | '), status: n ? 'ingested' : 'not-found', conversations: n,
-    note: 'Unpacked from deepseek_data-2026-09-04.zip in Downloads.' });
+  sources.push({ source: 'deepseek', location: roots.join(' | '), status: own.size ? 'ingested' : 'not-found', conversations: own.size,
+    note: 'Unpacked from deepseek_data-2026-09-04.zip in Downloads. The downloads themselves are read by data/ingest_chats.mjs of Smile Alpha.' });
   log('deepseek', n, 'conversations');
 }
 
