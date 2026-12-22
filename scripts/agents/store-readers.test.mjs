@@ -28,6 +28,7 @@ keep('instance-messages', 'river', [turn('agent', 'The brook is full', 'Bodhi Co
 keep('chatgpt', 'moon', [turn('user', 'Name a flowr', 'edited'), turn('user', 'Name a flower'), turn('assistant', 'A lotus')], { model: 'gpt' });
 keep('claude-code', 'lotus', [turn('user', 'one'), turn('assistant', 'two')]);
 keep('claude-code-harvest', 'lotus', [turn('user', 'one')], {}, { copyOf: 'claude-code-lotus.json' });
+keep('claude-web', 'pond', [turn('user', 'How deep is the pond'), { ...turn('assistant', ''), thinking: 'I look at the lilies' }, turn('user', 'Carry on'), { ...turn('assistant', 'Two metres'), thinking: 'The lilies root at two metres' }], { model: 'claude.ai' });
 fs.writeFileSync(path.join(STORE, 'index.json'), JSON.stringify({ generated: T, total: rows.length, copies: 1, bySource: {}, conversations: rows }));
 // an Antigravity conversation of this PC that is not in the index yet, whose messages are
 const log = path.join(PLACE, '.gemini', 'antigravity', 'brain', 'river', '.system_generated', 'logs'); fs.mkdirSync(log, { recursive: true });
@@ -58,6 +59,12 @@ check('the library reads the planted store', lib.resolveKbDir() === STORE, lib.r
   check('and leaves out tools and their errors', !rose.join().includes('resting') && !rose.join().includes('web_fetch'), rose);
   check('a task another agent gave has that agent as its writer', said('bee').join('|') === 'The agent that gave the task: Count the flowers|opus: Eleven', said('bee'));
   check('messages between instances have the writer each one names', said('instance-messages-river').join('|') === 'Bodhi Coder to all, garden: The brook is full|Hanjo, written down by Iban One: Lovely', said('instance-messages-river'));
+  check('a reply that has thinking and no words is left out of a continued chat', said('pond').join('|') === 'Hanjo: How deep is the pond|Hanjo: Carry on|claude.ai: Two metres', said('pond'));
+  const all = lib.getConversation('pond').turns, words = lib.getConversation('pond', { thinking: false }).turns;
+  check('a program reads the thinking beside its turn', all[3].thinking === 'The lilies root at two metres' && all[1].thinking === 'I look at the lilies' && !('thinkingCharacters' in all[3]), all);
+  check('or its number of characters alone', !words.some(t => 'thinking' in t) && words[3].thinkingCharacters === 29 && words[1].thinkingCharacters === 20 && !('thinkingCharacters' in words[0]) && words[3].text === 'Two metres', words);
+  const printed = (...a) => spawnSync(process.execPath, [path.join(HERE, 'smile-cli.mjs'), 'chat', 'pond', ...a], { env, encoding: 'utf8' }).stdout || '';
+  check('the smile command names how much thinking there is, and prints it with --thinking', printed().includes('29 characters of thinking') && !printed().includes('root at two') && printed('--thinking').includes('The lilies root at two metres') && printed().includes('this reply has no words'), printed());
   check('a wording that was edited is left out', said('moon').join('|') === 'Hanjo: Name a flower|gpt: A lotus', said('moon'));
 }
 {

@@ -180,10 +180,10 @@ if (cmd === 'chat' || cmd === 'show') {
   const { getConversation } = await loadSearchLib();
   const id = positional.join(' ');
   if (!id) {
-    console.error('Usage: smile chat <conversation-id-or-title> [--max-turns=80 | --last=22] [--whole-files] [--json]');
+    console.error('Usage: smile chat <conversation-id-or-title> [--max-turns=80 | --last=22] [--whole-files] [--thinking] [--json]');
     process.exit(1);
   }
-  const conv = getConversation(id, { maxTurns: Number(flags['max-turns'] || flags.limit || 80), lastTurns: Number(flags.last || 0), fileCharacters: flags['whole-files'] ? 0 : 2000 });
+  const conv = getConversation(id, { maxTurns: Number(flags['max-turns'] || flags.limit || 80), lastTurns: Number(flags.last || 0), fileCharacters: flags['whole-files'] ? 0 : 2000, thinking: !!flags.thinking });
   if (flags.json) {
     console.log(JSON.stringify(conv, null, 2));
   } else {
@@ -193,7 +193,9 @@ if (cmd === 'chat' || cmd === 'show') {
     for (const t of conv.turns || []) {
       const ts = t.t ? ` [${t.t.slice(0, 19).replace('T', ' ')}]` : '';
       console.log(`--- ${t.role.toUpperCase()}${t.name ? ` ${t.name}` : ''}${ts} ---`);
-      console.log(t.text);
+      if (t.thinking) console.log(`(thinking)\n${t.thinking}\n(end of thinking)`);
+      if (t.thinkingCharacters) console.log(`(${t.thinkingCharacters} characters of thinking before it, printed with --thinking)`);
+      console.log(t.text || '(this reply has no words)');
       console.log('');
     }
     if (conv.truncatedTurns) {

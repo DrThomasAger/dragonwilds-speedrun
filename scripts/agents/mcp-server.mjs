@@ -108,10 +108,11 @@ const TOOLS = [
         id: { type: 'string', description: 'Conversation ID (full or prefix), filename, or title words from search_conversations.' },
         maxTurns: { type: 'number', description: 'Maximum turns to return (default 80).' },
         wholeFiles: { type: 'boolean', description: 'Give the whole text of each attached file (default false, the first 2,000 characters of each).' },
+        thinking: { type: 'boolean', description: 'Give the thinking the model wrote before each turn (default false, its number of characters as thinkingCharacters).' },
       },
       required: ['id'],
     },
-    handler: async ({ id, maxTurns = 80, wholeFiles = false } = {}) => getConversation(id, { maxTurns, fileCharacters: wholeFiles ? 0 : 2000 }),
+    handler: async ({ id, maxTurns = 80, wholeFiles = false, thinking = false } = {}) => getConversation(id, { maxTurns, thinking, fileCharacters: wholeFiles ? 0 : 2000 }),
   },
   {
     name: 'continue_conversation',

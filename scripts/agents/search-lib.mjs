@@ -656,7 +656,10 @@ export function searchConversations({ query = '', source = 'all', project = '', 
 export const shortFile = (t, characters, file) => (t.role === 'attachment' && characters && t.text.length > characters
   ? { ...t, characters: t.text.length, text: `${t.text.slice(0, characters)}\n[the first ${characters} of ${t.text.length} characters, all of them in ${file}]` } : t);
 
-export function getConversation(idOrFile, { maxTurns = 80, lastTurns = 0, fileCharacters = 0 } = {}) {
+// A model's thinking is beside the turn it came before. A program that asks for the turns alone has its number of characters.
+export const withoutThinking = ({ thinking, ...t }) => (thinking ? { ...t, thinkingCharacters: thinking.length } : t);
+
+export function getConversation(idOrFile, { maxTurns = 80, lastTurns = 0, fileCharacters = 0, thinking = true } = {}) {
   const q = String(idOrFile || '').trim();
   if (!q) throw new Error('Conversation id is required');
   const kb = resolveKbDir();
@@ -689,7 +692,7 @@ export function getConversation(idOrFile, { maxTurns = 80, lastTurns = 0, fileCh
   return {
     ...conv,
     totalTurns,
-    turns: shown.map(t => shortFile(t, fileCharacters, path.join(convDir, hit.file))),
+    turns: shown.map(t => shortFile(thinking ? t : withoutThinking(t), fileCharacters, path.join(convDir, hit.file))),
     truncatedTurns: totalTurns - shown.length,
     ...(harvest ? { harvestReport: harvest } : {}),
   };
@@ -710,7 +713,9 @@ export function continueConversation(idOrTitle, { maxTurns = 250, fileCharacters
   const label = `Chat from ${conv.source}, model ${conv.model || 'unknown'}, project ${conv.project || 'general'}, ${dt}, titled ${conv.title || conv.id}. Carry it on from its last turn as the same assistant, in the same manner, and say which service and account it came from if asked.`;
   const lines = [label, ''];
   for (const t of conv.turns || []) {
-    // tools and their errors are left out, and so is a wording that was edited into another one
+    // tools and their errors are left out, and so is a wording that was edited into another one, and a reply that
+    // was stopped while the model was thinking, which has no words
+    if (!String(t.text || '').trim()) continue;
     if (t.role === 'tool' || t.role === 'tool_error' || t.role === 'system' || t.name === 'edited') continue;
     const stamp = t.t ? `[${t.t.slice(11, 16)}] ` : '';
     lines.push(`${stamp}${writerOf(t, conv)}: ${t.text}`);
