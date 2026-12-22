@@ -33,27 +33,27 @@ const runLine = extra => {
 // another reads the same store writes that it was skipped and ends. A lock whose run has ended, or that is
 // older than two hours, is taken over.
 const LOCK = path.join(OUT, 'ingest.lock');
-const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const running = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 {
-  let held = null; try { held = JSON.parse(fs.readFileSync(LOCK, 'utf8')); } catch {}
-  const young = held && Date.now() - Date.parse(held.started) < 2 * 3600000;
-  if (held && held.pid !== process.pid && young && alive(held.pid)) {
-    console.log('[ingest]', 'skipped, a run started at', held.started, 'by pid', held.pid, 'is still reading this store');
-    runLine({ skipped: true, heldBy: held });
+  let found = null; try { found = JSON.parse(fs.readFileSync(LOCK, 'utf8')); } catch {}
+  const young = found && Date.now() - Date.parse(found.started) < 2 * 3600000;
+  if (found && found.pid !== process.pid && young && running(found.pid)) {
+    console.log('[ingest]', 'skipped, a run started at', found.started, 'by pid', found.pid, 'is still reading this store');
+    runLine({ skipped: true, lockOf: found });
     process.exit(0);
   }
-  if (held) { console.log('[ingest]', 'took over the lock of a run that has ended, started', held.started, 'by pid', held.pid); RUN.tookOver = held; }
+  if (found) { console.log('[ingest]', 'took over the lock of a run that has ended, started', found.started, 'by pid', found.pid); RUN.tookOver = found; }
   fs.writeFileSync(LOCK, JSON.stringify({ pid: process.pid, started: RUN.start }));
   process.on('exit', () => { try { if (JSON.parse(fs.readFileSync(LOCK, 'utf8')).pid === process.pid) fs.unlinkSync(LOCK); } catch {} });
 }
 // The scheduled task runs below normal priority, which on a busy PC gives it little processor time, as on
 // 2026-12-21 at 06.33 when a pass of 4 seconds took over 40 minutes. The run raises itself to normal priority.
 try { os.setPriority(os.constants.priority.PRIORITY_NORMAL); RUN.priority = 'normal'; } catch (e) { RUN.priority = 'as started, ' + (e.code || e.message); }
-// New or changed transcripts are taken for the first SANGHA_READING_MIN minutes of a run. Those met later are
-// carried to the next run with their earlier store copies as they are, so no run is long enough to meet the next.
+// New or changed transcripts are taken for the first SANGHA_READING_MIN minutes of a run. Those reached later are
+// carried to the next run with their earlier store copies as they are, so a run ends before the next begins.
 const READING_MS = Number(process.env.SANGHA_READING_MIN ?? 20) * 60000;
 const pastReadingTime = () => Date.now() - RUN.t0 > READING_MS;
-// The index and the sources are written to a second file and renamed over the first, so a reader meets the
+// The index and the sources are written to a second file and renamed over the first, so a reader reads the
 // whole earlier file or the whole new one. A rename refused three times leaves the new file beside the old,
 // named with this run's time, and the run's line says so.
 function writeWhole(p, obj, pretty = false) {

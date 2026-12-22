@@ -34,7 +34,7 @@ const conv = name => fs.existsSync(path.join(STORE, 'conversations', name));
 // a lock written by a live run younger than two hours
 fs.writeFileSync(LOCK, JSON.stringify({ pid: process.pid, started: new Date().toISOString() }));
 let r = run();
-check('a run that meets the lock of a live run ends with 0 and says it was skipped', r.status === 0 && /skipped, a run started at/.test(r.stdout), { status: r.status, out: r.stdout.slice(0, 200) });
+check('a run that finds the lock of a live run ends with 0 and says it was skipped', r.status === 0 && /skipped, a run started at/.test(r.stdout), { status: r.status, out: r.stdout.slice(0, 200) });
 check('the skipped run writes its line to runs.jsonl and no index', lastRun() && lastRun().skipped === true && !fs.existsSync(path.join(STORE, 'index.json')), lastRun());
 check('the skipped run leaves the other run\'s lock in place', fs.existsSync(LOCK) && JSON.parse(fs.readFileSync(LOCK, 'utf8')).pid === process.pid, null);
 
