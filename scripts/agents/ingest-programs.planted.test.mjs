@@ -99,6 +99,11 @@ put(`user/.gemini/antigravity/brain/${sprout}/.system_generated/logs/transcript_
 const summaries = new DatabaseSync(path.join(PLACE, '.gemini', 'antigravity', 'conversation_summaries.db'));
 summaries.exec('create table conversation_summaries (conversation_id text, title text, workspace_uris text, nesting_depth integer, parent_conversation_id text)');
 summaries.prepare('insert into conversation_summaries values (?,?,?,?,?)').run(sprout, 'Garden Notes', '["file:///d%3A/Garden"]', 1, other); summaries.close();
+// two folders the Antigravity Desktop Hub wrote, one copied from Claude Code and one that is Antigravity's own
+for (const [id, from] of [['smile-claude-heather', 'Claude Code'], ['3e3e3e3e-2222-4444-8888-111111111111', 'Antigravity']]) {
+  put(`user/.gemini/antigravity/brain/${id}/hub-meta.json`, JSON.stringify({ sourceHarness: from }));
+  put(`user/.gemini/antigravity/brain/${id}/.system_generated/logs/transcript.jsonl`, lines([{ step_index: 0, type: 'USER_INPUT', created_at: '2026-12-03T06:00:00Z', content: `<USER_REQUEST>\nA fern from ${from}\n</USER_REQUEST>` }]));
+}
 const oc = put('opencode.db', ''); fs.rmSync(oc); const o = new DatabaseSync(oc);
 o.exec('pragma journal_mode=wal; create table session (id text, parent_id text, directory text, title text, time_created integer, time_updated integer); create table message (id text, session_id text, time_created integer, data text); create table part (id text, message_id text, session_id text, time_created integer, data text)');
 o.prepare('insert into session values (?,?,?,?,?,?)').run('ses_1', null, 'D:\\Garden', 'A rose', T, T + 9000);
@@ -110,6 +115,8 @@ put('user/Claude/Projects/osrs/Bridge/messages.jsonl', lines([{ from: 'a lotus',
 env.SANGHA_OPENCODE = oc;
 const more = run('copilot,programs,others');
 check('the run with five more programs ends well', more.status === 0, more.stderr.slice(-600));
+{ const stored = fs.readdirSync(path.join(STORE, 'conversations'));
+  check('a folder the Antigravity Desktop Hub copied from another program is left to that program', !stored.some(f => f.includes('heather')) && stored.some(f => f.includes('3e3e3e3e')), stored.filter(f => /heather|3e3e/.test(f))); }
 check('an Antigravity reply has its thinking, and one stopped while thinking has its place', JSON.stringify(conv(`antigravity-${agent}`)?.turns.map(t => [t.role, t.text, t.thinking ?? null]).slice(1)) === JSON.stringify([['assistant', 'Watered', 'the can is full'], ['tool', 'look: {}', null], ['assistant', '', 'and the roses']]), conv(`antigravity-${agent}`)?.turns);
 check('a Pi session has its tools, each with the thinking before it', JSON.stringify(conv('pi-session-rose')?.turns.map(t => [t.role, t.text, t.thinking ?? null])) === JSON.stringify([['user', 'Prune the rose', null], ['tool', 'read: {"path":"rose"}', 'in winter']]), conv('pi-session-rose')?.turns);
 check('a VS Code chat written as changes is in the store', conv('vscode-copilot-fern')?.turns.map(t => t.text).join('|') === 'Where do ferns grow|In the shade' && conv('vscode-copilot-fern')?.title === 'A fern', conv('vscode-copilot-fern'));

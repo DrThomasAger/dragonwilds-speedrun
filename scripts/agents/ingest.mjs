@@ -1100,6 +1100,15 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
   };
 }
 
+// A folder that Smile Alpha's Antigravity Desktop Hub copied from another program names that program in its
+// hub-meta.json. Its conversation is in the store from the program it began in.
+function copiedFromAnotherProgram(dir) {
+  try {
+    const from = JSON.parse(fs.readFileSync(path.join(dir, 'hub-meta.json'), 'utf8')).sourceHarness;
+    return Boolean(from) && from !== 'Antigravity';
+  } catch { return false; }
+}
+
 function ingestOthers() {
   // Antigravity IDE + Antigravity CLI brain transcripts
   const agBrainDirs = [
@@ -1111,7 +1120,7 @@ function ingestOthers() {
   for (const { dir, surface } of agBrainDirs) {
     const workspaces = readWorkspaces(path.dirname(dir));
     for (const d of ls(dir)) {
-      if (!d.isDirectory()) continue;
+      if (!d.isDirectory() || copiedFromAnotherProgram(path.join(dir, d.name))) continue;
       const tf = path.join(dir, d.name, '.system_generated', 'logs', 'transcript_full.jsonl');
       const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
       const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
