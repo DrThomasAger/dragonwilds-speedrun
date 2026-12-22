@@ -19,6 +19,7 @@ import * as programs from './program-chats.mjs';
 import * as more from './more-programs.mjs';
 import { typedAgain, sentAgain } from './typed-again.mjs';
 import { nameCopies } from './one-session.mjs';
+import { besideItsTurn } from './thinking.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -152,7 +153,8 @@ function classifyUserText(x, meta, origin) {
 // Raised when the reading of a transcript changes, so transcripts that are as they were are read again once, a part of
 // them each run. 1 keeps each turn whole (2026-12-21). 2 has a prompt typed again each time it was typed, the words after
 // a slash command, a message with a command inside it whole, and a queued prompt that is a list of parts (2026-12-22).
-const CLAUDE_READING = 2;
+// 3 has the thinking beside the turn it came before (2026-12-22).
+const CLAUDE_READING = 3;
 // A slash command is a message that begins with its name or its message in tags, and has the words typed after it in a
 // third. A message that has such tags further in, as the task of an agent can, is a message like any other.
 function commandText(s) {
@@ -176,7 +178,7 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
   const models = {};
   const tools = {};
   // A command that was queued is in the transcript as it was typed and, once delivered, as a command.
-  const isTurn = typedAgain(), sent = sentAgain(), asTyped = s => s.replace(/^\[CMD\] /, '');
+  const isTurn = typedAgain(), sent = sentAgain(), beside = besideItsTurn(turns), asTyped = s => s.replace(/^\[CMD\] /, '');
   let title = null, sessionId = null, cwd = null;
   // What came in a person's place, as a notice when a program wrote it, and once when its typing has two records.
   const say = (t, raw, e, { queued = false, source = null } = {}) => {
@@ -219,14 +221,16 @@ function parseClaudeFile(file, { subagent = false, parent = null, project, origi
       if (m.model !== '<synthetic>') sent.reply();
       if (m.model && m.model !== '<synthetic>') models[m.model] = (models[m.model] || 0) + 1;
       for (const p of Array.isArray(m.content) ? m.content : []) {
-        if (p.type === 'text' && p.text?.trim()) turns.push({ role: 'assistant', t, text: p.text });
+        if (p.type === 'thinking') beside.thought(p.thinking, t, m.id);
+        else if (p.type === 'text' && p.text?.trim()) beside.said({ role: 'assistant', t, text: p.text }, m.id);
         else if (p.type === 'tool_use') {
           tools[p.name] = (tools[p.name] || 0) + 1;
-          turns.push({ role: 'tool', t, text: toolSummary(p), name: p.name });
+          beside.said({ role: 'tool', t, text: toolSummary(p), name: p.name }, m.id);
         }
       }
     }
   }
+  beside.end();
   const model = Object.entries(models).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   const firstUser = turns.find(t => t.role === 'user' || t.role === 'agent');
   // A transcript's file name is its session's own id. A session carried on from another begins with the lines of that
@@ -618,7 +622,8 @@ const EXPORT_PLACES = (process.env.SANGHA_EXPORT_PLACES || 'D:\\Users\\hanjo\\Do
 // Raised when the reading of an export changes, so exports that are as they were are read again once.
 // 4 has the turns in the export's own order, the words of the custom instructions, a prompt that is a file alone, the
 // wordings a prompt had before it was edited, tool calls whole, and errors as the export names them (2026-12-22).
-const CHATGPT_READING = 4;
+// 5 has the thinking beside the turn it came before (2026-12-22).
+const CHATGPT_READING = 5;
 let foundExports = null;
 function chatgptFiles() {
   if (foundExports) return foundExports;
@@ -683,7 +688,8 @@ function chatgptRead(c) {
     let from = n.parent; const met = new Set(); while (from && m[from] && !guard.has(from) && !met.has(from)) { met.add(from); from = m[from].parent; }
     if (!edited.has(from)) edited.set(from, []); edited.get(from).push({ role: 'user', t: iso(x.create_time) || iso(c.create_time), text: said(x), name: 'edited' });
   }
-  let before = null;
+  // Thinking is a message of its own, and what comes after it up to the next prompt is of the same reply.
+  let before = null, asked = 0; const beside = besideItsTurn(turns);
   for (const node of chain) {
     turns.push(...(edited.get(before) || []).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0)); before = node.id;
     const msg = node.message; if (!msg) continue;
@@ -692,14 +698,15 @@ function chatgptRead(c) {
     if (md.is_visually_hidden_from_conversation) continue;
     const text = partsText(msg.content);
     const t = iso(msg.create_time) || iso(c.create_time);
-    if (role === 'user') turns.push({ role: 'user', t, text: said(msg) });
+    if (role === 'user') { asked++; turns.push({ role: 'user', t, text: said(msg) }); }
     else if (role === 'assistant') {
       if (md.model_slug) models[md.model_slug] = (models[md.model_slug] || 0) + 1;
       const ct = msg.content?.content_type;
+      if (ct === 'thoughts') { beside.thought((msg.content.thoughts || []).map(x => [x?.summary, x?.content].filter(Boolean).join('\n')).filter(Boolean).join('\n\n'), t, asked); continue; }
       if (ct === 'code' || msg.recipient && msg.recipient !== 'all') {
         const nm = msg.recipient || 'code'; tools[nm] = (tools[nm] || 0) + 1;
-        turns.push({ role: 'tool', t, text: `${nm}: ${text}`, name: nm });
-      } else turns.push({ role: 'assistant', t, text });
+        beside.said({ role: 'tool', t, text: `${nm}: ${text}`, name: nm }, asked);
+      } else if (text.trim()) beside.said({ role: 'assistant', t, text }, asked);
     } else if (role === 'tool') {
       const ct = msg.content?.content_type, status = md.aggregate_result?.status;
       if (ct === 'system_error' || (ct === 'execution_output' && (status ? /^failed/.test(status) : /error|traceback/i.test(text.slice(0, 400)))))
@@ -713,8 +720,9 @@ function chatgptRead(c) {
       if (words.length) turns.push({ role: 'system', t, text: `[custom instructions] ${[...new Set(words)].join('\n')}` });
     }
   }
+  beside.end();
   turns.push(...(edited.get(before) || []));
-  return { turns: turns.filter(t => t.text && String(t.text).trim()), models, tools, ran };
+  return { turns: turns.filter(t => String(t.text ?? '').trim() || t.thinking), models, tools, ran };
 }
 function ingestChatGPT() {
   const { files: every, account } = chatgptFiles();
@@ -838,17 +846,7 @@ function ingestDeepSeek() {
   for (const f of files) {
     let arr; try { arr = readJSON(f); } catch { continue; }
     for (const c of Array.isArray(arr) ? arr : []) {
-      const m = c.mapping || {};
-      const turns = []; let model = null;
-      const order = Object.values(m).filter(x => x.message).sort((a, b) => String(a.message.inserted_at).localeCompare(String(b.message.inserted_at)));
-      for (const node of order) {
-        const msg = node.message; if (msg.model) model = msg.model;
-        for (const fr of msg.fragments || []) {
-          if (!fr.content) continue;
-          const role = fr.type === 'REQUEST' ? 'user' : fr.type === 'RESPONSE' ? 'assistant' : 'system';
-          turns.push({ role, t: iso(msg.inserted_at), text: role === 'system' ? `[${fr.type}] ${fr.content}` : fr.content });
-        }
-      }
+      const { turns, model } = programs.deepseekConversation(c);
       if (!turns.some(t => t.role === 'user')) continue;
       index.push(saveConversation({ source: 'deepseek', model: model || 'deepseek', id: c.id, title: c.title, project: 'deepseek', started: iso(c.inserted_at), ended: iso(c.updated_at), turns }));
       n++;
@@ -1006,7 +1004,7 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
   if (only.length) { rows.push(...only); rows.sort((a, b) => a.step_index - b.step_index); }
   const turns = [];
   const tools = {};
-  const messages = more.antigravityTurns();
+  const messages = more.antigravityTurns(), beside = besideItsTurn(turns);
   for (const r of rows) {
     const t = iso(r.created_at);
     if (r.type === 'SYSTEM_MESSAGE' && r.source === 'SYSTEM') {
@@ -1017,17 +1015,19 @@ function parseAntigravityTranscript(tfile, convId, surface, ws = null, dbFile = 
       if (txt) turns.push({ role: 'user', t, text: txt });
     } else if (r.type === 'PLANNER_RESPONSE') {
       messages.reply();
+      beside.thought(r.thinking, t, r.step_index);
       if (typeof r.content === 'string' && r.content.trim()) {
-        turns.push({ role: 'assistant', t, text: r.content.trim() });
+        beside.said({ role: 'assistant', t, text: r.content.trim() }, r.step_index);
       }
       for (const tc of r.tool_calls || []) {
         const nm = tc.name || 'tool';
         tools[nm] = (tools[nm] || 0) + 1;
         const argStr = JSON.stringify(tc.args || {}).slice(0, 260);
-        turns.push({ role: 'tool', t, text: `${nm}: ${argStr}`, name: nm });
+        beside.said({ role: 'tool', t, text: `${nm}: ${argStr}`, name: nm }, r.step_index);
       }
     }
   }
+  beside.end();
   if (!turns.length) return null;
   // An agent can have its task as a prompt. The database beside the conversations then names the one that started it.
   const giver = messages.giver() || ws?.parent || null, firstUser = turns.find(t => t.role === 'user' || t.role === 'agent');
@@ -1104,11 +1104,7 @@ function ingestOthers() {
   for (const f of lmsFiles) {
     try {
       const j = readJSON(f);
-      const turns = (j.messages || []).map(m => {
-        const v = m.versions?.[m.currentlySelected ?? 0] || m;
-        const text = (v.content || []).map(x => x.text || '').join('') || (v.steps || []).map(s => (s.content || []).map(x => x.text || '').join('')).join('\n');
-        return { role: v.role === 'user' ? 'user' : 'assistant', t: null, text };
-      });
+      const turns = programs.lmStudioTurns(j.messages || []);
       if (turns.length) { index.push(saveConversation({ source: 'lmstudio', model: j.lastUsedModel?.identifier || 'local', id: path.basename(f, '.json'), title: j.name, turns, started: iso(j.createdAt), ended: iso(Math.max(j.userLastMessagedAt || 0, j.assistantLastMessagedAt || 0) || null) })); ln++; }
     } catch {}
   }
@@ -1127,31 +1123,7 @@ function ingestOthers() {
     const files = exists(dir) ? ls(dir).flatMap(d => d.isDirectory() ? ls(path.join(dir, d.name)).filter(f => f.name.endsWith('.jsonl')).map(f => path.join(dir, d.name, f.name)) : (d.name.endsWith('.jsonl') ? [path.join(dir, d.name)] : [])) : [];
     for (const sfile of files) {
       const rows = readLines(sfile);
-      let sid = path.basename(sfile, '.jsonl');
-      let cwd = surface;
-      let model = surface === 'opencode-session' ? 'opencode' : 'pi-coding-agent';
-      const turns = [];
-      for (const r of rows) {
-        if (r.type === 'session') {
-          if (r.id) sid = r.id;
-          if (r.cwd) cwd = r.cwd;
-        } else if (r.type === 'model_change' && r.modelId) {
-          model = r.provider ? `${r.provider}/${r.modelId}` : r.modelId;
-        } else if (r.type === 'message' && r.message) {
-          const m = r.message;
-          const role = m.role;
-          const t = iso(r.timestamp || m.timestamp);
-          const c = m.content;
-          const txt = typeof c === 'string'
-            ? c.trim()
-            : Array.isArray(c)
-              ? c.map(b => typeof b === 'string' ? b : (b?.text || '')).join('\n').trim()
-              : '';
-          if (txt && (role === 'user' || role === 'assistant')) {
-            turns.push({ role, t, text: txt });
-          }
-        }
-      }
+      const { id: sid, cwd, model, turns } = programs.piConversation(rows, { id: path.basename(sfile, '.jsonl'), cwd: surface, model: surface === 'opencode-session' ? 'opencode' : 'pi-coding-agent' });
       if (!turns.length || seenPiIds.has(sid)) continue;
       seenPiIds.add(sid);
       const firstUser = turns.find(t => t.role === 'user');

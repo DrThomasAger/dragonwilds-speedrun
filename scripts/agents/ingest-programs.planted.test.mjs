@@ -83,7 +83,8 @@ put('user/.lmstudio/conversations/dew.json', JSON.stringify({ name: 'Dew', creat
 const parent = '931b8b5b-22c8-469b-aafd-99b6c7e2b0fd', agent = '0095ad64-f4f2-4dea-b6d4-14f80fd355db';
 const said = (sender, text) => `The following is a <SYSTEM_MESSAGE> not actually sent by the user.\n\n<SYSTEM_MESSAGE>\n[Message] timestamp=2026-12-03T04:23:26Z sender=${sender} priority=MESSAGE_PRIORITY_HIGH content=${text}\n</SYSTEM_MESSAGE>`;
 put(`user/.gemini/antigravity/brain/${agent}/.system_generated/logs/transcript_full.jsonl`, lines([{ step_index: 0, type: 'SYSTEM_MESSAGE', source: 'SYSTEM', created_at: '2026-12-03T04:23:27Z', content: said(parent, 'Water the garden') },
-  { step_index: 1, type: 'SYSTEM_SDK', source: 'SYSTEM', content: 'a hook wrote this' }, { step_index: 2, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T04:24:00Z', content: 'Watered' }]));
+  { step_index: 1, type: 'SYSTEM_SDK', source: 'SYSTEM', content: 'a hook wrote this' }, { step_index: 2, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T04:24:00Z', content: 'Watered', thinking: 'the can is full', tool_calls: [{ name: 'look', args: {} }] }, { step_index: 3, type: 'PLANNER_RESPONSE', created_at: '2026-12-03T04:25:00Z', content: '', thinking: 'and the roses' }]));
+put('user/.pi/agent/sessions/garden/rose.jsonl', lines([{ type: 'session', id: 'rose', cwd: 'D:/Garden' }, { type: 'message', timestamp: '2026-12-03T04:24:00Z', message: { role: 'user', content: 'Prune the rose' } }, { type: 'message', timestamp: '2026-12-03T04:24:05Z', message: { role: 'assistant', content: [{ type: 'thinking', thinking: 'in winter' }, { type: 'toolCall', name: 'read', arguments: { path: 'rose' } }] } }]));
 // an agent whose task came as a prompt, with a picture alone, an approval of a plan and a notice sent earlier than it came
 const sprout = '1c1c1c1c-2222-4444-8888-111111111111', other = '2d2d2d2d-2222-4444-8888-111111111111';
 put(`user/.gemini/antigravity/brain/${sprout}/.system_generated/logs/transcript_full.jsonl`, lines([
@@ -109,11 +110,13 @@ put('user/Claude/Projects/osrs/Bridge/messages.jsonl', lines([{ from: 'a lotus',
 env.SANGHA_OPENCODE = oc;
 const more = run('copilot,programs,others');
 check('the run with five more programs ends well', more.status === 0, more.stderr.slice(-600));
+check('an Antigravity reply has its thinking, and one stopped while thinking has its place', JSON.stringify(conv(`antigravity-${agent}`)?.turns.map(t => [t.role, t.text, t.thinking ?? null]).slice(1)) === JSON.stringify([['assistant', 'Watered', 'the can is full'], ['tool', 'look: {}', null], ['assistant', '', 'and the roses']]), conv(`antigravity-${agent}`)?.turns);
+check('a Pi session has its tools, each with the thinking before it', JSON.stringify(conv('pi-session-rose')?.turns.map(t => [t.role, t.text, t.thinking ?? null])) === JSON.stringify([['user', 'Prune the rose', null], ['tool', 'read: {"path":"rose"}', 'in winter']]), conv('pi-session-rose')?.turns);
 check('a VS Code chat written as changes is in the store', conv('vscode-copilot-fern')?.turns.map(t => t.text).join('|') === 'Where do ferns grow|In the shade' && conv('vscode-copilot-fern')?.title === 'A fern', conv('vscode-copilot-fern'));
 check('one of the earlier form is too, and an empty one is not', conv('vscode-copilot-moss')?.turns.length === 2 && conv('vscode-copilot-empty') === null, conv('vscode-copilot-moss'));
 check('an LM Studio chat has the time of its last message', conv('lmstudio-dew')?.ended === new Date(T + 90000).toISOString(), conv('lmstudio-dew'));
 const ag = conv(`antigravity-${agent}`);
-check('an Antigravity agent has its task, its title from it, and the conversation that gave it', ag?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'agent Water the garden|assistant Watered' && ag.title === 'Water the garden' && index().find(r => r.id === agent)?.parent === `antigravity-${parent}`, ag);
+check('an Antigravity agent has its task, its title from it, and the conversation that gave it', ag?.turns.map(t => `${t.role} ${t.text}`).join('|') === 'agent Water the garden|assistant Watered|tool look: {}|assistant ' && ag.title === 'Water the garden' && index().find(r => r.id === agent)?.parent === `antigravity-${parent}`, ag);
 const sp = conv(`antigravity-${sprout}`);
 check('a task that came as a prompt is the parent\'s, where the database names the parent', sp?.turns[0].role === 'agent' && sp.turns[0].name === `from ${other}` && index().find(r => r.id === sprout)?.parent === `antigravity-${other}` && sp.project === 'D:\\Garden', sp?.turns[0]);
 check('a prompt that is a picture alone has its file, an approval has its words, and an empty one has no turn', sp?.turns.filter(t => t.role === 'user').map(t => t.text).join('|') === '[attached] rose.png|Comments on artifact URI: file:///d%3A/Garden/plan.md The user has approved this document.', sp?.turns);

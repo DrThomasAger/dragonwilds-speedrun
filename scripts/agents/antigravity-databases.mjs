@@ -23,12 +23,13 @@ export function fieldsOf(b) {
 const inside = (fields, n) => (fields || []).filter(f => f[0] === n && f[1] === 2).map(f => Buffer.from(f[2]));
 const text = b => (b ? b.toString('utf8') : '');
 
-// The payload of a model reply has it in field 20, its text in 1 and each tool call in 7, with the name in 2 and the
+// The payload of a model reply has it in field 20, its text in 1, its thinking in 3 and each tool call in 7, with the name in 2 and the
 // arguments as JSON in 3.
 export function replyOf(payload) {
   const reply = inside(fieldsOf(Buffer.from(payload)), 20)[0]; if (!reply) return null;
   const f = fieldsOf(reply), calls = inside(f, 7).map(c => { const cf = fieldsOf(c); let args = {}; try { args = JSON.parse(text(inside(cf, 3)[0]) || '{}'); } catch {} return { name: text(inside(cf, 2)[0]) || 'tool', args }; });
-  return { content: text(inside(f, 1)[0]), tool_calls: calls };
+  const thinking = text(inside(f, 3)[0]);
+  return { content: text(inside(f, 1)[0]), tool_calls: calls, ...(thinking.trim() ? { thinking } : {}) };
 }
 // The first time in the step's metadata, in seconds since 1970 with its nanoseconds.
 export function timeOf(metadata) {
@@ -50,7 +51,7 @@ export function repliesOnlyIn(dbFile, have, Database = sqlite()) {
     const one = db.prepare('select metadata, step_payload from steps where idx = ?');
     for (const { idx } of db.prepare('select idx from steps where step_type = ? order by idx').all(PLANNER_RESPONSE)) {
       if (have.has(Number(idx))) continue;
-      const s = one.get(idx), r = s?.step_payload && replyOf(s.step_payload); if (!r || !(r.content.trim() || r.tool_calls.length)) continue;
+      const s = one.get(idx), r = s?.step_payload && replyOf(s.step_payload); if (!r || !(r.content.trim() || r.tool_calls.length || r.thinking)) continue;
       rows.push({ step_index: Number(idx), type: 'PLANNER_RESPONSE', created_at: timeOf(s.metadata), ...r });
     }
   } catch {} finally { try { db?.close(); } catch {} }

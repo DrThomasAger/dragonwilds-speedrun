@@ -59,11 +59,14 @@ export const wholeLength = text => { const m = typeof text === 'string' && text.
 // The store's copy when it has more prompts and replies than the export's, with each of its turns kept in part written
 // whole from the export's turn of the same role, length and beginning. The export's own turns otherwise. A tool call was
 // kept to its first 300 characters until 2026-12-22, and is written whole from the call of its time and beginning.
-export const spoken = turns => turns.filter(t => (t.role === 'user' || t.role === 'assistant') && t.name !== 'edited').length;
+export const spoken = turns => turns.filter(t => (t.role === 'user' || t.role === 'assistant') && t.name !== 'edited' && String(t.text ?? '').trim()).length;
 export function keepTheFuller(stored, turns, storedIsNewer = false) {
   if (!stored || (!storedIsNewer && spoken(stored) <= spoken(turns))) return { turns, from: 'export', filled: 0 };
   let filled = 0;
-  const out = stored.map(t => {
+  // The store's turns get the thinking the export has beside the same words.
+  const thought = new Map(turns.filter(t => t.thinking && t.text).map(t => [`${t.role}|${t.text}`, t.thinking]));
+  const out = stored.map(e => {
+    const mind = !e.thinking && thought.get(`${e.role}|${e.text}`), t = mind ? { ...e, thinking: mind } : e;
     const whole = wholeLength(t.text), call = !whole && t.role === 'tool'; if (!whole && !call) return t;
     const same = call ? turns.find(x => x.role === 'tool' && x.t === t.t && x.text.length > t.text.length && x.text.startsWith(t.text))
       : turns.find(x => x.role === t.role && x.text.length === whole && x.text.startsWith(t.text.slice(0, KEPT)));

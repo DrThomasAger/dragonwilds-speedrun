@@ -23,9 +23,14 @@ const conversation = (id, title, texts) => {
     message: { author: { role: i % 2 ? 'assistant' : 'user' }, create_time: T + i, content: { content_type: 'text', parts: [x] }, metadata: i % 2 ? { model_slug: 'gpt-5' } : {} } }; });
   return { id, title, create_time: T, update_time: T + texts.length, current_node: `m${texts.length - 1}`, mapping };
 };
+const thoughtful = conversation('thoughtful', 'A thoughtful reply', ['Which tree is oldest', 'x', 'And here', 'x']);
+Object.assign(thoughtful.mapping.m1.message, { content: { content_type: 'text', parts: ['A bristlecone pine'] } }); Object.assign(thoughtful.mapping.m3.message, { content: { content_type: 'thoughts', thoughts: [{ summary: 'Stopped', content: 'the yew' }] } });
+thoughtful.mapping.think = { id: 'think', parent: 'm0', children: ['recap'], message: { author: { role: 'assistant' }, create_time: T, metadata: {}, content: { content_type: 'thoughts', thoughts: [{ summary: 'Old trees', content: 'pines and yews', chunks: [], finished: true }, { summary: 'Choosing', content: '' }] } } };
+thoughtful.mapping.recap = { id: 'recap', parent: 'think', children: ['m1'], message: { author: { role: 'assistant' }, create_time: T, metadata: {}, content: { content_type: 'reasoning_recap', content: 'Thought for 4s' } } };
+thoughtful.mapping.m0.children = ['think']; thoughtful.mapping.m1.parent = 'recap';
 const exportName = c => `${c.repeat(64)}-2026-08-24-18-48-06-1111222233334444`;
 const lotus = `Downloads/Private/Archive/${exportName('a')}`;
-put(`${lotus}/conversations-000.json`, JSON.stringify([conversation('meadow', 'A blessing for the meadow', [long(5533), 'A gentle reply']), conversation('brook', 'By the brook', [long(6000)]), conversation('heron', 'Heron as it was in this export', [long(7000), 'the reply of that day'])]));
+put(`${lotus}/conversations-000.json`, JSON.stringify([conversation('meadow', 'A blessing for the meadow', [long(5533), 'A gentle reply']), conversation('brook', 'By the brook', [long(6000)]), conversation('heron', 'Heron as it was in this export', [long(7000), 'the reply of that day']), thoughtful]));
 put(`${lotus}/codex.json`, JSON.stringify([{ id: 'task-willow', title: 'Plant a willow', turns: [{ input_items: [{ text: 'Plant it' }], output_items: [{ text: 'Planted' }] }] }]));
 put(`${lotus}/user.json`, '{"email":"sunbeam@example.org"}');
 put('packing/conversations.json', JSON.stringify([conversation('orchard', 'An orchard in a zip', ['Which apples are sweet', long(4500)])]));
@@ -53,6 +58,7 @@ const r1 = run();
 check('the reader ends well, with the zip planted beside the folder', tar.status === 0 && r1.status === 0, { tar: tar.stderr, err: String(r1.stderr).slice(0, 600) });
 check('a turn the store had in part is whole again, 5,533 characters', conv('meadow')?.turns[0].text === long(5533), conv('meadow')?.turns[0].text.length);
 check('its reply is as the export has it', conv('meadow')?.turns[1].text === 'A gentle reply', null);
+check('the thinking of a reply is beside it, and a reply stopped while thinking is a turn with no words', JSON.stringify((conv('thoughtful')?.turns || []).map(t => [t.role, t.text, t.thinking ?? null])) === JSON.stringify([['user', 'Which tree is oldest', null], ['assistant', 'A bristlecone pine', 'Old trees\npines and yews\n\nChoosing'], ['user', 'And here', null], ['assistant', '', 'Stopped\nthe yew']]), conv('thoughtful')?.turns);
 const b = conv('brook');
 check('a conversation with more turns in the store stays, its shortened turn whole', b?.turns.length === 3 && b.turns[0].text === long(6000) && b.turns[2].text === 'and carried on', b?.turns.map(t => t.text.length));
 const h = conv('heron');
@@ -60,15 +66,15 @@ check('a copy from a later export stays as it is, its shortened turn whole', h?.
 check('a conversation inside a zip is in the store, whole, under its own account', conv('orchard')?.turns[1].text.length === 4500 && conv('orchard').project === 'chatgpt:orchard', conv('orchard')?.project);
 check('a Codex task of the export is in the store', conv('task-willow', 'codex')?.turns.length === 2 && conv('task-willow', 'codex').project === 'codex:sunbeam', conv('task-willow', 'codex')?.project);
 check('a conversation with no export here is byte for byte as it was', fs.readFileSync(file('far'), 'utf8') === farBefore, null);
-check('the index has each conversation once', index().map(c => c.id).sort().join() === 'brook,far,heron,meadow,orchard,task-willow', index().map(c => c.id));
-check('the run says what it read', lastRun().chatgpt?.conversations === 4 && lastRun().chatgpt.fuller === 2 && lastRun().chatgpt.filled === 2, lastRun().chatgpt);
+check('the index has each conversation once', index().map(c => c.id).sort().join() === 'brook,far,heron,meadow,orchard,task-willow,thoughtful', index().map(c => c.id));
+check('the run says what it read', lastRun().chatgpt?.conversations === 5 && lastRun().chatgpt.fuller === 2 && lastRun().chatgpt.filled === 2, lastRun().chatgpt);
 
 const before = fs.statSync(file('meadow')).mtimeMs, r2 = run();
 check('exports as they were are not read again', r2.status === 0 && lastRun().exportsUnchanged === 3 && fs.statSync(file('meadow')).mtimeMs === before, lastRun());
-check('the index stays whole after such a run', index().length === 6, index().length);
+check('the index stays whole after such a run', index().length === 7, index().length);
 put(`${lotus}/conversations-001.json`, JSON.stringify([conversation('sunrise', 'A new part of the export', ['Good morning', 'Good morning to you'])]));
 const r3 = run();
-check('one new part is read, and the rest again with it', r3.status === 0 && conv('sunrise')?.turns.length === 2 && index().length === 7, { n: index().length, err: String(r3.stderr).slice(0, 300) });
+check('one new part is read, and the rest again with it', r3.status === 0 && conv('sunrise')?.turns.length === 2 && index().length === 8, { n: index().length, err: String(r3.stderr).slice(0, 300) });
 check('the fuller copy stays fuller at a later reading', conv('brook').turns.length === 3 && conv('brook').turns[0].text.length === 6000, conv('brook').turns.length);
 
 // two exports of 2023 with other names, one of them a zip, and a Claude on the web export

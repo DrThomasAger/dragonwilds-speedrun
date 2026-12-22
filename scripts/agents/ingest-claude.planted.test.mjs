@@ -22,6 +22,10 @@ const session = (id, reply) => line({ type: 'user', sessionId: id, cwd: 'D:\\Tem
 const put = (rel, text) => { const f = path.join(P, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); return f; };
 const long = n => 'May every being be at ease. '.repeat(Math.ceil(n / 28)).slice(0, n);
 const lotus = put('sess-lotus.jsonl', session('sess-lotus', long(9000)));
+const plumLine = (at, id, part) => line({ type: 'assistant', sessionId: 'sess-plum', timestamp: `2026-12-21T05:00:${at}.000Z`, message: { id, model: 'claude-opus-5-5', content: [part] } });
+put('sess-plum.jsonl', line({ type: 'user', sessionId: 'sess-plum', timestamp: '2026-12-21T05:00:00.000Z', message: { content: 'When do plums ripen' } }) + plumLine('01', 'm1', { type: 'thinking', thinking: 'late summer', signature: 'x' }) + plumLine('02', 'm1', { type: 'text', text: 'I look' })
+  + plumLine('03', 'm1', { type: 'tool_use', name: 'Read', input: { file_path: 'D:/orchard' } }) + plumLine('04', 'm2', { type: 'thinking', thinking: '', signature: 'x' }) + plumLine('05', 'm2', { type: 'text', text: 'In August' }) + plumLine('06', 'm3', { type: 'thinking', thinking: 'and the pears', signature: 'x' })
+  + line({ type: 'user', sessionId: 'sess-plum', timestamp: '2026-12-21T05:00:07.000Z', message: { content: 'And pears' } }));
 const amber = put('sess-amber.jsonl', session('sess-amber', long(5000)));
 const cedar = put('sess-cedar.jsonl', session('sess-cedar', long(7000)));
 put('sess-lotus/subagents/agent-jasmine.jsonl', session('sess-lotus', long(4500)));
@@ -62,6 +66,7 @@ const conv = name => { const f = path.join(STORE, 'conversations', name); return
 const reply = c => c && (c.turns.find(t => t.role === 'assistant') || {}).text;
 
 const t0 = Date.now(), r = run(), ms = Date.now() - t0;
+check('the thinking of a session is beside the turn it came before, and a reply stopped while thinking has its place', JSON.stringify((conv('claude-code-sess-plum.json')?.turns || []).map(t => [t.role, t.text.slice(0, 9), t.thinking ?? null])) === JSON.stringify([['user', 'When do p', null], ['assistant', 'I look', 'late summer'], ['tool', 'Read: D:/', null], ['assistant', 'In August', null], ['assistant', '', 'and the pears'], ['user', 'And pears', null]]), conv('claude-code-sess-plum.json')?.turns);
 check(`the reader ends with 0 in ${ms} ms, with ${outside} transcripts outside the planted folder left unread`, r.status === 0, { status: r.status, err: String(r.stderr).slice(-600) });
 const cl = conv('claude-code-sess-lotus.json'), ca = conv('claude-code-sess-amber.json'), cc = conv('claude-code-sess-cedar.json');
 check('a new session is kept with its reply of 9,000 characters whole', reply(cl) && reply(cl).length === 9000 && !/chars\]$/.test(reply(cl)), reply(cl) && reply(cl).length);
@@ -73,7 +78,7 @@ check('the agent of the workflow is kept with the name of its workflow, 6,000 ch
 check('the journal of the workflow is no conversation', !fs.readdirSync(path.join(STORE, 'conversations')).some(f => /journal/.test(f)), fs.readdirSync(path.join(STORE, 'conversations')));
 check('the reader says it read one unchanged transcript again', /claude-code 1 unchanged transcripts read again/.test(r.stdout), (r.stdout.match(/.*read again.*/) || [''])[0]);
 const after = JSON.parse(fs.readFileSync(path.join(STORE, 'transcripts-seen.json'), 'utf8'));
-check('each transcript read is marked with the way it was read in', [lotus, amber].every(f => after[f] && after[f].reading === 2 && !('whole' in after[f])) && after[cedar]?.reading === 99, [lotus, amber, cedar].map(f => after[f]));
+check('each transcript read is marked with the way it was read in', [lotus, amber].every(f => after[f] && after[f].reading === 3 && !('whole' in after[f])) && after[cedar]?.reading === 99, [lotus, amber, cedar].map(f => after[f]));
 const idx = JSON.parse(fs.readFileSync(path.join(STORE, 'index.json'), 'utf8'));
 check('the index lists the two sessions read and the two agents', ['claude-code-sess-lotus.json', 'claude-code-sess-amber.json', 'claude-code-subagent-sess-lotus-agent-jasmine.json', 'claude-code-subagent-sess-lotus-agent-brook.json'].every(f => idx.conversations.some(c => c.file === f)), idx.conversations.map(c => c.file));
 
@@ -190,7 +195,7 @@ check('a command that arrives as a list of parts is read as a command', at('07:5
   const f = Object.keys(all).find(k => k.endsWith('sess-sage.jsonl')); all[f] = { ...all[f], whole: true }; delete all[f].reading; fs.writeFileSync(S, JSON.stringify(all));
   run(); const again = conv('claude-code-sess-sage.json');
   check('a transcript read in the first way is read again, also when the store had one turn more of it', again.turns.length === cs.turns.length && again.turns[0].text === '[CMD] /C-blog a pond at dawn, 22 lines', again.turns.map(t => t.text.slice(0, 30)));
-  check('and is marked with the present way', JSON.parse(fs.readFileSync(S, 'utf8'))[f].reading === 2, null);
+  check('and is marked with the present way', JSON.parse(fs.readFileSync(S, 'utf8'))[f].reading === 3, null);
 }
 
 fs.rmSync(ROOT, { recursive: true, force: true });
