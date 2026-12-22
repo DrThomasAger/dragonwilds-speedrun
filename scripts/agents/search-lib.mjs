@@ -78,8 +78,17 @@ export function resolveKbDir() {
   return OUT;
 }
 
-let _localAgyCache = null;
-let _localPiCache = null;
+// The transcripts of this PC that the store does not have yet. One the store has is left to the store by its id, before it
+// is opened, and one that was read is read again once its time or size changes.
+const localRead = new Map();
+function localTranscript(file, read) {
+  let st; try { st = fs.statSync(file); } catch { return null; }
+  const had = localRead.get(file);
+  if (had && had.time === st.mtimeMs && had.size === st.size) return had.conv;
+  const conv = read();
+  localRead.set(file, { time: st.mtimeMs, size: st.size, conv });
+  return conv;
+}
 
 function walkJsonlFiles(dir) {
   const out = [];
@@ -143,26 +152,35 @@ function parseLocalPiSession(sfile, surface) {
   };
 }
 
+// The id of a Pi session is in its first line.
+function piSessionId(file) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const b = Buffer.alloc(4096), r = JSON.parse(b.toString('utf8', 0, fs.readSync(fd, b, 0, b.length, 0)).split('\n')[0]);
+    if (r.type === 'session' && r.id) return r.id;
+  } catch {} finally { if (fd !== undefined) fs.closeSync(fd); }
+  return path.basename(file, '.jsonl');
+}
+
 function getLocalPiConversations(existingIds) {
-  if (!_localPiCache) {
-    const found = [];
-    const seenIds = new Set();
-    const roots = [
-      { dir: path.join(HOME, '.pi', 'agent', 'sessions'), surface: 'pi-session' },
-      { dir: path.join(HOME, 'Claude', 'Projects', 'Ganapati', 'sessions'), surface: 'pi-session' },
-    ];
-    for (const { dir, surface } of roots) {
-      for (const sfile of walkJsonlFiles(dir)) {
-        const parsed = parseLocalPiSession(sfile, surface);
-        if (parsed && !seenIds.has(parsed.id)) {
-          seenIds.add(parsed.id);
-          found.push(parsed);
-        }
+  const found = [];
+  const seenIds = new Set();
+  const roots = [
+    { dir: path.join(HOME, '.pi', 'agent', 'sessions'), surface: 'pi-session' },
+    { dir: path.join(HOME, 'Claude', 'Projects', 'Ganapati', 'sessions'), surface: 'pi-session' },
+  ];
+  for (const { dir, surface } of roots) {
+    for (const sfile of walkJsonlFiles(dir)) {
+      if (existingIds.has(piSessionId(sfile))) continue;
+      const c = localTranscript(sfile, () => parseLocalPiSession(sfile, surface));
+      if (c && !existingIds.has(c.id) && !seenIds.has(c.id)) {
+        seenIds.add(c.id);
+        found.push(c);
       }
     }
-    _localPiCache = found;
   }
-  return _localPiCache.filter(c => !existingIds.has(c.id));
+  return found;
 }
 
 function parseLocalAntigravityTranscript(tfile, convId, surface) {
@@ -214,29 +232,26 @@ function parseLocalAntigravityTranscript(tfile, convId, surface) {
 }
 
 function getLocalAntigravityConversations(existingIds) {
-  if (!_localAgyCache) {
-    const found = [];
-    const agBrainDirs = [
-      { dir: path.join(HOME, '.gemini', 'antigravity', 'brain'), surface: 'antigravity' },
-      { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
-    ];
-    for (const { dir, surface } of agBrainDirs) {
-      if (!exists(dir)) continue;
-      let entries = [];
-      try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
-      for (const d of entries) {
-        if (!d.isDirectory()) continue;
-        const tf = path.join(dir, d.name, '.system_generated', 'logs', 'transcript_full.jsonl');
-        const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
-        const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
-        if (!useFile) continue;
-        const parsed = parseLocalAntigravityTranscript(useFile, d.name, surface);
-        if (parsed) found.push(parsed);
-      }
+  const found = [];
+  const agBrainDirs = [
+    { dir: path.join(HOME, '.gemini', 'antigravity', 'brain'), surface: 'antigravity' },
+    { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
+  ];
+  for (const { dir, surface } of agBrainDirs) {
+    if (!exists(dir)) continue;
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    for (const d of entries) {
+      if (!d.isDirectory() || existingIds.has(d.name)) continue;
+      const tf = path.join(dir, d.name, '.system_generated', 'logs', 'transcript_full.jsonl');
+      const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
+      const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
+      if (!useFile) continue;
+      const c = localTranscript(useFile, () => parseLocalAntigravityTranscript(useFile, d.name, surface));
+      if (c) found.push(c);
     }
-    _localAgyCache = found;
   }
-  return _localAgyCache.filter(c => !existingIds.has(c.id));
+  return found;
 }
 
 function loadIndex() {
@@ -274,23 +289,10 @@ function loadIndex() {
 }
 
 function readConvData(convDir, meta) {
-  const fstr = String(meta.file || '');
-  if (fstr.startsWith('__local_agy__:') || fstr.startsWith('__local_pi__:')) {
-    const pool = fstr.startsWith('__local_agy__:') ? (_localAgyCache || []) : (_localPiCache || []);
-    const localHit = pool.find(c => c.id === meta.id);
-    if (localHit) {
-      return {
-        source: localHit.source,
-        model: localHit.model,
-        id: localHit.id,
-        title: localHit.title,
-        started: localHit.started,
-        ended: localHit.ended,
-        project: localHit.project,
-        turns: localHit.turnsData,
-      };
-    }
-    return null;
+  const local = /^__local_(?:agy|pi)__:(.*)$/s.exec(String(meta.file || ''));
+  if (local) {
+    const c = localRead.get(local[1])?.conv;
+    return c ? { source: c.source, model: c.model, id: c.id, title: c.title, started: c.started, ended: c.ended, project: c.project, turns: c.turnsData } : null;
   }
   const fpath = path.join(convDir, meta.file);
   if (!exists(fpath)) return null;

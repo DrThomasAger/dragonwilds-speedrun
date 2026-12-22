@@ -176,6 +176,25 @@ check('the sync starts one reader, wherever this folder is', path.basename(lib.I
   check('it continues a chat with its writers', of(7).includes('The agent that gave the task: Count the flowers'), of(7).slice(0, 300));
   check('a chat that is not there and a method it does not have are answered', said.get(8)?.result.isError === true && said.get(9)?.error?.code === -32601, [said.get(8), said.get(9)]);
 }
+{
+  // the transcripts of this PC beside the store, in one program that searches several times
+  const opened = [], whole = fs.readFileSync; fs.readFileSync = (f, ...o) => { opened.push(String(f)); return whole(f, ...o); };
+  const finds = q => lib.searchConversations({ query: q, limit: 10 }).results.map(r => `${r.source} ${r.id}`).join();
+  const brain = id => path.join(PLACE, '.gemini', 'antigravity', 'brain', id, '.system_generated', 'logs', 'transcript.jsonl'), pi = name => path.join(PLACE, '.pi', 'agent', 'sessions', 'garden', `${name}.jsonl`);
+  const lines = (f, rows) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, rows.map(r => JSON.stringify(r)).join('\n') + '\n'); };
+  const prompt = text => ({ type: 'USER_INPUT', created_at: T, content: `<USER_REQUEST>\n${text}\n</USER_REQUEST>` }), said = text => ({ type: 'message', timestamp: T, message: { role: 'user', content: text } });
+  lines(brain('lotus'), [prompt('The heron is on the lotus')]); lines(pi('2026_one'), [{ type: 'session', id: 'moon', cwd: 'Garden' }, said('The heron is on the moon')]);
+  check('a transcript whose session the store has is left to the store, and is not opened', finds('heron') === '' && !opened.some(f => f.endsWith('2026_one.jsonl') || f.includes('lotus\\.system') || f.includes('lotus/.system')), [finds('heron'), opened.slice(-6)]);
+  lines(brain('willow'), [prompt('The heron is on the willow')]); lines(pi('2026_two'), [{ type: 'session', id: 'fern', cwd: 'Garden' }, said('The heron is on the fern')]);
+  check('one begun after the first search of a program is found by the next', finds('heron') === 'antigravity willow,pi-session fern', finds('heron'));
+  opened.length = 0; finds('heron');
+  check('and is opened once for as long as it stays as it is', !opened.some(f => f.endsWith('2026_two.jsonl') || f.includes('willow')), opened);
+  lines(brain('willow'), [prompt('The kingfisher came too')]); lines(pi('2026_two'), [said('A kingfisher there as well')]);
+  check('a transcript that grew is read again', finds('kingfisher') === 'antigravity willow,pi-session fern' && lib.getConversation('fern').turns.length === 2 && lib.getConversation('willow').turns.length === 2, finds('kingfisher'));
+  lines(pi('no first line of a session'), [said('The heron rests')]);
+  check('a Pi file without a session line has its own name as its id', finds('heron rests') === 'pi-session no first line of a session', finds('heron rests'));
+  fs.readFileSync = whole;
+}
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);
 process.exit(fail ? 1 : 0);
