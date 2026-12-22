@@ -198,6 +198,25 @@ check('a command that arrives as a list of parts is read as a command', at('07:5
   check('and is marked with the present way', JSON.parse(fs.readFileSync(S, 'utf8'))[f].reading === 3, null);
 }
 
+{ // sessions with two transcripts whose store copy is in an earlier way of reading, a prompt in it twice
+  const S = path.join(STORE, 'transcripts-seen.json'), I = path.join(STORE, 'index.json'), read = f => JSON.parse(fs.readFileSync(f, 'utf8')), morning = s => s.replaceAll('2026-12-20T06', '2026-12-20T04');
+  const both = put('sess-heron.jsonl', turns('sess-heron', 6, 'heron')), twin = put('../D--Temp-orchard/sess-heron.jsonl', turns('sess-heron', 6, 'heron'));
+  const early = put('../D--Temp-orchard/sess-otter.jsonl', morning(turns('sess-otter', 4, 'spring'))), late = put('sess-otter.jsonl', turns('sess-otter', 10, 'summer'));
+  const left = put('sess-finch.jsonl', turns('sess-finch', 4, 'finch')), gone = put('../D--Temp-orchard/sess-finch.jsonl', turns('sess-finch', 9, 'finch'));
+  run(); run();
+  // the store's copy of each has one prompt again half a second later, as the reader wrote it before
+  const twice = (id, files, away) => { const f = path.join(STORE, 'conversations', `claude-code-${id}.json`), c = read(f), was = c.turns.length; c.turns.splice(1, 0, { ...c.turns[0], t: c.turns[0].t.replace('00.000Z', '00.500Z') }); fs.writeFileSync(f, JSON.stringify(c));
+    const ix = read(I); ix.conversations.find(e => e.file === path.basename(f)).turns = c.turns.length; fs.writeFileSync(I, JSON.stringify(ix)); const all = read(S); for (const k of files) delete all[k].reading; fs.writeFileSync(S, JSON.stringify(all)); if (away) fs.rmSync(away); return was; };
+  const h = twice('sess-heron', [both, twin]), o = twice('sess-otter', [late]), fi = twice('sess-finch', [left], gone), r5 = run();
+  const n = id => conv(`claude-code-${id}.json`).turns;
+  check('a session with the same transcript in two folders has its prompt once after the new reading', r5.status === 0 && h === 6 && n('sess-heron').length === 6, { was: h, now: n('sess-heron').length, err: String(r5.stderr).slice(-300) });
+  check('a session of an early and a late transcript has its prompt once and the turns of both', o === 14 && n('sess-otter').length === 14 && /^spring asks 0/.test(n('sess-otter')[0].text) && /summer reply 9/.test(n('sess-otter')[13].text), { was: o, now: n('sess-otter').map(t => t.text) });
+  check('a session with one transcript no longer on this PC stays as the store has it', fi === 9 && n('sess-finch').length === 10, { was: fi, now: n('sess-finch').length });
+  check('the run says how many were put together anew and how many stay as stored', /2 sessions put together anew/.test(r5.stdout) && /1 sessions stay as stored/.test(r5.stdout), (r5.stdout.match(/.*sessions (put|stay).*/g) || []).join(' | '));
+  check('the index has one row for each of the three', ['sess-heron:6', 'sess-otter:14', 'sess-finch:10'].join() === ['sess-heron', 'sess-otter', 'sess-finch'].map(id => read(I).conversations.filter(e => e.id === id).map(e => `${id}:${e.turns}`).join('+')).join(), read(I).conversations.filter(e => /heron|otter|finch/.test(e.id)).map(e => [e.id, e.turns]));
+  const r6 = run(); check('a run after it reads none of them again', r6.status === 0 && /claude-code 0 unchanged transcripts read again/.test(r6.stdout) && n('sess-otter').length === 14, (r6.stdout.match(/.*read again.*/) || [''])[0]);
+}
+
 fs.rmSync(ROOT, { recursive: true, force: true });
 console.log(`${pass} of ${pass + fail} pass`);
 process.exitCode = fail ? 1 : 0;

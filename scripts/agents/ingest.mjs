@@ -270,7 +270,8 @@ function ingestClaude() {
   // copy comes up to date without one long run. SANGHA_WHOLE_MB=0 reads none again.
   const again = readAgainWhole(Number(process.env.SANGHA_WHOLE_MB ?? 1000) * 1048576, Number(process.env.SANGHA_WHOLE_SECONDS ?? 90), Date.now, CLAUDE_READING);
   const storedTurns = new Map(prevIndex.map(c => [c.file, c.turns || 0]));
-  let carried = 0, joined = 0;
+  let carried = 0, joined = 0, asStored = 0;
+  const anew = new Set();
 
   // The harvest backup keeps an agent's transcript beside its session's, named agent-<id>.jsonl. Until 2026-12-22 each
   // was read as a copy of its session, and a session carried on from another was read as a copy of that other one, so
@@ -333,6 +334,7 @@ function ingestClaude() {
           // Past its reading time a new or changed transcript is carried to the next run. Its session is still
           // counted as having a transcript, so its prompt history alone is not written in its place.
           if (pastReadingTime()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
+          if (same && anew.has(was.id)) { seenFiles[fp] = { ...was, reading: CLAUDE_READING }; globalClaudeSessionIds.add(was.id); continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
           seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, reading: CLAUDE_READING };
           globalClaudeSessionIds.add(conv.id);
@@ -340,9 +342,22 @@ function ingestClaude() {
           // Those turns are joined to the store's copy, and the transcript is marked so that they are joined again whenever
           // the longer one is read.
           const others = (filesOf.get(conv.id) || []).filter(o => o !== fp);
-          // One session can have a transcript in two roots. One read again as it was leaves the store's copy as it is when
-          // that has more turns, which it has from the other.
-          if (same && others.length && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) continue;
+          // One session can have a transcript in two roots. When one is read again as it was, the session is put together
+          // anew from all of them, the longest first, so no turn of the store's copy is still in an earlier way of reading.
+          // With one of them no longer on this PC the store's copy stays when it has more turns, which it has from that one.
+          if (same && others.length && others.every(exists)) {
+            anew.add(conv.id);
+            const sizeOf = f => (f === fp ? st.size : fs.statSync(f).size), all = [fp, ...others].sort((a, b) => sizeOf(b) - sizeOf(a));
+            let whole = null;
+            for (const f of all) {
+              const one = f === fp ? conv : parseClaudeFile(f, { project: projectFromDir(path.basename(path.dirname(f))), originRoot: activeRoots.find(r => f.startsWith(r + path.sep)) || root }), more = whole ? withTurnsOf(whole, one) : one;
+              if (whole && more !== whole) { joined++; if (seenFiles[f]) seenFiles[f].apart = true; }
+              whole = more;
+            }
+            if (whole.turns.length) bestMain.set(conv.id, { n: whole.turns.length, entry: saveConversation(whole) });
+            continue;
+          }
+          if (same && others.length && conv.turns.length < (storedTurns.get(`claude-code-${safeId(conv.id)}.json`) || 0)) { asStored++; continue; }
           if (others.some(o => (seenFiles[o]?.size || 0) > st.size)) {
             const file = path.join(OUT, 'conversations', `claude-code-${safeId(conv.id)}.json`), stored = (bestMain.has(conv.id) || storedTurns.has(path.basename(file))) && exists(file) ? asRead(readJSON(file)) : null;
             const whole = stored && withTurnsOf(stored, conv);
@@ -354,8 +369,17 @@ function ingestClaude() {
           for (const o of others) if (seenFiles[o]?.apart && exists(o)) conv.turns = withTurnsOf(conv, parseClaudeFile(o, { project, originRoot: root })).turns;
           if (conv.turns.length) {
             const prev = bestMain.get(conv.id);
+            // Two transcripts of one session first met in this same run are joined too. Both are marked, so whichever is
+            // read later has the turns of the other.
+            if (prev?.file && prev.file !== fp && !others.includes(prev.file)) {
+              const first = asRead(readJSON(path.join(OUT, 'conversations', `claude-code-${safeId(conv.id)}.json`)));
+              const [long, short] = conv.turns.length > first.turns.length ? [conv, first] : [first, conv], whole = withTurnsOf(long, short);
+              if (whole !== long) { joined++; seenFiles[fp].apart = seenFiles[prev.file].apart = true; }
+              if (whole !== first) bestMain.set(conv.id, { n: whole.turns.length, entry: saveConversation(whole), file: fp });
+              continue;
+            }
             // Saved as it is read, so only the index entry stays in memory.
-            if (!prev || conv.turns.length > prev.n) bestMain.set(conv.id, { n: conv.turns.length, entry: saveConversation(conv) });
+            if (!prev || conv.turns.length > prev.n) bestMain.set(conv.id, { n: conv.turns.length, entry: saveConversation(conv), file: fp });
           }
         } else if (f.isDirectory()) {
           // The agents this session started, with the Agent tool and by its workflows.
@@ -372,6 +396,8 @@ function ingestClaude() {
   log('claude-code', bestMain.size, 'sessions;', bestSub.size, 'agents written,', agentsRead, 'agent transcripts read,', agentsUnchanged, 'unchanged since last run');
   log('claude-code', again.counts.read, 'unchanged transcripts read again in the present way of reading,', Math.round(again.counts.bytes / 1048576), 'MB,', again.counts.left, 'left for later runs');
   if (joined) log('claude-code', joined, 'sessions have the turns of a second transcript joined');
+  if (anew.size) log('claude-code', anew.size, 'sessions put together anew from all their transcripts');
+  if (asStored) log('claude-code', asStored, 'sessions stay as stored, with more turns than the transcripts still on this PC');
   if (carried) log('claude-code', carried, 'new or changed transcripts carried to the next run, past the reading time of', READING_MS / 60000, 'minutes');
   RUN.claude = { met: seen, unchanged, carried, agentsRead, agentsUnchanged, readAgain: again.counts };
 
