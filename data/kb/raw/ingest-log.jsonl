@@ -1321,3 +1321,7 @@
 {"at":"2026-12-23T18:14:45.370Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1: 782 videos need transcripts (1030 tracked)"}
 {"at":"2026-12-23T18:14:49.331Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1 done: 237/372 videos have transcripts"}
 {"at":"2026-12-23T18:14:49.827Z","source":"run-all","kind":"run-summary","id":"2026-12-23T18:11:43.327Z","title":"speedrun,reddit,youtube,discord: 3 new items"}
+{"at":"2026-12-23T23:32:24.098Z","source":"youtube","kind":"progress","id":"discover","title":"search found 3 new videos (983 discovered total)"}
+{"at":"2026-12-23T23:32:24.107Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1: 783 videos need transcripts (1033 tracked)"}
+{"at":"2026-12-23T23:32:28.212Z","source":"youtube","kind":"progress","id":"transcripts","title":"phase 1 done: 237/372 videos have transcripts"}
+{"at":"2026-12-23T23:32:28.817Z","source":"run-all","kind":"run-summary","id":"2026-12-23T23:29:29.218Z","title":"speedrun,reddit,youtube,discord: 3 new items"}
