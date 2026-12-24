@@ -272,9 +272,10 @@
   (kept-address page \"feed.xml\") is the address of a file that stays in the guide's own
   folder, relative here and full in a copy made with --media-base.
 
-  The stage that writes feeds adds its two links and the structured data of the page at the
-  line marked below. What this function returns is part of what a page is made from, so a
-  page is written again whenever its head changes."
+  guide.feeds gives the links to the two feeds and the structured data of the page, under
+  the name head-lines. It is looked up when a head is built, since guide.feeds itself reads
+  this namespace. What this function returns is part of what a page is made from, so a page
+  is written again whenever its head changes."
   [page]
   (let [{:keys [kind site root title headline description address image theme]} page
         named    (fn [k v] (str "<meta name=\"" k "\" content=\"" (att v) "\">"))
@@ -305,7 +306,7 @@
      (named "twitter:title" headline)
      (named "twitter:description" description)
      (when image (named "twitter:image" image))
-     ;; The stage that writes feeds adds its two links and the structured data of the page here.
+     ((requiring-resolve 'guide.feeds/head-lines) page)
      (str "<link rel=\"stylesheet\" href=\"" root (common/public-rel :brand-css) "\">")
      (str "<link rel=\"stylesheet\" href=\"" root (common/public-rel :guide-css) "\">")
      "</head>"

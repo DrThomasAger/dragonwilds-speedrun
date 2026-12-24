@@ -641,7 +641,7 @@
       (is (= 1 (times #"<h1[\s>]" html)))
       (is (= 1 (times #"class=\"button\"" html)) "one button, the one action of the page")
       (is (= 3 (times #"<li class=\"card post-card\">" html)))
-      (is (= 0 (times #"of audio|<script|<audio|<video" html))))
+      (is (= 0 (times #"of audio|<script|<audio|<video" (body-of html)))))
     (testing "a post that is spoken shows its minutes, and the index counts what can be heard and watched"
       (let [media (-> (all-media @little)
                       (update "lantern" dissoc :mp3)
