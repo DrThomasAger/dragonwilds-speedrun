@@ -1,0 +1,36 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Verification Suite (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc
+        > make sure you have complete smile feature list with 1 prompt and agent.per feature comprehensively working
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Prove that the whole public guide works before it is merged, with one command that checks every file and one browser test that opens the pages the way a reader does.
+        You write publish/src/guide/check.clj, publish/test/guide/check_test.clj and tests/guide.spec.js. Running bb guide:check prints one line for each check with its numbers and exits with 1 when any check fails. Where a check finds a fault in another stage, you mend that stage's file, and the reply names the fault, the file and the lines.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile in full, every prompt in publish/prompts in full, every file of publish/src/guide in full, tests/app.spec.js and playwright.config.js of this repository in full, and scripts/serve.mjs.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        bb guide:check checks, for all 34 posts, that the page, the MP3, the MP4, the captions and the poster exist, that the lengths of audio, video, captions and timing agree within half a second, that the audio and video have the formats the contract gives, that sizes are inside the contract's limits, that the three XML files are well formed and their addresses map to files that exist, that every relative link in every page resolves, that no page or caption has a placeholder in two curly braces, and that nothing private is in the public folder, no email address, no location on a drive such as C or D, no word password and nothing naming sangha-vault. It looks in every file and in the tags of the audio and the video for the names this site may not have, the :never of the edition and the lines of the file GUIDE_NEVER names, and reports one by its number.
+        It then runs bb guide:test and reports each namespace's tests.
+        tests/guide.spec.js follows the ways of tests/app.spec.js. It opens the index and every post's page at the phone, fold and desktop sizes that file uses, and checks that the h1 shows, that no error reaches the console, that the page is no wider than the window, and for three posts that the audio element and the video element each reach their metadata with a length above zero and that the captions track loads its cues. It runs with the Chromium at /opt/pw-browsers/chromium through a config written in the scratch folder, since Edge is not on this machine, and it runs unchanged with Edge on Ganesha through the repository's own config.
+        scripts/serve.mjs answers in byte ranges, as GitHub Pages does, so a test of seeking uses that server.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:check exits with 0 and its lines are in the reply.
+        The browser test passes for all pages at the three sizes, and its totals are in the reply.
+        One page is opened at 412 by 915, its audio is started and a screenshot taken after three seconds shows the player past zero. One video is started the same way with captions on and its screenshot shows a slide and a caption line. Both images are read, and the reply says what each shows.
+        The suite is shown to catch a fault. In a copy of the public folder in the scratch folder, one MP3 is removed and one link is broken, bb guide:check is pointed at that copy, and its lines name both faults.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, gives every line bb guide:check printed, gives the browser test's totals, gives each screenshot with what its image shows, names each fault found in another stage with the file and lines mended, and names the two planted faults with the lines that caught them.
+    :) End Reply :) thank you
+
+:-) End Verification Suite :-) So much gratitude

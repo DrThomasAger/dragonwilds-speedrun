@@ -1,0 +1,40 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Guide Manifest (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc
+        > but make the infrastructure to support this runescape dragonwilds speedrunning guide being public
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Read the 34 posts of content/blog/posts into one manifest that every later stage reads, and set up the Babashka project the stages live in.
+        You write publish/src/guide/common.clj, publish/src/guide/manifest.clj, publish/test/guide/manifest_test.clj, the tasks and paths of bb.edn at the root, the line publish/build/ in .gitignore, and speedrunning-guide/manifest.json. You write no other file.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile from its first line to its last, then content/blog/INDEX.md, content/blog/PILLARS.md and content/blog/STYLE.md in full, content/blog/tools/build_blog.py in full to see how a post becomes Ghost HTML, the structure of content/blog/ghost-import.json, and at least six posts in full, among them 00, 07, 13 and 26. Before the reader is written, scan all 34 posts for every Markdown construct they use and list the constructs with their counts.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        bb.edn keeps the lab task unchanged, adds :paths ["publish/src" "publish/test"], and gains the tasks guide:manifest, guide:script, guide:speech, guide:captions, guide:video, guide:pages, guide:feeds, guide:check and guide:test, each calling the -main of its namespace, and guide, which runs manifest, script, speech, captions, video, feeds, pages and check in that order. A task whose namespace is not written yet says so in one sentence and exits with 1.
+        guide.common has what every stage shares, the edition and the locations of the contract, reading and writing EDN with UTF-8, a hash of a value, a helper that runs a command and returns its output and exit code, the reading of the manifest, and the one function that merges an entry into publish/build/media.edn while it has the file locked.
+        bb guide:test runs every test namespace, and with the name of one namespace after it runs that one alone, since several agents write their stages at the same time and each judges its own.
+        The front matter is read with clj-yaml, which Babashka carries. The Markdown is read by a small reader written here for exactly the constructs the 34 posts use, giving blocks with :kind, :text and :html as the contract describes. A construct the reader does not know stops the run with the file and the line, so nothing is dropped in silence.
+        Inline marks become HTML, bold, italic, bold italic, links, inline code. Link addresses are kept exactly. The :text of a block has no marks and no addresses.
+        A block that has a placeholder written with two curly braces is marked :waiting true, and the run prints how many there are and in which posts.
+        :prev and :next come from the front matter, :pillar from the front matter with its title and description from PILLARS.md, and :words is the count of words in the plain text.
+        :name, :base-url, :repository and :app are those of the edition, and one the edition leaves out is left out of the manifest. GUIDE_BASE_URL gives another address for one run.
+        speedrunning-guide/manifest.json is the public form, the site, the pillars and for each post its number, slug, title, excerpt, pillar and words, without the blocks.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:manifest prints the number of posts, blocks, words and waiting placeholders, and the count of each block kind.
+        The test compares, for all 34 posts, the words of the HTML made here with the words of the HTML of the same post in content/blog/ghost-import.json, after both are stripped of tags and runs of white space, and names every post where they differ with the first place they differ. A difference that the Ghost build itself introduces is explained in the reply, post by post.
+        bb guide:test passes, and bb lab still starts far enough to print its address when a port is free, or its task is shown unchanged by git diff.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, gives the numbers bb guide:manifest printed, gives each test with pass or fail and its numbers, and says anything a later stage needs to know that the contract does not say.
+    :) End Reply :) thank you
+
+:-) End Guide Manifest :-) So much gratitude

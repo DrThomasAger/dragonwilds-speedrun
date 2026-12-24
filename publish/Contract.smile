@@ -1,0 +1,71 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Contract Of The Public Guide (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc
+
+        > make the infrastructure to support this runescape dragonwilds speedrunning guide being public
+    :) End Original Prompt :) thank you
+
+    (: Purpose (:
+        The Beat 6:50 series, 34 posts in content/blog/posts, becomes public as articles, narration audio and read-along video, in the look of the Raid Lab. One command, bb guide, makes all of it again from the posts, so a session on Ganesha can rebuild it with Breeze TTS 2 as the voice.
+        The public address is https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/ and it is the base address in every feed and sitemap.
+        Every feature of this work has one prompt in publish/prompts and one agent in publish/agents. Each agent reads this contract first.
+    :) End Purpose :) Many blessings
+
+    (: File Locations (:
+        Every location here is given from the root of this repository.
+        The posts are content/blog/posts/NN-slug.md, each with front matter and Markdown. content/blog/INDEX.md lists them in reading order, content/blog/PILLARS.md names the pillars and content/blog/STYLE.md is the style the posts were written in.
+        The program is Babashka. Each stage is one namespace, guide.manifest, guide.script, guide.speech, guide.captions, guide.video, guide.pages, guide.feeds and guide.check, in publish/src/guide, with shared helpers in guide.common. Tests are in publish/test/guide. The tasks are in bb.edn, beside the lab task, which stays as it is.
+        publish/edition.edn says whose guide is made. Working files go to publish/build, which git leaves out. Public files go to speedrunning-guide and are committed.
+        The look is publish/brand/brand.css and publish/brand/brand.edn, whose colours are those of the Raid Lab in css/app.css, and publish/guide.css, which adds what the pages of the guide need beside it.
+        Scratch files of an agent go to the folder GUIDE_SCRATCH names, in a folder named for its feature.
+        ffmpeg and ffprobe are on the PATH. Chromium takes a screenshot of one page from the command line with --headless=new --no-sandbox --hide-scrollbars --window-size=W,H --screenshot=FILE and the address. The piper command is installed with pip and reads voices from https://huggingface.co/rhasspy/piper-voices.
+    :) End File Locations :) Warm thanks
+
+    (: The Edition (:
+        An edition file is a map, and guide.common says what each key means. :name is the name of the site, on every page, slide and feed. :base-url is its public address, and a site that has none yet gets pages that name none and no feed. :posts, :look, :public-files and :working-files are folders, read from the folder of the edition file. :repository is where the source is, :app is the last card of the index, :says has words of this site alone and how a voice says them, and :never has the names no file of this site may have.
+        GUIDE_EDITION names the edition file of another site, so the same program makes a guide for a site of another name in a folder of its own. A site names itself and nobody else.
+    :) End The Edition :) Thank you kindly
+
+    (: Data Between Stages (:
+        publish/build/manifest.edn is a map. :site has :name, :series "Beat 6:50", :author, :language "en-GB", :description and :hub, and where the edition gives them :base-url, :repository and :app. :pillars is a vector of {:id :title :description} in reading order. :posts is a vector in reading order, and each post has :n, :slug, :title, :excerpt, :pillar, :series-order, :prev and :next as slugs or nil, :tags, :meta-title, :meta-description, :source, :words and :blocks.
+        A block has :id such as "b007", :kind, one of :heading :paragraph :list :table :quote :code :image, :text as words without marks, :html as the block's HTML, and for a heading :level, for a list :items, for a table :header and :rows.
+        publish/build/script/SLUG.edn has {:slug :utterances}. An utterance has :id such as "u012", :block, :kind, :say, the words exactly as a voice reads them, and :show, the words as a reader sees them on a slide or in a caption.
+        publish/build/timing/SLUG.edn has {:slug :voice :duration :utterances}, each utterance with :id, :start and :end in seconds.
+        publish/build/media.edn has, for each slug, what exists in public, :mp3 {:path :bytes :seconds}, :mp4 {:path :bytes :seconds :width :height}, :vtt {:path}, :poster {:path}, each written by the stage that makes the file. A stage that reads media.edn treats a missing entry as a file that does not exist yet.
+        Several stages write media.edn, so each goes through the one function of guide.common that reads the file, merges one entry and writes it back while it has the file locked.
+        The public folder has index.html, SLUG/index.html for each post, audio/SLUG.mp3, video/SLUG.mp4, video/SLUG.vtt, video/SLUG.jpg, cover.jpg, brand.css, guide.css and manifest.json, and where the site has an address feed.xml, podcast.xml and sitemap.xml.
+    :) End Data Between Stages :) With gratitude
+
+    (: Requirements (:
+        The words of the posts stay exactly as they were written. A stage changes markup, never wording, and the spoken form of a number or a time is kept in :say alone. A sentence that offers what a site does not have is left out whole, and :without of the edition file names it.
+        Every stage can run alone as bb guide:NAME and skips a post whose inputs have the same hash as the last run, so a rebuild after one edited post is short.
+        Inside the public folder every link is relative, so the folder works from any address. Full addresses appear only in feeds, the sitemap, canonical links, og:url and structured data, and they come from :base-url.
+        A page asks nothing of another site. No font, script, image or tracker is loaded from elsewhere, and no cookie is set.
+        Audio is MP3, mono, 22050 Hz, 32 kbit/s. Video is H.264 with yuv420p at 1280 by 720, with AAC mono at 32 kbit/s and the moov atom at the front. The whole public folder stays under 200 MB and no file passes 15 MB.
+        The voice is one whose licence allows public redistribution of what it speaks. en_GB-alan is all rights reserved and is not used. The voice, its licence and its credit line are kept in publish/voice.edn and shown on the site.
+        No recording of another creator is copied into any file. The videos are read-along slides made here.
+        Every page works at 412 pixels wide without sideways scrolling, has one h1, labelled players, a captions track on each video, a transcript, visible focus and words that stand at least 4.5 to 1 against what is behind them, in the light and the dark colour scheme.
+        A file is named for what it is, with no date in its name. Tests use delightful words and numbers, such as 22, 44, 1111 and 1717.
+        An agent writes only the files of its own feature, named in its prompt, and reads the rest. It makes no commit, pushes nothing and leaves main alone. The session that launched it commits.
+        A Smile file is finished when the Smile linter, bb lint FILE, answers that every face meets the conventions.
+        Nothing private is written anywhere in this repository. No email address, no password, no location on a drive of Ganesha, nothing from sangha-vault.
+    :) End Requirements :) thank you
+
+    (: Features (:
+        @1@ Guide Manifest reads the posts into publish/build/manifest.edn and writes the tasks of bb.edn.
+        @2@ Spoken Script turns each post into the words a voice reads.
+        @3@ Narration Audio speaks each script and writes the MP3 and the timing.
+        @4@ Captions And Transcript writes the WebVTT file of each post.
+        @5@ Read-Along Video renders the slides and encodes each MP4 and its poster.
+        @6@ Article Pages writes the index and the 34 pages in the look of the edition.
+        @7@ Feeds And Discovery writes the article feed, the podcast feed, the sitemap, the cover and the structured data.
+        @8@ Verification Suite checks every file and every page.
+    :) End Features :) Many blessings
+
+    (: Verification (:
+        A feature is complete when its own task runs without an error on all 34 posts, its tests pass, the numbers it prints are in its reply, and where it draws something a person sees, a screenshot of it was taken and read as an image.
+    :) End Verification :) Warm thanks
+
+:-) End Contract Of The Public Guide :-) So much gratitude

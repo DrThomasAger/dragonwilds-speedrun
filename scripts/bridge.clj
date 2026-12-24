@@ -286,20 +286,32 @@ Use the live context below to answer questions about the game, splits and practi
 (def types {"html" "text/html; charset=utf-8" "js" "text/javascript; charset=utf-8" "mjs" "text/javascript; charset=utf-8"
             "css" "text/css; charset=utf-8" "json" "application/json; charset=utf-8" "png" "image/png" "svg" "image/svg+xml"
             "webmanifest" "application/manifest+json" "md" "text/markdown; charset=utf-8" "lss" "application/xml"
-            ;; the public guide in v1ct0r10u5: pictures, narration, video, captions and feeds
+            ;; the public guide in speedrunning-guide: pictures, narration, video, captions and feeds
             "jpg" "image/jpeg" "mp3" "audio/mpeg" "mp4" "video/mp4" "vtt" "text/vtt; charset=utf-8" "xml" "application/xml; charset=utf-8"})
 
 (defn json-res [x] {:status 200 :headers {"Content-Type" "application/json" "Cache-Control" "no-store"} :body (json/generate-string x)})
 (defn body-json [req] (some-> (:body req) slurp (json/parse-string true)))
 
-(defn static [uri]
+(defn part-of
+  "The answer to a request for a range of bytes, or nil where none is asked for. A player asks for sound
+  and video in ranges, and it can jump to a time only when it is answered in parts."
+  [f head asked]
+  (when-let [[_ from to] (re-matches #"bytes=(\d+)-(\d*)" (or asked ""))]
+    (let [all (fs/size f) from (or (parse-long from) all) to (min (or (parse-long to) all) (dec all))]
+      (if (> from to)
+        {:status 416 :headers {"Content-Range" (str "bytes */" all)}}
+        {:status 206 :headers (assoc head "Content-Range" (str "bytes " from "-" to "/" all))
+         :body (java.io.ByteArrayInputStream. (java.util.Arrays/copyOfRange (fs/read-all-bytes f) (int from) (int (inc to))))}))))
+
+(defn static [uri & [asked]]
   (let [uri (try (.getPath (java.net.URI. uri)) (catch Exception _ uri))   ; %20 -> space: guide/Raid Lab Guide.smile
         rel (str/replace (if (or (= uri "/") (str/blank? uri)) "/index.html" uri) #"\.\." "")
         f (try (let [f (fs/path root (subs rel 1))]                         ; /aero/ -> aero/index.html, as scripts/serve.mjs does
                  (if (fs/directory? f) (fs/path f "index.html") f))
                (catch Exception _ nil))]                                   ; a name the file system refuses: 404, not 500
     (if (and f (fs/regular-file? f) (str/starts-with? (str (fs/absolutize f)) root))
-      {:status 200 :headers {"Content-Type" (get types (fs/extension f) "application/octet-stream") "Cache-Control" "no-store"} :body (fs/file f)}
+      (let [head {"Content-Type" (get types (fs/extension f) "application/octet-stream") "Cache-Control" "no-store" "Accept-Ranges" "bytes"}]
+        (or (part-of f head asked) {:status 200 :headers head :body (fs/file f)}))
       {:status 404 :body "Not found"})))
 
 (defn routes [{:keys [uri request-method] :as req}]
@@ -319,7 +331,7 @@ Use the live context below to answer questions about the game, splits and practi
                                      (http/send! ch (str "data: " (json/generate-string {:type "hello" :events (vec (take-last 50 @feed)) :snapshot (:snapshot @game) :busy (:busy @claude)}) "\n\n") false)
                                      (swap! clients conj ch))
                           :on-close (fn [ch _] (swap! clients disj ch))})
-    (if (= request-method :get) (static uri) {:status 405 :body "Method not allowed"})))
+    (if (= request-method :get) (static uri (get-in req [:headers "range"])) {:status 405 :body "Method not allowed"})))
 
 ;; Binding to 127.0.0.1 keeps other machines out, but not a web page open in this PC's browser: it can
 ;; still send a request to 127.0.0.1. So answer only requests addressed to this bridge by its own name

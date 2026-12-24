@@ -70,4 +70,3 @@ Files the bridge already follows are read from their end, so history is never re
 
   Not yet run on Hanjo's Windows PC: Claude in the panel (`cmd /c claude`) and the OSRS snapshot from a live game client.
 - On GitHub's runners YouTube blocks the address on every hourly run, with "confirm you're not a bot" or "This content isn't available". The CI YouTube step backs off and stops after two videos, so new transcripts and comments come from a local run: `node scripts/ingest/run-all.mjs --only=youtube` on the PC. Until 2026-12-24 the second message marked 235 live videos unavailable for good. They are retried now (see `scripts/ingest/README.md`).
-- Eight faults of the bridge and the app that the lab run of 18 December recorded have their mends in pull request 6 (https://github.com/DrThomasAger/dragonwilds-speedrun/pull/6). Three were run again against main on 24 December and are in its table. The other five wait for a second run before the merge.

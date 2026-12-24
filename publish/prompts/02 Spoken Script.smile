@@ -1,0 +1,37 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Spoken Script (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Turn each post of the manifest into the words a voice reads aloud, one utterance at a time, so the audio, the captions and the slides all follow the same sequence.
+        You write publish/src/guide/script.clj, publish/test/guide/script_test.clj and publish/lexicon.edn. Running bb guide:script writes publish/build/script/SLUG.edn for each of the 34 posts. You write no other file.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile in full, publish/src/guide/common.clj and publish/src/guide/manifest.clj in full, publish/build/manifest.edn for its real structure, and at least six posts in full, among them 00, 07, 13, 25 and 26, read for every kind of number, time, version, table and quotation they hold.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        Each post opens with one utterance that says its title, the series, and the author as the manifest names him, and closes with one that names the next post by its title and says the guide is read, heard and watched on the site, by its name in the manifest. The last post closes by naming the series hub.
+        A heading is one utterance. A paragraph is split at sentence ends into utterances of at most 280 characters shown. A list gives one utterance per item. A quotation is introduced by who said it when the post names them. A table gives one utterance for what its columns are and one for each row, read as a sentence that names each column before its value.
+        :show is the post's own words with marks and addresses removed. :say is the same words as a voice reads them. A run time such as 6:50 is read as six fifty, 6:50.000 as six fifty, 7:01.97 as seven oh one point nine seven, 1:21.5 as one twenty-one point five and 0:51.7 as fifty-one point seven seconds. A version such as 1.0.1.2 is read as one point oh point one point two. Symbols are read as words, percent, about, times, to, and, plus. A range of numbers is read with to.
+        A parenthesis that has only a link to a source is left out of :say and kept in :show as the link's words. Every other link is read as its words.
+        publish/lexicon.edn maps a written word to how it is said, for the names a voice gets wrong, and starts with only the entries a test shows are needed. The :says of the edition adds the words of that site alone. The mechanism is tested with one entry.
+        A block marked :waiting is left out of the script and counted.
+        The same manifest gives the same script, byte for byte.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:script prints, for the whole series, the number of utterances, the words to be spoken and an estimate of the hours at 160 words a minute.
+        A test proves that no :say in any of the 34 scripts has an asterisk, an underscore mark, a square bracket, a web address, a vertical bar, a digit followed by a colon and a digit, or two curly braces, and that every :show is at most 280 characters.
+        The reply quotes, from three different posts, one time, one table row and one quotation, each as written and as said.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, gives the numbers bb guide:script printed, gives each test with pass or fail and its numbers, and quotes the three samples as written and as said.
+    :) End Reply :) thank you
+
+:-) End Spoken Script :-) So much gratitude
