@@ -1,0 +1,540 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:03.080
+How do you reset cleanly
+between raid attempts?
+
+u001-2
+00:00:03.080 --> 00:00:06.095
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.445 --> 00:00:10.841
+Reset discipline is the set of habits
+that put the raid and your character
+
+u002-2
+00:00:10.841 --> 00:00:15.533
+back to a clean start between attempts:
+the air Garou Thane respawned, rest and
+
+u002-3
+00:00:15.533 --> 00:00:20.226
+hydration full, infusions stocked and
+the known hazards on repeat runs handled.
+
+u003
+00:00:20.576 --> 00:00:23.247
+A clean reset protects
+the next attempt's splits.
+
+u004
+00:00:23.597 --> 00:00:25.501
+What resets between attempts?
+
+u005
+00:00:26.301 --> 00:00:29.551
+Item · How it resets · Source
+
+u006
+00:00:29.901 --> 00:00:39.538
+Obstacles and enemies · Respawn on reset
+or next run-through · Jagex 1.0.1 notes
+
+u007
+00:00:39.888 --> 00:00:49.036
+AI on the second attempt · Respawns
+as intended · Jagex 1.0.0.5 notes
+
+u008
+00:00:49.386 --> 00:00:56.178
+Air Garou Thane · About 15
+minutes to respawn · Nanobit
+
+u009
+00:00:56.528 --> 00:01:02.170
+Rest · Full night's
+sleep refills it · Wiki
+
+u010
+00:01:02.520 --> 00:01:11.971
+Respawn points · Deaths no longer skip
+a respawn point · Jagex 1.0.0.5 notes
+
+u011
+00:01:12.321 --> 00:01:13.958
+Why sleep between attempts?
+
+u012
+00:01:14.758 --> 00:01:18.908
+The air Garou Thane respawns slowly.
+Nanobit, on the day-one 1.0.1 route:
+
+u012-2
+00:01:18.908 --> 00:01:22.433
+"Air Thane takes like 15 minutes
+to respawn, it's best to just
+
+u012-3
+00:01:22.433 --> 00:01:26.298
+sleep through a night after completing
+a run... otherwise he doesn't
+
+u012-4
+00:01:26.298 --> 00:01:30.164
+spawn in the next run and ruins
+your time." (8:32 run, description).
+
+u013
+00:01:30.514 --> 00:01:34.701
+The 1.0.1 notes cover the rest of the
+raid. Jagex: "Obstacles and Enemies
+
+u013-2
+00:01:34.701 --> 00:01:38.774
+now respawn in the Scorned Wildnerness
+Raid on reset/next run-through."
+
+u013-3
+00:01:38.774 --> 00:01:42.273
+(1.0.1 notes, Steam). Sleep
+through a night, then confirm the
+
+u013-4
+00:01:42.273 --> 00:01:46.002
+Thane is standing in the air room
+as your first Stronghold check.
+
+u014
+00:01:46.352 --> 00:01:49.991
+The same night refills rest.
+A night's sleep is a full refill
+
+u014-2
+00:01:49.991 --> 00:01:53.690
+and grants Fresh Start; each
+death costs 15 rest (Rest, wiki).
+
+u015
+00:01:54.040 --> 00:01:56.025
+What is the Commander teleport drop?
+
+u016
+00:01:56.825 --> 00:02:00.543
+The Commander teleport drop is
+a repeat-run hazard at Kuldra:
+
+u016-2
+00:02:00.543 --> 00:02:04.871
+Commander Zilyana's teleport places
+you inside the ground and you fall.
+
+u017
+00:02:05.221 --> 00:02:08.723
+Bazilleos recorded it: "Happens
+every time you repeat final boss.
+
+u017-2
+00:02:08.723 --> 00:02:12.655
+Commander teleports you to the next
+platform and in doing so you spawn in
+
+u017-3
+00:02:12.655 --> 00:02:16.480
+middle of the ground and fall down
+to the death" (Kuldra Boss new bug).
+
+u017-4
+00:02:16.480 --> 00:02:19.605
+Vytautas Balnis filmed the
+same drop on 23 October (clip).
+
+u018
+00:02:19.955 --> 00:02:23.149
+Plan around it. Reactive Recall
+at Agility 70 turns a fatal fall
+
+u018-2
+00:02:23.149 --> 00:02:26.143
+into a teleport back to your
+marker (Reactive Recall, wiki),
+
+u018-3
+00:02:26.143 --> 00:02:29.986
+and a fresh session after a night's
+sleep is the cleanest state to test from.
+
+u019
+00:02:30.336 --> 00:02:32.264
+How do you restock between attempts?
+
+u020
+00:02:33.064 --> 00:02:36.614
+1. Drink a fresh Fleet-footed
+Infusion at the start:
+
+u020-2
+00:02:36.614 --> 00:02:39.345
+its Fleet Footed buff lasts 300 seconds.
+
+u021
+00:02:39.695 --> 00:02:43.484
+2. Carry a second infusion for the
+Stronghold. Nanobit: "Don't forget
+
+u021-2
+00:02:43.484 --> 00:02:47.438
+to re-use your fleet-footed infusion
+here, because I did." (7:01, 3:22).
+
+u022
+00:02:47.788 --> 00:02:53.210
+3. Refill Strong Tea, runes and food,
+then run the pre-run checklist.
+
+u023
+00:02:53.560 --> 00:02:54.930
+When should you reset a run?
+
+u024
+00:02:55.730 --> 00:03:00.524
+Reset the moment a split falls behind
+its threshold. The Raid Lab simulation
+
+u024-2
+00:03:00.524 --> 00:03:05.066
+searched for the reset points that
+give the most sub-6:50 runs per hour,
+
+u024-3
+00:03:05.066 --> 00:03:08.536
+assuming 45 seconds from
+reset to the next timer start.
+
+u025
+00:03:08.886 --> 00:03:13.588
+For a runner at TexasPete's calibrated
+pace on his own line, the thresholds are:
+
+u026
+00:03:13.938 --> 00:03:18.895
+Split · Reset if you are
+slower than · 6:48 target split
+
+u027
+00:03:19.245 --> 00:03:28.533
+Dragontail Vines · 1:22.50 · 1:22.70
+
+u028
+00:03:28.883 --> 00:03:38.717
+Fragments of Ghornfell · 2:24.75 · 2:23.20
+
+u029
+00:03:39.067 --> 00:03:47.740
+The Shattered Stronghold ·
+3:16.00 · 3:15.70
+
+u030
+00:03:48.090 --> 00:03:57.645
+Cataclysm Keep · 4:52.75 · 4:42.30
+
+u031
+00:03:57.995 --> 00:04:02.351
+Resetting doubles the rate of
+record-pace runs in the model.
+
+u031-2
+00:04:02.351 --> 00:04:07.434
+With these thresholds the simulation
+finds 0.18 sub-6:50 runs per hour
+
+u031-3
+00:04:07.434 --> 00:04:12.298
+(one every 5.6 hours); finishing
+every attempt gives 0.08 per hour.
+
+u032
+00:04:12.648 --> 00:04:16.152
+These are modelled numbers
+from a 20,000-run simulation,
+
+u032-2
+00:04:16.152 --> 00:04:19.719
+calibrated so the 6:50 is the
+best of about 177 attempts.
+
+u032-3
+00:04:19.719 --> 00:04:24.850
+Use your own target splits from the run
+path as the reset line once you have a PB.
+
+u033
+00:04:25.200 --> 00:04:27.534
+How do you reset fastest on PC?
+
+u034
+00:04:28.334 --> 00:04:31.975
+Force-close after a failed early skip.
+A reply under Nanobit's 7:01:
+
+u034-2
+00:04:31.975 --> 00:04:35.241
+"If you force close your game
+process after failing the zoop,
+
+u034-3
+00:04:35.241 --> 00:04:38.614
+you can reset raid progress to
+not-started to get more attempts
+
+u034-4
+00:04:38.614 --> 00:04:41.720
+without having to complete the
+entire raid every time. ...
+
+u035
+00:04:42.070 --> 00:04:45.724
+I recommend backing up your character
+json if you do this, just in-case." (reply
+
+u035-2
+00:04:45.724 --> 00:04:49.013
+on the 7:01). Back up your character
+file before your first force-close.
+
+u036
+00:04:49.363 --> 00:04:51.336
+What else drops you between attempts?
+
+u037
+00:04:52.136 --> 00:04:54.798
+Autosaves interrupt the
+flight loop. FastTipsGaming:
+
+u037-2
+00:04:54.798 --> 00:04:58.178
+"If the game auto saves while
+you're trying to perform this trick,
+
+u037-3
+00:04:58.178 --> 00:05:01.301
+you're going down." (Infinite Jump,
+0:57). Log autosave drops
+
+u037-4
+00:05:01.301 --> 00:05:04.373
+separately from skill misses
+so your make rate stays honest.
+
+u038
+00:05:04.723 --> 00:05:08.335
+After a full clear the raid resets
+to the start. The wiki's quick guide:
+
+u038-2
+00:05:08.335 --> 00:05:11.947
+"Once Kuldra has been slain, Commander
+Zilyana's ability to teleport you
+
+u038-3
+00:05:11.947 --> 00:05:15.660
+to locations other than Dragontail
+Vines will reset." (Quick guide, wiki).
+
+u039
+00:05:16.010 --> 00:05:17.740
+What this means when you run
+
+u040
+00:05:18.540 --> 00:05:20.738
+Sleep through a night
+after every completed
+
+u040-2
+00:05:20.738 --> 00:05:22.731
+attempt so the air Garou Thane is back.
+
+u041
+00:05:23.081 --> 00:05:26.007
+Check the Thane is standing before
+you commit to the gate kill.
+
+u042
+00:05:26.357 --> 00:05:29.491
+Reset at the split the moment
+you fall behind its threshold.
+
+u043
+00:05:29.841 --> 00:05:30.933
+Read further
+
+u044
+00:05:31.733 --> 00:05:34.101
+What should you set up
+before every raid attempt?
+
+u045
+00:05:34.451 --> 00:05:37.319
+Which drills make every
+raid skip consistent?
+
+u046
+00:05:37.669 --> 00:05:40.490
+How do you practise the
+Scorned Wilderness speedrun?
+
+u047
+00:05:40.840 --> 00:05:42.790
+Scorned Wilderness patch history
+
+u048
+00:05:43.140 --> 00:05:43.918
+Sources
+
+u049
+00:05:44.718 --> 00:05:48.439
+Nanobit: "Air Thane takes like 15
+minutes to respawn, it's best to just
+
+u049-2
+00:05:48.439 --> 00:05:52.056
+sleep through a night after completing
+a run" (8:32 run, description)
+
+u050
+00:05:52.406 --> 00:05:56.167
+Bazilleos: "Happens every time you
+repeat final boss." (Kuldra Boss new bug)
+
+u051
+00:05:56.517 --> 00:06:00.314
+Nanobit: "Don't forget to re-use your
+fleet-footed infusion here" (7:01, 3:22)
+
+u052
+00:06:00.664 --> 00:06:03.420
+FastTipsGaming: "If the game
+auto saves while you're trying to
+
+u052-2
+00:06:03.420 --> 00:06:06.132
+perform this trick, you're going
+down." (Infinite Jump, 0:57)
+
+u053
+00:06:06.482 --> 00:06:10.464
+Reply on the 7:01: "If you force close
+your game process after failing the zoop,
+
+u053-2
+00:06:10.464 --> 00:06:13.599
+you can reset raid progress to
+not-started" (reply on the 7:01)
+
+u054
+00:06:13.949 --> 00:06:19.039
+Raid Lab simulation: reset
+thresholds and runs per hour from
+
+u054-2
+00:06:19.039 --> 00:06:24.638
+data/kb/analysis/reset-thresholds.csv
+and simulate.json (TexasPete
+
+u054-3
+00:06:24.638 --> 00:06:31.085
+calibrated profile, 45 s reset overhead);
+target splits from docs/runpath.md
+
+u055
+00:06:31.435 --> 00:06:35.560
+Jagex, 1.0.1: "Obstacles and
+Enemies now respawn in the
+
+u055-2
+00:06:35.560 --> 00:06:40.061
+Scorned Wildnerness Raid on
+reset/next run-through." (Steam)
+
+u056
+00:06:40.411 --> 00:06:44.438
+Jagex, 1.0.0.5: "AI will now
+respawn as intended on starting the
+
+u056-2
+00:06:44.438 --> 00:06:48.590
+second Scorned Wilderness Raid
+attempt." and "Dying in the Scorned
+
+u056-3
+00:06:48.590 --> 00:06:52.428
+Wilderness Raid will no longer
+skip a respawn point." (Steam)
+
+u057
+00:06:52.778 --> 00:06:55.675
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u057-2
+00:06:55.675 --> 00:06:59.583
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u057-3
+00:06:59.583 --> 00:07:04.771
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u058
+00:07:05.121 --> 00:07:06.166
+Key takeaways
+
+u059
+00:07:06.966 --> 00:07:10.062
+The air Garou Thane takes
+about 15 minutes to respawn,
+
+u059-2
+00:07:10.062 --> 00:07:12.585
+so a night's sleep
+belongs between attempts.
+
+u060
+00:07:12.935 --> 00:07:15.551
+Resetting at modelled
+split thresholds roughly
+
+u060-2
+00:07:15.551 --> 00:07:17.997
+doubles the rate of
+sub-6:50 runs per hour.
+
+u061
+00:07:18.347 --> 00:07:21.722
+Repeat Kuldra attempts carry
+a Commander teleport fall,
+
+u061-2
+00:07:21.722 --> 00:07:23.502
+which Reactive Recall covers.
+
+u062
+00:07:23.852 --> 00:07:25.280
+Dr. Thomas Ager
+
+u063
+00:07:25.630 --> 00:07:27.685
+May this writing benefit all beings.
+
+u064
+00:07:28.035 --> 00:07:32.060
+Next in the series: Which inputs
+work on console for raid tech?
+
+u064-2
+00:07:32.060 --> 00:07:36.405
+The whole guide can be read, heard
+and watched on the Raid Lab site.
