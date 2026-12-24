@@ -1,6 +1,6 @@
 // Service worker: offline app shell, patch-note refresh in the background,
 // notifications when a new patch touches the raid or movement.
-const VERSION = 'v19';
+const VERSION = 'v20';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data-v1';
 const REMOTE = 'https://raw.githubusercontent.com/DrThomasAger/dragonwilds-speedrun/main/data/patchnotes.json';
@@ -32,6 +32,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;           // YouTube, speedrun.com: straight to network
+  if (url.pathname.includes('/api/')) return;            // local bridge API (bb lab): live, never cached
   if (url.pathname.includes('/data/kb/agents/')) return; // personal AI metrics (local lab only): never cached
   e.respondWith(fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(e.request, copy)); }
