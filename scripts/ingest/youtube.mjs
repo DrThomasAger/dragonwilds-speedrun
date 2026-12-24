@@ -215,6 +215,9 @@ export async function ingestYoutube({ log = logNew, max = +arg('max', process.en
   const stats = { source: 'youtube', tracked: 0, newVideos: 0, transcripts: 0, newTranscripts: 0, noCaptions: 0, commentFetches: 0, comments: 0, newComments: 0, failed: 0, unavailable: 0, errors: [] };
   if (discoverNew && !only) Object.assign(stats, await discover({ log }));
   const state = await readJson(path.join(DIR, '_state.json'), {});
+  // Videos marked unavailable by an IP block ("This content isn't available") before isBotBlock knew
+  // that message are live videos: clear the mark so they are fetched again.
+  for (const st of Object.values(state)) if (st.unavailable && isBotBlock(st.lastError)) { delete st.unavailable; st.retryAfter ||= now(); }
   const saveState = () => writeJson(path.join(DIR, '_state.json'), state);
   let list = await videoList();
   if (only) { const ids = String(only).split(','); list = ids.map(id => list.find(v => v.id === id) || { id, from: 'cli', kind: 'video' }); }
