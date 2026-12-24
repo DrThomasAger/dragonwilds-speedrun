@@ -165,8 +165,12 @@
       (.readFully r buf)
       (let [text (String. buf "UTF-8")
             cut (inc (or (str/last-index-of text "\n") -1))
-            ;; keep a half-written last line for the next poll, unless the chunk holds no newline at all
-            complete (if (or (str/ends-with? text "\n") (zero? cut)) text (subs text 0 cut))]
+            ;; a half-written last line waits for the next poll; only a full chunk with no newline
+            ;; at all (one line over 200 kB) is taken whole, so the offset still moves on
+            complete (cond (str/ends-with? text "\n") text
+                           (pos? cut) (subs text 0 cut)
+                           (= (alength buf) 200000) text
+                           :else "")]
         [(+ from (alength (.getBytes ^String complete "UTF-8"))) (str/split-lines complete)]))))
 
 (defn poll-tails! []
