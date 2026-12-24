@@ -24,13 +24,13 @@
     :) End File Locations :) Warm thanks
 
     (: Data Between Stages (:
-        publish/build/manifest.edn is a map. :site holds :name "V1CT0R10U5", :series "Beat 6:50", :base-url, :author and :language "en-GB". :pillars is a vector of {:id :title :description} in reading order. :posts is a vector in reading order, and each post holds :n, :slug, :title, :excerpt, :pillar, :series-order, :prev and :next as slugs or nil, :tags, :meta-title, :meta-description, :source, :words and :blocks.
-        A block holds :id such as "b007", :kind, one of :heading :paragraph :list :table :quote :code :image, :text as plain words, :html as the block's HTML, and for a heading :level, for a list :items, for a table :header and :rows.
-        publish/build/script/SLUG.edn holds {:slug :utterances}. An utterance holds :id such as "u012", :block, :kind, :say, the words exactly as a voice reads them, and :show, the words as a reader sees them on a slide or in a caption.
-        publish/build/timing/SLUG.edn holds {:slug :voice :duration :utterances}, each utterance with :id, :start and :end in seconds.
-        publish/build/media.edn holds, for each slug, what exists in public, :mp3 {:path :bytes :seconds}, :mp4 {:path :bytes :seconds :width :height}, :vtt {:path}, :poster {:path}, each written by the stage that makes the file. A stage that reads media.edn treats a missing entry as a file that does not exist yet.
+        publish/build/manifest.edn is a map. :site has :name "V1CT0R10U5", :series "Beat 6:50", :base-url, :author and :language "en-GB". :pillars is a vector of {:id :title :description} in reading order. :posts is a vector in reading order, and each post has :n, :slug, :title, :excerpt, :pillar, :series-order, :prev and :next as slugs or nil, :tags, :meta-title, :meta-description, :source, :words and :blocks.
+        A block has :id such as "b007", :kind, one of :heading :paragraph :list :table :quote :code :image, :text as words without marks, :html as the block's HTML, and for a heading :level, for a list :items, for a table :header and :rows.
+        publish/build/script/SLUG.edn has {:slug :utterances}. An utterance has :id such as "u012", :block, :kind, :say, the words exactly as a voice reads them, and :show, the words as a reader sees them on a slide or in a caption.
+        publish/build/timing/SLUG.edn has {:slug :voice :duration :utterances}, each utterance with :id, :start and :end in seconds.
+        publish/build/media.edn has, for each slug, what exists in public, :mp3 {:path :bytes :seconds}, :mp4 {:path :bytes :seconds :width :height}, :vtt {:path}, :poster {:path}, each written by the stage that makes the file. A stage that reads media.edn treats a missing entry as a file that does not exist yet.
         Several stages write media.edn, so each goes through the one function of guide.common that reads the file, merges one entry and writes it back while it has the file locked.
-        The public folder holds index.html, SLUG/index.html for each post, audio/SLUG.mp3, video/SLUG.mp4, video/SLUG.vtt, video/SLUG.jpg, feed.xml, podcast.xml, sitemap.xml, cover.jpg, brand.css, guide.css and manifest.json.
+        The public folder has index.html, SLUG/index.html for each post, audio/SLUG.mp3, video/SLUG.mp4, video/SLUG.vtt, video/SLUG.jpg, feed.xml, podcast.xml, sitemap.xml, cover.jpg, brand.css, guide.css and manifest.json.
     :) End Data Between Stages :) Thank you kindly
 
     (: Requirements (:
@@ -62,7 +62,7 @@
     :) End Features :) Many blessings
 
     (: Verification (:
-        A feature is complete when its own task runs clean on all 34 posts, its tests pass, the numbers it prints are in its reply, and where it draws something a person sees, a screenshot of it was taken and read as an image.
+        A feature is complete when its own task runs without an error on all 34 posts, its tests pass, the numbers it prints are in its reply, and where it draws something a person sees, a screenshot of it was taken and read as an image.
     :) End Verification :) thank you
 
 :-) End Contract Of The Public Guide :-) So much gratitude

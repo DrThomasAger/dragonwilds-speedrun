@@ -16,7 +16,7 @@
   {:n 7 :feature "Feeds And Discovery" :name "Gana Of Feeds And Discovery" :emoticon "📡" :prompt "publish/prompts/07 Feeds And Discovery.smile"
    :description "Writes the article feed, the podcast feed, the sitemap, the cover and the structured data, with every address full and every length exact."}
   {:n 8 :feature "Placement" :name "Gana Of Placement" :emoticon "📍" :prompt "publish/prompts/08 Placement.smile"
-   :description "Places the guide on the Raid Lab site and in the V1CT0R10U5 site repository, and says plainly what stays for a person with access to the settings of a repository."}
+   :description "Places the guide on the Raid Lab site and in the V1CT0R10U5 site repository, and says directly what stays for a person with access to the settings of a repository."}
   {:n 9 :feature "Verification Suite" :name "Gana Of The Verification Suite" :emoticon "🔎" :prompt "publish/prompts/09 Verification Suite.smile"
    :description "Proves the whole guide works with one command and one browser test, mends what it finds, and shows that its checks catch a planted fault."}
   {:n 10 :feature "Upload Plan" :name "Gana Of The Upload Plan" :emoticon "📤" :prompt "publish/prompts/10 Upload Plan.smile"

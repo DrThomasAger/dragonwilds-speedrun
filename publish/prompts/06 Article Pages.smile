@@ -11,23 +11,23 @@
     :) End Task :) Many blessings
 
     (: Required Reading (:
-        publish/Contract.smile in full, publish/src/guide/common.clj and publish/src/guide/manifest.clj in full, publish/build/manifest.edn for its real shape, publish/brand/brand.css and publish/brand/brand.edn in full, and index.html, freebie.html and posts/post-01.html of /home/user/mailing-list-site-v1ct0r10u5 in full, since the guide's pages are made of the same pieces, page-header, lede, card, button, footer.
+        publish/Contract.smile in full, publish/src/guide/common.clj and publish/src/guide/manifest.clj in full, publish/build/manifest.edn for its real structure, publish/brand/brand.css and publish/brand/brand.edn in full, and index.html, freebie.html and posts/post-01.html of /home/user/mailing-list-site-v1ct0r10u5 in full, since the guide's pages are made of the same pieces, page-header, lede, card, button, footer.
     :) End Required Reading :) Warm thanks
 
     (: Requirements (:
         Every page links brand.css first and guide.css second. guide.css adds only what the brand file lacks, the players, the transcript, tables that scroll inside their own box, the list of posts, the links to the previous and next post, and it takes every colour from the variables of brand.css, so the light and the dark colour scheme both follow the brand.
         The index says in its header what this is, the Beat 6:50 series read, heard and watched, names the three ways in, gives the address of the article feed and the podcast feed, lists the pillars in reading order with a card for each post holding its title, its excerpt and, when the audio exists, its minutes, and links back to the Raid Lab app one folder up.
-        A post's page holds the way back to the index, the title as the one h1, the excerpt as the lede, then a section named Listen with an audio element, a section named Watch with a video element carrying its poster, its width and height and a captions track, the article itself made from the blocks of the manifest, a transcript inside a details element, the previous and next post, and a footer with the author, the credit line of the voice from publish/voice.edn when that file exists, and a link to the post's source on GitHub.
+        A post's page has the way back to the index, the title as the one h1, the excerpt as the lede, then a section named Listen with an audio element, a section named Watch with a video element carrying its poster, its width and height and a captions track, the article itself made from the blocks of the manifest, a transcript inside a details element, the previous and next post, and a footer with the author, the credit line of the voice from publish/voice.edn when that file exists, and a link to the post's source on GitHub.
         The Listen and Watch sections appear only for files that publish/build/media.edn names, so the pages can be built before any media exists and again after.
         Players load nothing until asked, with preload none. Every control has a label a screen reader says.
         pages.clj takes two options. --out FOLDER writes the pages to another folder, and --media-base ADDRESS makes every audio, video, poster and captions address start with that full address, for a copy of the pages that lives on another site while the media stays here.
-        The head of each page holds the title, the description, a canonical link to the page's own full address, og and twitter tags, the language en-GB and a theme colour from the brand. One function builds the head, so the stage that writes feeds can add its links and structured data there.
+        The head of each page has the title, the description, a canonical link to the page's own full address, og and twitter tags, the language en-GB and a theme colour from the brand. One function builds the head, so the stage that writes feeds can add its links and structured data there.
         A page asks nothing of another site and runs no script, except that one small inline script may move the video to a transcript line when it is pressed.
     :) End Requirements :) Thank you kindly
 
     (: Verification (:
         bb guide:pages prints the number of pages written and the bytes of the largest.
-        A test proves that all 35 pages exist, each has exactly one h1, every relative link and source in them points at a file that exists or at a media file the contract names, and no page holds the text of a placeholder in two curly braces.
+        A test proves that all 35 pages exist, each has exactly one h1, every relative link and source in them points at a file that exists or at a media file the contract names, and no page has the text of a placeholder in two curly braces.
         Take a screenshot of the index and of the pages of posts 00 and 26 at 412 by 915 and at 1440 by 900 with Chromium, in the light scheme and for one of them in the dark scheme, read each image, and say in the reply what each shows. Measure that the page is no wider than the window at 412 pixels, for all 35 pages.
     :) End Verification :) With gratitude
 

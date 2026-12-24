@@ -1,3 +1,49 @@
-{:tasks
+{:paths ["publish/src" "publish/test"]
+ :tasks
  {lab {:doc "Run the app with the Claude panel, live game feed and REPL (http://localhost:5180)"
-       :task (load-file "scripts/bridge.clj")}}}
+       :task (load-file "scripts/bridge.clj")}
+
+  ;; The public guide of publish/Contract.smile. Each stage is one namespace of
+  ;; publish/src/guide, and each task below calls the -main of its namespace with the
+  ;; words given after the task. The -main of guide.common runs the tests.
+  :init (defn stage
+          "Calls the -main of one namespace of the public guide. A namespace that is not
+          written yet says so in one sentence and exits with 1."
+          [stage-name]
+          (if (clojure.java.io/resource (str "guide/" stage-name ".clj"))
+            (apply (requiring-resolve (symbol (str "guide." stage-name) "-main")) *command-line-args*)
+            (do (println (str "The stage guide." stage-name " is not written yet."))
+                (System/exit 1))))
+
+  guide:manifest {:doc "Guide 1: read the posts into publish/build/manifest.edn"
+                  :task (stage "manifest")}
+  guide:script   {:doc "Guide 2: turn each post into the words a voice reads"
+                  :task (stage "script")}
+  guide:speech   {:doc "Guide 3: speak each script as an MP3 with its timing"
+                  :task (stage "speech")}
+  guide:captions {:doc "Guide 4: write the captions of each post"
+                  :task (stage "captions")}
+  guide:video    {:doc "Guide 5: render the read-along video of each post"
+                  :task (stage "video")}
+  guide:pages    {:doc "Guide 6: write the index and the page of each post"
+                  :task (stage "pages")}
+  guide:feeds    {:doc "Guide 7: write the feeds, the sitemap and the cover"
+                  :task (stage "feeds")}
+  guide:place    {:doc "Guide 8: put the guide on the Raid Lab site and into the V1CT0R10U5 site"
+                  :task (stage "place")}
+  guide:check    {:doc "Guide 9: check every file and every page"
+                  :task (stage "check")}
+  guide:uploads  {:doc "Guide 10: write the upload plan of each video"
+                  :task (stage "uploads")}
+  guide:test     {:doc "Guide: run every test namespace, or the ones named after the task"
+                  :task (stage "common")}
+  guide          {:doc "Guide: make all of it again from the posts, from manifest to check"
+                  :task (doseq [stage-name ["manifest" "script" "speech" "captions" "video"
+                                            "feeds" "pages" "place" "check"]]
+                          (println (str "bb guide:" stage-name))
+                          (let [bb   (.orElse (.command (.info (java.lang.ProcessHandle/current))) "bb")
+                                exit (:exit (apply shell {:continue true} bb (str "guide:" stage-name)
+                                                   *command-line-args*))]
+                            (when-not (zero? exit)
+                              (println (str "bb guide stops here, since guide:" stage-name " ended with " exit "."))
+                              (System/exit exit))))}}}

@@ -16,12 +16,12 @@
     :) End Required Reading :) Warm thanks
 
     (: Requirements (:
-        The service worker of the Raid Lab leaves the guide alone. A request whose location holds /v1ct0r10u5/ goes to the network without being answered from or written to a cache, since the worker's cache would otherwise fill with audio and video, and its version number goes up by one. Nothing else in sw.js changes.
+        The service worker of the Raid Lab leaves the guide alone. A request whose location has /v1ct0r10u5/ goes to the network without being answered from or written to a cache, since the worker's cache would otherwise fill with audio and video, and its version number goes up by one. Nothing else in sw.js changes.
         The Blog view gains one link to the guide, with words that say it is the series to read, hear and watch, placed where the view already introduces the series. README.md gains a short section with the address and the command bb guide. INHERITANCE.md gains one part, in Smile and passing the linter, that says what the files leave unsaid about the public guide.
         bb guide:place writes into the V1CT0R10U5 site repository a copy of the pages made with the options --out and --media-base of pages.clj, so the copy's pages, feeds links and styles sit in dragonwilds-raid-speedrunning-guide and every audio, video, poster and captions address is the full public address under the Raid Lab site. No media file is copied.
         On the first page of the V1CT0R10U5 site one card is added before the list of posts, in that site's own pieces, saying the Dragonwilds raid speedrunning guide can be read, heard and watched, with one link into the copy. brand.edn records the added piece the way it already records the sign-up form a program added, with what it is, what added it and its HTML.
         publish/README.smile says what each stage reads and writes, how to run one stage and all of them, how to use Breeze TTS 2 as the voice, and which files are made and never edited.
-        The V1CT0R10U5 site repository is private and has no hosting yet. Its GitHub Pages setting cannot be read or changed from this session, and the reply says so plainly without working around it.
+        The V1CT0R10U5 site repository is private and has no hosting yet. Its GitHub Pages setting cannot be read or changed from this session, and the reply says so directly without working around it.
     :) End Requirements :) Thank you kindly
 
     (: Verification (:
