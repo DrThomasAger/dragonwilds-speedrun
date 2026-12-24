@@ -285,7 +285,9 @@ Use the live context below to answer questions about the game, splits and practi
 ;; ------------------------------------------------------------------ HTTP
 (def types {"html" "text/html; charset=utf-8" "js" "text/javascript; charset=utf-8" "mjs" "text/javascript; charset=utf-8"
             "css" "text/css; charset=utf-8" "json" "application/json; charset=utf-8" "png" "image/png" "svg" "image/svg+xml"
-            "webmanifest" "application/manifest+json" "md" "text/markdown; charset=utf-8" "lss" "application/xml"})
+            "webmanifest" "application/manifest+json" "md" "text/markdown; charset=utf-8" "lss" "application/xml"
+            ;; the public guide in v1ct0r10u5: pictures, narration, video, captions and feeds
+            "jpg" "image/jpeg" "mp3" "audio/mpeg" "mp4" "video/mp4" "vtt" "text/vtt; charset=utf-8" "xml" "application/xml; charset=utf-8"})
 
 (defn json-res [x] {:status 200 :headers {"Content-Type" "application/json" "Cache-Control" "no-store"} :body (json/generate-string x)})
 (defn body-json [req] (some-> (:body req) slurp (json/parse-string true)))
