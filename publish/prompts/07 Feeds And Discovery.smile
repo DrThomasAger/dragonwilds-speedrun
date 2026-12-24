@@ -1,0 +1,37 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Feeds And Discovery (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Write what lets a reader, a podcast app and a search engine find the guide, an article feed, a podcast feed, a sitemap, a cover image and the structured data of every page.
+        You write publish/src/guide/feeds.clj, publish/test/guide/feeds_test.clj and publish/published.edn. Running bb guide:feeds writes v1ct0r10u5/feed.xml, v1ct0r10u5/podcast.xml, v1ct0r10u5/sitemap.xml and v1ct0r10u5/cover.jpg. In publish/src/guide/pages.clj you change only the function that builds the head of a page, so it carries the links to both feeds and the structured data of that page. You write no other file.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile in full, publish/src/guide/common.clj and publish/src/guide/pages.clj in full, publish/build/manifest.edn and publish/build/media.edn for their real shapes, publish/voice.edn, and one page of v1ct0r10u5 as it is written now.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        feed.xml is RSS 2.0 with the atom link to itself, one item for each post in reading order with its title, its full address, its excerpt and its whole article as HTML.
+        podcast.xml is RSS 2.0 with the itunes namespace. The channel has the title of the series with the name V1CT0R10U5, the author as the manifest names him, a description, the language en-gb, the category Leisure with Video Games inside it, explicit false, the cover image and the atom link to itself. Each post that has an MP3 is one item with an enclosure carrying the file's full address, its exact bytes and the type audio/mpeg, its length as itunes:duration, the post's number as itunes:episode, a guid that is the page's full address and never changes, and its excerpt.
+        The dates of first publication live in publish/published.edn, one for each slug, written once on the first run and never changed after, so a rebuild keeps every pubDate. The posts take times one minute apart in reading order on the first run, so apps list them in order.
+        cover.jpg is 3000 by 3000 pixels and under 512 KB, drawn by Chromium from an HTML card in the brand's colours with the name V1CT0R10U5, the series and one line saying what it is.
+        sitemap.xml lists the index and all 34 pages with their full addresses, and for each post that has a video the video entry with its poster, title, description, file address and length in seconds.
+        The structured data of a post's page is JSON-LD with an Article, and where the files exist a PodcastEpisode and a VideoObject, each with full addresses, the length as an ISO 8601 duration and the date from publish/published.edn. The index carries a WebSite and a PodcastSeries.
+        Every address in these files begins with :base-url and names a file that exists in v1ct0r10u5.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:feeds prints the items in each feed and the entries in the sitemap.
+        A test proves that the three XML files are well formed, that every enclosure's length equals the bytes of its file on disk, that every duration equals the seconds in media.edn, that every address begins with the base address and maps to a file that exists, that a second run changes no byte of any of them, and that the JSON-LD of every page is valid JSON.
+        The cover is read as an image and the reply says what it shows.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, gives the numbers bb guide:feeds printed, gives each test with pass or fail and its numbers, and says what the cover image shows.
+    :) End Reply :) thank you
+
+:-) End Feeds And Discovery :-) So much gratitude

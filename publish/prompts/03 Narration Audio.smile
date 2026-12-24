@@ -1,0 +1,36 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Narration Audio (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Speak the script of each of the 34 posts and write one MP3 for each, with the time every utterance starts and ends.
+        You write publish/src/guide/speech.clj, publish/test/guide/speech_test.clj and publish/voice.edn. Running bb guide:speech writes v1ct0r10u5/audio/SLUG.mp3, publish/build/timing/SLUG.edn and the :mp3 entry of publish/build/media.edn for each post. You write no other file.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile in full, publish/src/guide/common.clj and publish/src/guide/script.clj in full, three of the scripts in publish/build/script in full, the output of piper --help, and the MODEL_CARD of each voice considered, fetched from https://huggingface.co/rhasspy/piper-voices under en/en_GB and en/en_US.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        The voice is British English where one qualifies. It qualifies when the licence of its dataset, as its MODEL_CARD states it, allows public redistribution of the speech and use in a public guide, such as public domain, CC0, CC BY or CC BY-SA. en_GB-alan states all rights reserved and is not used. publish/voice.edn records the voice, where it was fetched from, the licence in the model card's own words, and the credit line the site shows. The model file stays outside the repository, in the scratch folder, and speech.clj fetches it when it is missing.
+        The engine is chosen by the environment. With GUIDE_TTS_URL set, each utterance is posted to ADDRESS/v1/audio/speech as JSON with model, input, response_format pcm and seed 1717, and the answer is 16 bit mono PCM at 24000 Hz, which is how Breeze TTS 2 on Ganesha answers. Without it, piper speaks. The HTTP engine is tested against a small server written in the test that answers with a known tone.
+        One utterance gives one WAV, kept in publish/build/speech and named by the hash of its :say and the voice, so an utterance already spoken is never spoken again. The model is loaded once for a whole post, never once for each utterance.
+        A post's audio is its utterances in order, with 0.35 seconds of silence between two utterances and 0.8 seconds after a heading, the loudness brought to minus 19 LUFS, written as MP3, mono, 22050 Hz, 32 kbit/s, with the title, the author, the series as the album and the post's number as the track in its tags.
+        The timing file gives each utterance its :start and :end in seconds inside that MP3, measured from the samples written, and the whole :duration.
+        The long run goes in the background with its output in a log, three posts at a time, and the log is read until all 34 are written.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:speech prints the number of MP3 files, the hours of audio and the megabytes written.
+        A test proves, for all 34 posts, that the MP3 exists, that ffprobe reports MP3, one channel and 22050 Hz, that the last :end of the timing is within half a second of the file's length, that the starts rise without overlap, and that all 34 files together are under 90 MB with none over 15 MB.
+        Since an agent has no ears, three utterances from three different posts are heard by a speech recogniser, such as faster-whisper with a small model installed with pip for this check alone, and the reply gives the words said beside the words recognised. A name the recogniser hears wrongly in a way a listener would too goes into publish/lexicon.edn through the mechanism of the Spoken Script, and that utterance is spoken again.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, names the voice with its licence in the model card's words, gives the numbers bb guide:speech printed, gives each test with pass or fail and its numbers, and gives the three utterances as said and as recognised.
+    :) End Reply :) thank you
+
+:-) End Narration Audio :-) So much gratitude

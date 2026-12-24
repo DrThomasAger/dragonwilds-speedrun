@@ -1,0 +1,36 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Upload Plan (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Prepare everything a YouTube channel and the podcast directories ask for, so that the day the V1CT0R10U5 channel exists, the 34 videos go up with their titles, descriptions, chapters, tags, captions and posters in one run.
+        You write publish/src/guide/uploads.clj, publish/test/guide/uploads_test.clj and publish/uploads/README.smile. Running bb guide:uploads writes publish/uploads/youtube/NN SLUG.edn for each post and publish/uploads/playlists.edn. You write no other file.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile in full, publish/src/guide/common.clj in full, publish/build/manifest.edn, the timing files in publish/build/timing and publish/build/media.edn for their real shapes, and posts/post-07.html and posts/post-12.html of /home/user/mailing-list-site-v1ct0r10u5 in full, which say that YouTube is the one platform of V1CT0R10U5 and how a Google account reaches it.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        The file of one video holds its title, at most 100 characters and never cut inside a word, its description, at most 5000 characters, its tags, at most 500 characters together, the category Gaming, the language en-GB, that it is not made for children, the location of its MP4, its captions file and its poster, the playlist it belongs to, and the address of its article.
+        The description opens with the post's excerpt, gives the article's full address, lists the chapters as a time and a heading on each line, taken from the headings of the script and their start times in the timing, with the first chapter at 0:00 and no chapter shorter than ten seconds, credits each creator whose words the post quotes with the address the post links, and names the voice with its credit line from publish/voice.edn.
+        publish/uploads/playlists.edn holds one playlist for the whole series in reading order and one for each pillar, with titles and descriptions from the manifest.
+        guide.uploads has a dry run, bb guide:uploads --check, that proves every file is inside the limits above and that every file it names exists, and prints what an upload would send without sending anything.
+        publish/uploads/README.smile says in plain sentences what stays to be done by a person, creating the channel, the consent route as the V1CT0R10U5 notes describe it, where the token is kept on Ganesha, and giving the address of podcast.xml to the podcast directories. It names no account, no address of an email and no secret.
+        No call is made to any Google address from this work, since no channel and no token exist yet.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:uploads prints the number of files written, and with --check the number that pass each limit.
+        A test proves, for all 34, the limits of title, description and tags, that the first chapter is at 0:00, that chapters rise, that each is at least ten seconds, and that every named file exists.
+        The reply quotes the whole file of one video.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, gives the numbers bb guide:uploads printed, gives each test with pass or fail and its numbers, and quotes the whole file of one video.
+    :) End Reply :) thank you
+
+:-) End Upload Plan :-) So much gratitude

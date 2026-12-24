@@ -1,0 +1,23 @@
+{:original-prompt ["Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup, and make sure you have complete smile feature list with 1 prompt and agent.per feature comprehensively working"]
+ :source "Composed on 24 December 2026 for the public guide of the Dragonwilds Raid Lab, whose contract is publish/Contract.smile."
+ :roles
+ [{:n 1 :feature "Guide Manifest" :name "Gana Of The Guide Manifest" :emoticon "🗂️" :prompt "publish/prompts/01 Guide Manifest.smile"
+   :description "Reads every post of the Beat 6:50 series into one manifest and sets up the Babashka project every later stage lives in. It reads each post whole, names every Markdown construct before reading any, and stops on anything it does not know."}
+  {:n 2 :feature "Spoken Script" :name "Gana Of The Spoken Script" :emoticon "🗣️" :prompt "publish/prompts/02 Spoken Script.smile"
+   :description "Turns the written posts into the words a voice says, keeping the wording of the posts and changing only how a time, a version, a table or a link is spoken."}
+  {:n 3 :feature "Narration Audio" :name "Gana Of The Narration Audio" :emoticon "🎙️" :prompt "publish/prompts/03 Narration Audio.smile"
+   :description "Chooses a voice whose licence allows public use, speaks each script, and writes the MP3 of each post with the time of every utterance. It checks its own speech with a recogniser, since it has no ears."}
+  {:n 4 :feature "Captions And Transcript" :name "Gana Of Captions And Transcript" :emoticon "💬" :prompt "publish/prompts/04 Captions And Transcript.smile"
+   :description "Writes the captions of each post from its script and its timing, so the words on screen are the words being read."}
+  {:n 5 :feature "Read-Along Video" :name "Gana Of The Read-Along Video" :emoticon "🎞️" :prompt "publish/prompts/05 Read-Along Video.smile"
+   :description "Draws the slides in the V1CT0R10U5 look, times them to the narration and encodes each post as a video, then reads frames of its own videos as images to see that the words match."}
+  {:n 6 :feature "Article Pages" :name "Gana Of The Article Pages" :emoticon "📰" :prompt "publish/prompts/06 Article Pages.smile"
+   :description "Writes the index and the 34 pages from the pieces the V1CT0R10U5 site is already made of, and looks at its own pages as screenshots at phone and desktop size."}
+  {:n 7 :feature "Feeds And Discovery" :name "Gana Of Feeds And Discovery" :emoticon "📡" :prompt "publish/prompts/07 Feeds And Discovery.smile"
+   :description "Writes the article feed, the podcast feed, the sitemap, the cover and the structured data, with every address full and every length exact."}
+  {:n 8 :feature "Placement" :name "Gana Of Placement" :emoticon "📍" :prompt "publish/prompts/08 Placement.smile"
+   :description "Places the guide on the Raid Lab site and in the V1CT0R10U5 site repository, and says plainly what stays for a person with access to the settings of a repository."}
+  {:n 9 :feature "Verification Suite" :name "Gana Of The Verification Suite" :emoticon "🔎" :prompt "publish/prompts/09 Verification Suite.smile"
+   :description "Proves the whole guide works with one command and one browser test, mends what it finds, and shows that its checks catch a planted fault."}
+  {:n 10 :feature "Upload Plan" :name "Gana Of The Upload Plan" :emoticon "📤" :prompt "publish/prompts/10 Upload Plan.smile"
+   :description "Prepares the title, description, chapters, tags, captions and poster of each video for the day the V1CT0R10U5 channel exists, and sends nothing."}]}

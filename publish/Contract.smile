@@ -1,0 +1,68 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Contract Of The Public Guide (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup, and make sure you have complete smile feature list with 1 prompt and agent.per feature comprehensively working, and then for all remaining smile features make It but make the infrastructure to support this runescape dragonwilds speedrunning guide being public
+
+        The prompt went on to name account details. They stay out of this public repository.
+    :) End Original Prompt :) thank you
+
+    (: Purpose (:
+        The Beat 6:50 series, 34 posts in content/blog/posts, becomes public as articles, narration audio and read-along video, in the look of the V1CT0R10U5 site. One command, bb guide, makes all of it again from the posts, so a session on Ganesha can rebuild it with Breeze TTS 2 as the voice.
+        The public address is https://drthomasager.github.io/dragonwilds-speedrun/v1ct0r10u5/ and it is the base address in every feed and sitemap.
+        Every feature of this work has one prompt in publish/prompts and one agent in publish/agents. Each agent reads this contract first.
+    :) End Purpose :) Many blessings
+
+    (: File Locations (:
+        The repository is /home/user/dragonwilds-speedrun on the branch claude/public-guide.
+        The posts are content/blog/posts/NN-slug.md, each with front matter and Markdown. content/blog/INDEX.md lists them in reading order, content/blog/PILLARS.md names the pillars and content/blog/STYLE.md is the style the posts were written in.
+        The program is Babashka. Each stage is one namespace, guide.manifest, guide.script, guide.speech, guide.captions, guide.video, guide.pages, guide.feeds, guide.place, guide.check and guide.uploads, in publish/src/guide, with shared helpers in guide.common. Tests are in publish/test/guide. The tasks are in bb.edn at the root of the repository, beside the lab task, which stays as it is.
+        Working files go to publish/build, which git leaves out. Public files go to v1ct0r10u5 at the root of the repository and are committed.
+        The look is publish/brand/brand.css and publish/brand/brand.edn, copied from the V1CT0R10U5 site repository at /home/user/mailing-list-site-v1ct0r10u5.
+        Scratch files of an agent go to /tmp/claude-0/s/816697405576/scratchpad/guide in a folder named for its feature.
+        Babashka is /usr/local/bin/bb. ffmpeg and ffprobe are on the PATH. Chromium is /opt/pw-browsers/chromium and takes a screenshot of one page from the command line with --headless=new --no-sandbox --hide-scrollbars --window-size=W,H --screenshot=FILE and the address. The piper command is installed with pip and reads voices from https://huggingface.co/rhasspy/piper-voices.
+    :) End File Locations :) Warm thanks
+
+    (: Data Between Stages (:
+        publish/build/manifest.edn is a map. :site holds :name "V1CT0R10U5", :series "Beat 6:50", :base-url, :author and :language "en-GB". :pillars is a vector of {:id :title :description} in reading order. :posts is a vector in reading order, and each post holds :n, :slug, :title, :excerpt, :pillar, :series-order, :prev and :next as slugs or nil, :tags, :meta-title, :meta-description, :source, :words and :blocks.
+        A block holds :id such as "b007", :kind, one of :heading :paragraph :list :table :quote :code :image, :text as plain words, :html as the block's HTML, and for a heading :level, for a list :items, for a table :header and :rows.
+        publish/build/script/SLUG.edn holds {:slug :utterances}. An utterance holds :id such as "u012", :block, :kind, :say, the words exactly as a voice reads them, and :show, the words as a reader sees them on a slide or in a caption.
+        publish/build/timing/SLUG.edn holds {:slug :voice :duration :utterances}, each utterance with :id, :start and :end in seconds.
+        publish/build/media.edn holds, for each slug, what exists in public, :mp3 {:path :bytes :seconds}, :mp4 {:path :bytes :seconds :width :height}, :vtt {:path}, :poster {:path}, each written by the stage that makes the file. A stage that reads media.edn treats a missing entry as a file that does not exist yet.
+        Several stages write media.edn, so each goes through the one function of guide.common that reads the file, merges one entry and writes it back while it has the file locked.
+        The public folder holds index.html, SLUG/index.html for each post, audio/SLUG.mp3, video/SLUG.mp4, video/SLUG.vtt, video/SLUG.jpg, feed.xml, podcast.xml, sitemap.xml, cover.jpg, brand.css, guide.css and manifest.json.
+    :) End Data Between Stages :) Thank you kindly
+
+    (: Requirements (:
+        The words of the posts stay exactly as they were written. A stage changes markup, never wording, and the spoken form of a number or a time is kept in :say alone.
+        Every stage can run alone as bb guide:NAME and skips a post whose inputs have the same hash as the last run, so a rebuild after one edited post is short.
+        Inside v1ct0r10u5 every link is relative, so the folder works from any address. Full addresses appear only in feeds, the sitemap, canonical links, og:url and structured data, and they come from :base-url.
+        A page asks nothing of another site. No font, script, image or tracker is loaded from elsewhere, and no cookie is set.
+        Audio is MP3, mono, 22050 Hz, 32 kbit/s. Video is H.264 with yuv420p at 1280 by 720, with AAC mono at 32 kbit/s and the moov atom at the front. The whole public folder stays under 200 MB and no file passes 15 MB.
+        The voice is one whose licence allows public redistribution of what it speaks. en_GB-alan is all rights reserved and is not used. The voice, its licence and its credit line are kept in publish/voice.edn and shown on the site.
+        No recording of another creator is copied into any file. The videos are read-along slides made here.
+        Every page works at 412 pixels wide without sideways scrolling, has one h1, labelled players, a captions track on each video, a transcript, visible focus and the contrast the brand file gives, in the light and the dark colour scheme.
+        A file is named for what it is, with no date in its name. Tests use delightful words and numbers, such as 22, 44, 1111 and 1717.
+        An agent writes only the files of its own feature, named in its prompt, and reads the rest. It makes no commit, pushes nothing and leaves main alone. The session that launched it commits.
+        A Smile file is finished when bb lint FILE, run from /home/user/smile-prompt-language/Smile Clojure, answers that every face meets the conventions.
+        Nothing private is written anywhere in this repository. No email address, no password, no location on a drive of Ganesha, nothing from sangha-vault.
+    :) End Requirements :) With gratitude
+
+    (: Features (:
+        @1@ Guide Manifest reads the posts into publish/build/manifest.edn and writes the tasks of bb.edn.
+        @2@ Spoken Script turns each post into the words a voice reads.
+        @3@ Narration Audio speaks each script and writes the MP3 and the timing.
+        @4@ Captions And Transcript writes the WebVTT file of each post.
+        @5@ Read-Along Video renders the slides and encodes each MP4 and its poster.
+        @6@ Article Pages writes the index and the 34 pages in the V1CT0R10U5 look.
+        @7@ Feeds And Discovery writes the article feed, the podcast feed, the sitemap, the cover and the structured data.
+        @8@ Placement puts the guide on the Raid Lab site and into the V1CT0R10U5 site repository.
+        @9@ Verification Suite checks every file and every page.
+        @10@ Upload Plan writes the title, description, chapters and tags of each video, ready for the YouTube channel.
+    :) End Features :) Many blessings
+
+    (: Verification (:
+        A feature is complete when its own task runs clean on all 34 posts, its tests pass, the numbers it prints are in its reply, and where it draws something a person sees, a screenshot of it was taken and read as an image.
+    :) End Verification :) thank you
+
+:-) End Contract Of The Public Guide :-) So much gratitude
