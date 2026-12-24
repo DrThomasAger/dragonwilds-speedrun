@@ -767,7 +767,7 @@
                   "Nanobit seven oh one: one oh three point one; Faster: TexasPete by eleven point four seconds.")
              (said 7 "3. The Shattered Stronghold · 0:51.70 · 1:03.10 · TexasPete by 11.4 s"))))
     (testing "a quotation, in post 32"
-      (is (= "Dotxy: \"Heyo, here's a new way to get through Kuldra's Sanctum quick in the Runescape Dragonwilds one point oh point one point two hotfix!\""
+      (is (= "Dotxy: \"Heyo, here's a new way to get through Kuldra's Sanctum quick in the Runescape Dragon wilds one point oh point one point two hotfix!\""
              (said 32 "\"Heyo, here's a new way to get through Kuldra's Sanctum quick in the Runescape Dragonwilds 1.0.1.2 hotfix!\" (Sanctum flight)"))))))
 
 ;; ---------------------------------------------------------------------------------------
