@@ -1,0 +1,374 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:02.990
+How do you unlock the
+Scorned Wilderness raid?
+
+u001-2
+00:00:02.990 --> 00:00:05.979
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.329 --> 00:00:10.554
+The raid gate is the quest requirement
+that opens the Scorned Wilderness:
+
+u002-2
+00:00:10.554 --> 00:00:14.606
+complete Icthlarin's Little Helper
+and start Regicide. With that done,
+
+u002-3
+00:00:14.606 --> 00:00:18.541
+the raid entrance in the north-western
+Fractured Plains of Ghornfell
+
+u002-4
+00:00:18.541 --> 00:00:22.014
+takes you to Rasthin's Rest,
+the hub where every run begins.
+
+u003
+00:00:22.364 --> 00:00:25.313
+This post gets you from quest
+log to first timer start.
+
+u004
+00:00:25.663 --> 00:00:26.685
+What do you need?
+
+u005
+00:00:27.485 --> 00:00:29.609
+Term · What it means
+
+u006
+00:00:29.959 --> 00:00:35.416
+Icthlarin's Little Helper ·
+Main-story quest; complete it.
+
+u007
+00:00:35.766 --> 00:00:40.700
+Regicide · The next
+main-story quest; start it.
+
+u008
+00:00:41.050 --> 00:00:46.646
+Rasthin's Rest · The raid hub
+and the only place you can build.
+
+u009
+00:00:46.996 --> 00:00:53.173
+Commander Zilyana · The NPC
+who starts or resumes a run.
+
+u010
+00:00:53.523 --> 00:00:59.688
+Zilyana Teleporter · The extraction
+point at the end of each segment.
+
+u011
+00:01:00.038 --> 00:01:03.015
+The wiki lists the gate as
+"Complete Icthlarin's Little Helper;
+
+u011-2
+00:01:03.015 --> 00:01:06.229
+start Regicide" and the entrance
+as "North-western Fractured Plains,
+
+u011-3
+00:01:06.229 --> 00:01:08.025
+Ghornfell" (Scorned Wilderness, wiki).
+
+u012
+00:01:08.375 --> 00:01:12.622
+speedrun.com tracks both quests as
+Primary Quest values on its Any% board,
+
+u012-2
+00:01:12.622 --> 00:01:15.492
+so they sit on the main
+story line (speedrun.com).
+
+u013
+00:01:15.842 --> 00:01:16.887
+How do you get in?
+
+u014
+00:01:17.687 --> 00:01:21.065
+1. Finish Icthlarin's Little Helper
+in the main quest line. Its final step
+
+u014-2
+00:01:21.065 --> 00:01:24.398
+is defeating Fuzan in the Umbral Sands
+(Icthlarin's Little Helper, wiki).
+
+u015
+00:01:24.748 --> 00:01:27.882
+2. Start Regicide at the Dragon Gate:
+the wiki's start is "Interact
+
+u015-2
+00:01:27.882 --> 00:01:31.156
+with the Dragon Gate north of the
+Fractured Plains." (Regicide, wiki).
+
+u016
+00:01:31.506 --> 00:01:33.810
+3. Go through to the
+Scorned Wilderness from
+
+u016-2
+00:01:33.810 --> 00:01:36.324
+the north-western Fractured
+Plains in Ghornfell.
+
+u017
+00:01:36.674 --> 00:01:39.461
+4. Arrive at Rasthin's Rest, the hub.
+
+u018
+00:01:39.811 --> 00:01:41.951
+5. Set your bed spawn
+here and sleep before
+
+u018-2
+00:01:41.951 --> 00:01:43.793
+your first attempt (setup checklist).
+
+u019
+00:01:44.143 --> 00:01:46.929
+6. Talk to Commander
+Zilyana to start a new run.
+
+u019-2
+00:01:46.929 --> 00:01:51.167
+The speedrun timer starts on the first
+frame the loading icon disappears.
+
+u020
+00:01:51.517 --> 00:01:53.386
+How does Rasthin's Rest work?
+
+u021
+00:01:54.186 --> 00:01:57.751
+Rasthin's Rest is the safe hub at
+the raid's edge. Jagex added it with
+
+u021-2
+00:01:57.751 --> 00:02:01.316
+1.0 as "a new area which players can
+build in, and the Raid area which
+
+u021-3
+00:02:01.316 --> 00:02:04.983
+does not permit building, because of
+the big dragon" (1.0 notes, Steam).
+
+u022
+00:02:05.333 --> 00:02:07.461
+Commander Zilyana starts or resumes runs,
+
+u022-2
+00:02:07.461 --> 00:02:11.093
+and raid deaths place your gravestone
+near her (Rasthin's Rest, wiki).
+
+u022-3
+00:02:11.093 --> 00:02:14.674
+Since 1.0.0.5, "Summon Shelter will
+be able to be used in the Scorned
+
+u022-4
+00:02:14.674 --> 00:02:18.255
+Wilderness hub" (1.0.0.5 notes),
+so you rest right at the start line.
+
+u023
+00:02:18.605 --> 00:02:20.045
+What are the five splits?
+
+u024
+00:02:20.845 --> 00:02:25.393
+Each raid segment ends at a Zilyana
+Teleporter, the extraction point that
+
+u024-2
+00:02:25.393 --> 00:02:29.692
+saves your progress. The community
+split file uses the five segments:
+
+u025
+00:02:30.042 --> 00:02:31.714
+1. Dragontail Vines
+
+u026
+00:02:32.064 --> 00:02:34.177
+2. Fragments of Ghornfell
+
+u027
+00:02:34.527 --> 00:02:36.686
+3. The Shattered Stronghold
+
+u028
+00:02:37.036 --> 00:02:38.847
+4. Cataclysm Keep
+
+u029
+00:02:39.197 --> 00:02:41.008
+5. Kuldra's Sanctum
+
+u030
+00:02:41.358 --> 00:02:43.995
+Splits 1 to 4 end on the
+"Extraction point unlocked" banner.
+
+u030-2
+00:02:43.995 --> 00:02:47.512
+Split 5 ends on the cut to black after
+"Get out now!" (speedrun.com Raid rules).
+
+u031
+00:02:47.861 --> 00:02:49.591
+What this means when you run
+
+u032
+00:02:50.391 --> 00:02:54.339
+Start Regicide once, then the
+raid stays open for every attempt.
+
+u033
+00:02:54.689 --> 00:02:58.636
+Set your bed at Rasthin's Rest so
+every respawn lands at the start line.
+
+u034
+00:02:58.986 --> 00:03:01.488
+Split on the extraction
+banner for segments
+
+u034-2
+00:03:01.488 --> 00:03:04.106
+1 to 4 and on the cut
+to black for segment 5.
+
+u035
+00:03:04.456 --> 00:03:05.547
+Read further
+
+u036
+00:03:06.347 --> 00:03:09.320
+What do you need to speedrun
+the Scorned Wilderness raid?
+
+u037
+00:03:09.670 --> 00:03:12.038
+What should you set up
+before every raid attempt?
+
+u038
+00:03:12.388 --> 00:03:14.722
+The Scorned Wilderness speedrun route
+
+u039
+00:03:15.072 --> 00:03:15.849
+Sources
+
+u040
+00:03:16.649 --> 00:03:20.588
+Wiki: Requirement "Complete Icthlarin's
+Little Helper; start Regicide";
+
+u040-2
+00:03:20.588 --> 00:03:24.637
+Entrance "North-western Fractured Plains,
+Ghornfell" (Scorned Wilderness)
+
+u041
+00:03:24.987 --> 00:03:28.772
+Jagex, 1.0: "Added the Scorned
+Wilderness region." (Steam)
+
+u042
+00:03:29.122 --> 00:03:32.129
+Jagex, 1.0.0.5: "Summon
+Shelter will be able to
+
+u042-2
+00:03:32.129 --> 00:03:35.136
+be used in the Scorned
+Wilderness hub." (Steam)
+
+u043
+00:03:35.486 --> 00:03:38.528
+speedrun.com Raid rules:
+"Timer starts the first frame the
+
+u043-2
+00:03:38.528 --> 00:03:41.674
+loading icon disappears going
+into the raid." (speedrun.com)
+
+u044
+00:03:42.024 --> 00:03:44.921
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u044-2
+00:03:44.921 --> 00:03:48.829
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u044-3
+00:03:48.829 --> 00:03:54.017
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u045
+00:03:54.367 --> 00:03:55.412
+Key takeaways
+
+u046
+00:03:56.212 --> 00:04:00.241
+Completing Icthlarin's Little Helper
+and starting Regicide opens the raid.
+
+u047
+00:04:00.591 --> 00:04:03.354
+The entrance sits in the
+north-western Fractured
+
+u047-2
+00:04:03.354 --> 00:04:06.117
+Plains of Ghornfell and
+leads to Rasthin's Rest.
+
+u048
+00:04:06.467 --> 00:04:08.690
+Commander Zilyana starts every run,
+
+u048-2
+00:04:08.690 --> 00:04:12.121
+and the timer starts when
+the loading icon disappears.
+
+u049
+00:04:12.471 --> 00:04:13.899
+Dr. Thomas Ager
+
+u050
+00:04:14.249 --> 00:04:16.304
+May this writing benefit all beings.
+
+u051
+00:04:16.654 --> 00:04:20.845
+Next in the series: Which Agility
+levels do you need for raid skips?
+
+u051-2
+00:04:20.845 --> 00:04:25.036
+The whole guide can be read, heard
+and watched on the Raid Lab site.

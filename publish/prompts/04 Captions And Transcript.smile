@@ -2,12 +2,12 @@
 (-: Captions And Transcript (-:
 
     (: Original Prompt (:
-        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+        > Please Make public the speedrunning guide as video, articles, audio, etc
     :) End Original Prompt :) thank you
 
     (: Task (:
         Write the captions of each post from its script and its timing, so every video carries the words being read and every page can show them with their times.
-        You write publish/src/guide/captions.clj and publish/test/guide/captions_test.clj. Running bb guide:captions writes v1ct0r10u5/video/SLUG.vtt and the :vtt entry of publish/build/media.edn for each post. You write no other file.
+        You write publish/src/guide/captions.clj and publish/test/guide/captions_test.clj. Running bb guide:captions writes speedrunning-guide/video/SLUG.vtt and the :vtt entry of publish/build/media.edn for each post. You write no other file.
     :) End Task :) Many blessings
 
     (: Required Reading (:

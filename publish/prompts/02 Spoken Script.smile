@@ -2,7 +2,7 @@
 (-: Spoken Script (-:
 
     (: Original Prompt (:
-        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+        > Please Make public the speedrunning guide as video, articles, audio, etc
     :) End Original Prompt :) thank you
 
     (: Task (:
@@ -15,11 +15,11 @@
     :) End Required Reading :) Warm thanks
 
     (: Requirements (:
-        Each post opens with one utterance that says its title, the series, and the author as the manifest names him, and closes with one that names the next post by its title and says the guide is read, heard and watched on the V1CT0R10U5 site. The last post closes by naming the series hub.
+        Each post opens with one utterance that says its title, the series, and the author as the manifest names him, and closes with one that names the next post by its title and says the guide is read, heard and watched on the site, by its name in the manifest. The last post closes by naming the series hub.
         A heading is one utterance. A paragraph is split at sentence ends into utterances of at most 280 characters shown. A list gives one utterance per item. A quotation is introduced by who said it when the post names them. A table gives one utterance for what its columns are and one for each row, read as a sentence that names each column before its value.
         :show is the post's own words with marks and addresses removed. :say is the same words as a voice reads them. A run time such as 6:50 is read as six fifty, 6:50.000 as six fifty, 7:01.97 as seven oh one point nine seven, 1:21.5 as one twenty-one point five and 0:51.7 as fifty-one point seven seconds. A version such as 1.0.1.2 is read as one point oh point one point two. Symbols are read as words, percent, about, times, to, and, plus. A range of numbers is read with to.
         A parenthesis that has only a link to a source is left out of :say and kept in :show as the link's words. Every other link is read as its words.
-        publish/lexicon.edn maps a written word to how it is said, for the names a voice gets wrong, and starts with only the entries a test shows are needed. The mechanism is tested with one entry.
+        publish/lexicon.edn maps a written word to how it is said, for the names a voice gets wrong, and starts with only the entries a test shows are needed. The :says of the edition adds the words of that site alone. The mechanism is tested with one entry.
         A block marked :waiting is left out of the script and counted.
         The same manifest gives the same script, byte for byte.
     :) End Requirements :) Thank you kindly

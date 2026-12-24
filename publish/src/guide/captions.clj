@@ -3,7 +3,7 @@
 
   Reads the script of each post, publish/build/script/SLUG.edn, with its timing,
   publish/build/timing/SLUG.edn, and writes
-    v1ct0r10u5/video/SLUG.vtt  the captions of the post as WebVTT
+    speedrunning-guide/video/SLUG.vtt  the captions of the post as WebVTT
     publish/build/media.edn    the :vtt entry of the post, {:path}
 
   A captions file opens with the line WEBVTT. Each cue shows the :show words of an utterance

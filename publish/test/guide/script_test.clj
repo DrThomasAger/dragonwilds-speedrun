@@ -57,7 +57,7 @@
                  [(:post utterance) (:id utterance) (k utterance)]))))
 
 (def ^:private site
-  {:name "V1CT0R10U5" :series "Beat 6:50" :base-url "https://example.org/joy/" :author "Dr. Thomas Ager"
+  {:name "Raid Lab" :series "Beat 6:50" :base-url "https://example.org/joy/" :author "Dr. Thomas Ager"
    :language "en-GB" :hub "sunbeam"})
 
 (defn- a-post
@@ -165,7 +165,11 @@
     (is (= "twenty-six twelve" (reads "26:12")))
     (is (= "seven seconds" (reads "0:07")))
     (is (= "one second" (reads "0:01")))
-    (is (= "zero seconds" (reads "0:00")))
+    (is (= "the start" (reads "0:00")) "the place where a video begins")
+    (is (= "one minute three point one seconds" (reads "1:03.10")) "one oh three point one is heard as more than a hundred seconds")
+    (is (= "one minute zero point four four seconds" (reads "1:00.44")))
+    (is (= "one oh four" (reads "1:04")) "with nothing after the point it is heard as a time")
+    (is (= "one eleven point two two" (reads "1:11.22")))
     (is (= "five minutes" (reads "5:00")))
     (is (= "one minute" (reads "1:00")))
     (is (= "one oh two oh three" (reads "1:02:03")))
@@ -338,25 +342,25 @@
 ;; The lexicon
 
 (deftest the-lexicon-maps-a-written-word-to-how-it-is-said
-  (let [one-entry {"V1CT0R10U5" "Victorious"}]
+  (let [one-entry {"L0TU5" "Lotus"}]
     (testing "the mechanism, with one entry"
-      (is (= "the V one CT zero R ten U five site" (reads "the V1CT0R10U5 site"))
+      (is (= "the L zero TU five site" (reads "the L0TU5 site"))
           "without the entry the rules can only spell the name out, which is why it is needed")
-      (is (= "the Victorious site" (reads "the V1CT0R10U5 site" one-entry)))
-      (is (= "Victorious's guide, on Victorious." (reads "V1CT0R10U5's guide, on V1CT0R10U5." one-entry)))
-      (is (= [["The V1CT0R10U5 site holds 22 lanterns." "The Victorious site holds twenty-two lanterns."]]
-             (body "The **V1CT0R10U5** site holds 22 lanterns." one-entry))
+      (is (= "the Lotus site" (reads "the L0TU5 site" one-entry)))
+      (is (= "Lotus's guide, on Lotus." (reads "L0TU5's guide, on L0TU5." one-entry)))
+      (is (= [["The L0TU5 site holds 22 lanterns." "The Lotus site holds twenty-two lanterns."]]
+             (body "The **L0TU5** site holds 22 lanterns." one-entry))
           "what is shown keeps the word as the post wrote it"))
     (testing "a word is matched whole and with its capitals as written"
-      (is (= "v one ct zero r ten u five" (reads "v1ct0r10u5" one-entry)))
+      (is (= "l zero tu five" (reads "l0tu5" one-entry)))
       (is (= "the sunbeams of a sun beam" (reads "the sunbeams of a sunbeam" {"sunbeam" "sun beam"})))
       (is (= "Estimated seconds" (reads "Est. s" {"Est." "Estimated"})) "a word may end with its dot"))
     (testing "what the lexicon says is kept as it is, and the longer word wins"
       (is (= "one A-O-E spell and a moon beam" (reads "1 AoE spell and a moonbeam22" {"AoE" "A-O-E" "moonbeam22" "moon beam" "moonbeam" "sunbeam"}))))
     (testing "code and the name of who said a quotation go through it too"
       (is (= [["Press Esc." "Press Escape."]] (body "Press `Esc`." {"Esc" "Escape"})))
-      (is (= ["Victorious wrote:" "Victorious: \"Joy.\""]
-             (map second (body "***V1CT0R10U5*** wrote:\n\n> \"Joy.\" ([note](https://example.org/joy))" one-entry)))))))
+      (is (= ["Lotus wrote:" "Lotus: \"Joy.\""]
+             (map second (body "***L0TU5*** wrote:\n\n> \"Joy.\" ([note](https://example.org/joy))" one-entry)))))))
 
 (deftest the-lexicon-file-is-read-and-checked
   (let [file (str (fs/path @scratch "lexicon" "joy.edn"))]
@@ -374,7 +378,6 @@
       (is (= {"Moonbeam44" "moon beam"} (script/lexicon)) "the stage reads the file it is pointed at"))))
 
 (deftest the-lexicon-of-the-guide-holds-only-words-the-posts-use
-  (is (= "Victorious" (get @lexicon "V1CT0R10U5")) "the name of the site is said as the word it spells")
   (is (seq @lexicon))
   (doseq [[written said] @lexicon]
     (let [whole (re-pattern (str "(?<![\\p{L}\\d])" (java.util.regex.Pattern/quote written) "(?![\\p{L}\\d])"))
@@ -390,28 +393,28 @@
   (let [held  (a-series (a-post 0 "sunbeam" "Where does the sunbeam land at 6:50?" "A lantern.")
                         (a-post 1 "moonbeam" "The 22 moonbeams" "A candle.")
                         (a-post 2 "starlight" "Starlight on 1.0.1.2!" "A star."))
-        said  (fn [i] (:utterances (script/script-of held (nth (:posts held) i) {"V1CT0R10U5" "Victorious"})))
+        said  (fn [i] (:utterances (script/script-of held (nth (:posts held) i) {})))
         ends  (fn [i] (map #(select-keys % [:id :block :kind :show :say]) [(first (said i)) (last (said i))]))]
     (is (= [{:id "u001" :block nil :kind :opening
              :show "Where does the sunbeam land at 6:50? From the series Beat 6:50, by Dr. Thomas Ager."
              :say  "Where does the sunbeam land at six fifty? From the series Beat six fifty, by Doctor Thomas Ager."}
             {:id "u003" :block nil :kind :closing
-             :show "Next in the series: The 22 moonbeams. The whole guide can be read, heard and watched on the V1CT0R10U5 site."
-             :say  "Next in the series: The twenty-two moonbeams. The whole guide can be read, heard and watched on the Victorious site."}]
+             :show "Next in the series: The 22 moonbeams. The whole guide can be read, heard and watched on the Raid Lab site."
+             :say  "Next in the series: The twenty-two moonbeams. The whole guide can be read, heard and watched on the Raid Lab site."}]
            (ends 0)))
     (is (= [{:id "u001" :block nil :kind :opening
              :show "The 22 moonbeams. From the series Beat 6:50, by Dr. Thomas Ager."
              :say  "The twenty-two moonbeams. From the series Beat six fifty, by Doctor Thomas Ager."}
             {:id "u003" :block nil :kind :closing
-             :show "Next in the series: Starlight on 1.0.1.2! The whole guide can be read, heard and watched on the V1CT0R10U5 site."
-             :say  "Next in the series: Starlight on one point oh point one point two! The whole guide can be read, heard and watched on the Victorious site."}]
+             :show "Next in the series: Starlight on 1.0.1.2! The whole guide can be read, heard and watched on the Raid Lab site."
+             :say  "Next in the series: Starlight on one point oh point one point two! The whole guide can be read, heard and watched on the Raid Lab site."}]
            (ends 1)))
     (testing "the last post closes by naming the series hub"
       (is (= {:id "u003" :block nil :kind :closing
               :show (str "This is the last post of the series. The series hub is: Where does the sunbeam land at 6:50? "
-                         "The whole guide can be read, heard and watched on the V1CT0R10U5 site.")
+                         "The whole guide can be read, heard and watched on the Raid Lab site.")
               :say  (str "This is the last post of the series. The series hub is: Where does the sunbeam land at six fifty? "
-                         "The whole guide can be read, heard and watched on the Victorious site.")}
+                         "The whole guide can be read, heard and watched on the Raid Lab site.")}
              (second (ends 2)))))
     (testing "the opening and the closing are one utterance each, so a title too long for one stops the run"
       (let [held (a-series (a-post 0 "sunbeam" (sentence 280) "A lantern."))]
@@ -434,8 +437,8 @@
         (is (str/starts-with? (:show opening) (:title post)))
         (is (str/ends-with? (:show opening) (str " From the series Beat 6:50, by " author ".")))
         (is (str/ends-with? (:say opening) " From the series Beat six fifty, by Doctor Thomas Ager."))
-        (is (str/ends-with? (:show closing) " The whole guide can be read, heard and watched on the V1CT0R10U5 site."))
-        (is (str/ends-with? (:say closing) " The whole guide can be read, heard and watched on the Victorious site."))
+        (is (str/ends-with? (:show closing) " The whole guide can be read, heard and watched on the Raid Lab site."))
+        (is (str/ends-with? (:say closing) " The whole guide can be read, heard and watched on the Raid Lab site."))
         (if after
           (is (str/starts-with? (:show closing) (str "Next in the series: " (:title after))))
           (is (str/starts-with? (:show closing) (str "This is the last post of the series. The series hub is: " (:title hub)))))))))
@@ -584,6 +587,19 @@
            (body (str "| Patch | What it meant |\n|---|---|\n"
                       "| **1.0.1** | Raid released. The era begins. |\n"
                       "| \"Joy!\" | 44 lanterns ([video](https://youtu.be/sunbeam)) |")))))
+  (testing "the name of a column is said without a pause inside it, and a place in a video with at"
+    (is (= [["Lantern (PS) · Glow (s) · Clip · Total (1.0.1) (s)"
+             "The columns are Lantern PS, Glow in seconds, Clip and Total one point oh point one in seconds."]
+            ["Sunbeam (gold) · 44.5 · 0:07 · 1:01.10"
+             "Lantern PS: Sunbeam, gold; Glow in seconds: forty-four point five; Clip: at seven seconds; Total one point oh point one in seconds: one minute one point one seconds."]
+            ["Moonbeam · 22 · 0:00"
+             "Lantern PS: Moonbeam; Glow in seconds: twenty-two; Clip: at the start."]
+            ["Star · 11 · 17:17, 22:44"
+             "Lantern PS: Star; Glow in seconds: eleven; Clip: seventeen seventeen, twenty-two forty-four."]]
+           (body (str "| Lantern (PS) | Glow (s) | Clip | Total (1.0.1) (s) |\n|---|---|---|---|\n"
+                      "| Sunbeam (gold) | 44.5 | [0:07](https://youtu.be/sunbeam?t=7) | 1:01.10 |\n"
+                      "| Moonbeam | 22 | [0:00](https://youtu.be/moonbeam) | |\n"
+                      "| Star | 11 | [17:17](https://youtu.be/star?t=1037), [22:44](https://youtu.be/star?t=1364) | |")))))
   (testing "a table of one column"
     (is (= [["Lanterns" "The column is Lanterns."] ["22 lit" "Lanterns: twenty-two lit."]]
            (body "| Lanterns |\n|---|\n| 22 lit |"))))
@@ -739,7 +755,9 @@
       (let [said    (str/lower-case (str/join " " (map :say (filter #(and (= (:id block) (:block %)) (= i (:row %))) (:utterances script)))))
             columns (for [[column cell] (map vector (:header block) row)
                           :when         (not (str/blank? (:text cell)))]
-                      (str (str/lower-case (script/say (:text column) @lexicon)) ":"))]
+                      ;; a column is named without a pause, so Time (s) is Time in seconds
+                      (-> (:text column) (str/replace "(s)" "in seconds") (str/replace #"[()]" "")
+                          (script/say @lexicon) str/lower-case (str ":")))]
         (swap! rows inc)
         (when-not (loop [at 0, todo columns]
                     (if-let [column (first todo)]
@@ -764,7 +782,7 @@
                            "then gives back 11.73 seconds in Cataclysm Keep and Kuldra's Sanctum.")))))
     (testing "a table row, in post 07"
       (is (= (str "Split: three, The Shattered Stronghold; TexasPete six fifty: fifty-one point seven seconds; "
-                  "Nanobit seven oh one: one oh three point one; Faster: TexasPete by eleven point four seconds.")
+                  "Nanobit seven oh one: one minute three point one seconds; Faster: TexasPete by eleven point four seconds.")
              (said 7 "3. The Shattered Stronghold · 0:51.70 · 1:03.10 · TexasPete by 11.4 s"))))
     (testing "a quotation, in post 32"
       (is (= "Dotxy: \"Heyo, here's a new way to get through Kuldra's Sanctum quick in the Runescape Dragon wilds one point oh point one point two hotfix!\""
@@ -825,7 +843,7 @@
           (is (= {:fresh 2 :kept 32 :gone 0} (did)))
           (is (= "Where do the 44 lanterns glow? From the series Beat 6:50, by Dr. Thomas Ager."
                  (:show (first (:utterances (common/read-edn (common/script-file slug)))))))
-          (is (= "Next in the series: Where do the forty-four lanterns glow? The whole guide can be read, heard and watched on the Victorious site."
+          (is (= "Next in the series: Where do the forty-four lanterns glow? The whole guide can be read, heard and watched on the Raid Lab site."
                  (:say (last (:utterances (common/read-edn (common/script-file (:slug (nth (:posts @series) 21)))))))))
           (common/write-edn! (common/manifest-file) @series)
           (is (= {:fresh 2 :kept 32 :gone 0} (did)))

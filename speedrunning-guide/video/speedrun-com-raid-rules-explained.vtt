@@ -1,0 +1,447 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:04.242
+What are the speedrun.com Raid
+rules for the Scorned Wilderness?
+
+u001-2
+00:00:04.242 --> 00:00:07.291
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:07.641 --> 00:00:11.649
+The speedrun.com Raid rules are the
+timing and video rules that decide
+
+u002-2
+00:00:11.649 --> 00:00:15.484
+what counts as a Scorned Wilderness
+record. The timer starts on the
+
+u002-3
+00:00:15.484 --> 00:00:19.435
+first frame the loading icon disappears
+going into the raid and stops
+
+u002-4
+00:00:19.435 --> 00:00:23.442
+on the frame the screen goes black
+after the "Get out now!" countdown.
+
+u003
+00:00:23.792 --> 00:00:27.965
+Knowing the exact frames matters:
+the escape after Kuldra's Heart is part
+
+u003-2
+00:00:27.965 --> 00:00:32.024
+of your time, and a run without
+audible game audio stays off the board.
+
+u004
+00:00:32.374 --> 00:00:34.452
+When does the timer start and stop?
+
+u005
+00:00:35.252 --> 00:00:38.050
+The Raid category rules read, in full:
+
+u006
+00:00:38.400 --> 00:00:42.818
+"Timer starts the first frame the loading
+icon disappears going into the raid.
+
+u006-2
+00:00:42.818 --> 00:00:46.783
+Timer ends on the frame the screen
+goes black after the "Get out now!"
+
+u006-3
+00:00:46.783 --> 00:00:50.068
+timer ends after defeating
+Kuldra's Heart." (speedrun.com)
+
+u007
+00:00:50.418 --> 00:00:53.042
+Moment · Rule · What you do
+
+u008
+00:00:53.392 --> 00:00:58.443
+Start · First frame the loading icon
+disappears going into the raid ·
+
+u008-2
+00:00:58.443 --> 00:01:03.713
+Start LiveSplit on that frame,
+or let a moderator retime from the video.
+
+u009
+00:01:04.063 --> 00:01:10.453
+Splits 1 to 4 · Community split file:
+the "Extraction point unlocked" banner ·
+
+u009-2
+00:01:10.453 --> 00:01:14.140
+Split on the first banner
+frame of each area.
+
+u010
+00:01:14.490 --> 00:01:19.414
+End · Frame the screen goes black
+after the "Get out now!" timer ·
+
+u010-2
+00:01:19.414 --> 00:01:24.637
+Keep running through the escape;
+the cut to black is your final split.
+
+u011
+00:01:24.987 --> 00:01:32.696
+Timing method · Real time, milliseconds
+shown · Every frame of the escape counts.
+
+u012
+00:01:33.046 --> 00:01:38.400
+TexasPete's 7:40 shows why the end frame
+matters: "I accidently stopped the clock
+
+u012-2
+00:01:38.400 --> 00:01:43.489
+less than a second short. Total time
+was roughly 7.40.84" (7:40 description).
+
+u012-3
+00:01:43.489 --> 00:01:47.257
+The measured cut to black in
+that video sits at 460.62 s.
+
+u013
+00:01:47.607 --> 00:01:49.209
+What must the video show?
+
+u014
+00:01:50.009 --> 00:01:52.738
+The game-wide rules
+apply to every Raid run:
+
+u015
+00:01:53.088 --> 00:01:58.171
+"All submissions requires a full video
+of the run, including game audio.
+
+u015-2
+00:01:58.171 --> 00:02:03.465
+Game audio must be audible. The video
+link MUST embed on the run page (e.g.
+
+u015-3
+00:02:03.465 --> 00:02:07.983
+no URL shorteners or sketchy file
+sharing sites)" (speedrun.com)
+
+u016
+00:02:08.333 --> 00:02:11.712
+Two more lines from the same
+rules shape your recording setup:
+
+u017
+00:02:12.062 --> 00:02:16.129
+Persistent VODs: "VODs should
+persist indefinitely (e.g.
+
+u017-2
+00:02:16.129 --> 00:02:18.888
+Highlight instead of Past Broadcast)".
+
+u018
+00:02:19.238 --> 00:02:24.120
+Visible HUD: "Dynamic HUD elements
+should not be obscured or omitted (e.g.
+
+u018-2
+00:02:24.120 --> 00:02:28.144
+health, inventory, stamina)".
+Place your LiveSplit and webcam
+
+u018-3
+00:02:28.144 --> 00:02:31.905
+overlays clear of the health,
+inventory and stamina bars.
+
+u019
+00:02:32.255 --> 00:02:36.330
+Every run is checked by the
+moderators, Archy and dotyoureyes.
+
+u020
+00:02:36.680 --> 00:02:40.360
+Which bracket does a 1.0.1.2 run go in?
+
+u021
+00:02:41.160 --> 00:02:48.115
+The Raid board has two version
+brackets: Pre 1.0.0.6 and 1.0.0.6+.
+
+u021-2
+00:02:48.115 --> 00:02:56.230
+A run on 1.0.1.2 goes in 1.0.0.6+,
+the same bracket as the 6:50 and the 7:01.
+
+u022
+00:02:56.580 --> 00:03:01.639
+The Pre 1.0.0.6 bracket holds
+ShadowStalkerTM's 3:27 and
+
+u022-2
+00:03:01.639 --> 00:03:08.143
+heartlessedly's 3:57, played on the
+extraction skip that 1.0.0.6 closed.
+
+u023
+00:03:08.493 --> 00:03:10.490
+Are macros allowed for the flight loop?
+
+u024
+00:03:11.290 --> 00:03:15.029
+Dotxy suggests one for the flight:
+"Feel free to set up a macro for
+
+u024-2
+00:03:15.029 --> 00:03:18.823
+easy infinite flight!" (Sanctum flight).
+The written Raid rules name
+
+u024-3
+00:03:18.823 --> 00:03:22.506
+timing and video only, and the
+game rules add a good-faith clause:
+
+u025
+00:03:22.856 --> 00:03:26.881
+"Runs are expected to be performed
+in good faith and may be rejected
+
+u025-2
+00:03:26.881 --> 00:03:30.611
+based on mod discretion if
+performed otherwise." (speedrun.com)
+
+u026
+00:03:30.961 --> 00:03:33.703
+So ask the moderators before
+you submit a macro run,
+
+u026-2
+00:03:33.703 --> 00:03:37.763
+and practise the loop by hand in the
+meantime. Hand inputs are accepted under
+
+u026-3
+00:03:37.763 --> 00:03:41.770
+every reading of the rules. Learn them
+in What is the infinite double jump?.
+
+u027
+00:03:42.120 --> 00:03:43.850
+What this means when you run
+
+u028
+00:03:44.650 --> 00:03:47.716
+Split on the first frame of
+the "Extraction point unlocked"
+
+u028-2
+00:03:47.716 --> 00:03:50.989
+banner and run straight through
+the escape to the cut to black.
+
+u029
+00:03:51.339 --> 00:03:54.049
+Record full video with audible game audio,
+
+u029-2
+00:03:54.049 --> 00:03:57.469
+export a permanent highlight,
+and keep the HUD clear.
+
+u030
+00:03:57.819 --> 00:04:01.534
+Learn the flight loop by hand until
+the moderators rule on macros.
+
+u031
+00:04:01.884 --> 00:04:02.975
+Read further
+
+u032
+00:04:03.775 --> 00:04:07.409
+What did each patch do to the
+Scorned Wilderness speedrun route?
+
+u033
+00:04:07.759 --> 00:04:09.733
+Where should you stand at Kuldra's Heart?
+
+u034
+00:04:10.083 --> 00:04:11.743
+Where is the 6:50 won?
+
+u035
+00:04:12.093 --> 00:04:14.194
+What is the infinite double jump?
+
+u036
+00:04:14.544 --> 00:04:15.322
+Sources
+
+u037
+00:04:16.122 --> 00:04:20.384
+speedrun.com, Raid category: "Timer
+starts the first frame the loading icon
+
+u037-2
+00:04:20.384 --> 00:04:24.760
+disappears going into the raid. Timer
+ends on the frame the screen goes black
+
+u037-3
+00:04:24.760 --> 00:04:29.079
+after the "Get out now!" timer ends
+after defeating Kuldra's Heart." (board)
+
+u038
+00:04:29.429 --> 00:04:34.772
+speedrun.com, game rules: "All submissions
+requires a full video of the run,
+
+u038-2
+00:04:34.772 --> 00:04:39.130
+including game audio." and
+"Dynamic HUD elements should not be
+
+u038-3
+00:04:39.130 --> 00:04:43.489
+obscured or omitted (e.g. health,
+inventory, stamina)" (board)
+
+u039
+00:04:43.839 --> 00:04:46.998
+speedrun.com, good-faith clause:
+"Runs are expected to
+
+u039-2
+00:04:46.998 --> 00:04:50.039
+be performed in good faith
+and may be rejected based
+
+u039-3
+00:04:50.039 --> 00:04:52.964
+on mod discretion if
+performed otherwise." (board)
+
+u040
+00:04:53.314 --> 00:04:57.342
+TexasPete: "I accidently stopped
+the clock less than a second short.
+
+u040-2
+00:04:57.342 --> 00:05:00.303
+Total time was roughly
+7.40.84" (7:40 description)
+
+u041
+00:05:00.653 --> 00:05:05.112
+Dotxy: "Feel free to set up a macro for
+easy infinite flight!" (Sanctum flight)
+
+u042
+00:05:05.461 --> 00:05:10.136
+Moderators and brackets: speedrun.com API,
+
+u042-2
+00:05:10.136 --> 00:05:16.259
+game 2689lo91, category xd19vy4k,
+read 3 November 2026.
+
+u043
+00:05:16.609 --> 00:05:19.523
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u043-2
+00:05:19.523 --> 00:05:23.453
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u043-3
+00:05:23.453 --> 00:05:27.383
+loop every skip in this series
+and track your consistency.
+
+u044
+00:05:27.733 --> 00:05:33.160
+Open the Raid Lab. The Raid Lab's Timer
+exports a LiveSplit file with the 6:50,
+
+u044-2
+00:05:33.160 --> 00:05:36.870
+the 7:01 and the community
+sum of best as comparisons.
+
+u045
+00:05:37.220 --> 00:05:38.265
+Key takeaways
+
+u046
+00:05:39.065 --> 00:05:42.244
+The Raid timer runs from the
+first frame the loading icon
+
+u046-2
+00:05:42.244 --> 00:05:45.926
+disappears to the cut to black
+after the "Get out now!" countdown.
+
+u047
+00:05:46.276 --> 00:05:49.321
+Every submission needs
+a full, embeddable video
+
+u047-2
+00:05:49.321 --> 00:05:52.302
+with audible game audio
+and an unobscured HUD.
+
+u048
+00:05:52.652 --> 00:05:57.876
+A run on patch 1.0.1.2 competes
+in the 1.0.0.6+ bracket,
+
+u048-2
+00:05:57.876 --> 00:06:00.581
+the same bracket as the 6:50.
+
+u049
+00:06:00.931 --> 00:06:02.359
+Dr. Thomas Ager
+
+u050
+00:06:02.709 --> 00:06:04.764
+May this writing benefit all beings.
+
+u051
+00:06:05.114 --> 00:06:09.244
+This is the last post of the series.
+The series hub is: How do you beat
+
+u051-2
+00:06:09.244 --> 00:06:13.141
+the 6:50 Scorned Wilderness world
+record? A route you can run with.
+
+u051-3
+00:06:13.141 --> 00:06:17.096
+The whole guide can be read, heard
+and watched on the Raid Lab site.

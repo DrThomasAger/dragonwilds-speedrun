@@ -112,7 +112,7 @@
   (mapv #(:input (json/parse-string (:body %) true)) @asked))
 
 (def ^:private site
-  {:name "V1CT0R10U5" :series "Beat 6:50" :base-url "https://example.org/joy/" :author "Dr. Thomas Ager"
+  {:name "Raid Lab" :series "Beat 6:50" :base-url "https://example.org/joy/" :author "Dr. Thomas Ager"
    :language "en-GB" :hub "sunbeam"})
 
 (defn- a-post [n slug title]
@@ -698,7 +698,7 @@
         mp3      (fn [post] (common/public-path (common/public-rel :mp3 (:slug post))))
         missing  (remove #(fs/exists? (mp3 %)) posts)]
     (is (= 34 (count posts)))
-    (is (= [] (map :slug missing)) "every post has its MP3 in v1ct0r10u5/audio; bb guide:speech writes them")
+    (is (= [] (map :slug missing)) "every post has its MP3 in speedrunning-guide/audio; bb guide:speech writes them")
     (when (empty? missing)
       (let [media   (common/media)
             checked (doall

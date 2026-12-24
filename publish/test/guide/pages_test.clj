@@ -5,7 +5,7 @@
   posts, made up for these tests, and reads their HTML. The second kind builds the 34 posts
   into a folder of its own inside the scratch folder, with media made up for every post, so
   the players and the transcript are tested before any audio exists. The third kind reads
-  v1ct0r10u5 as it lies on disk: the 35 pages, their one h1, their links, and their width
+  speedrunning-guide as it lies on disk: the 35 pages, their one h1, their links, and their width
   in a window of 412 pixels, measured by the browser.
 
   Tests that write use a folder of their own inside the scratch folder and take it away
@@ -72,7 +72,7 @@
                   :source           (str "content/blog/posts/0" n "-" slug ".md")
                   :words            22
                   :blocks           (blocks-of markdown)})]
-      {:site    {:name "V1CT0R10U5" :series "Beat 6:50" :base-url "https://example.org/joy/"
+      {:site    {:name "Raid Lab" :series "Beat 6:50" :base-url "https://example.org/joy/"
                  :author "Dr. Thomas Ager" :language "en-GB"
                  :description "A little series about light, made for a test & read by nobody."
                  :hub "sunbeam" :repository "https://example.org/repository"}
@@ -252,7 +252,8 @@
   (let [theme (pages/theme-colours)
         brand (common/read-edn common/brand-edn)
         css   (common/read-text common/brand-css)]
-    (is (= (get-in brand [:colours :paper :hex]) (:light theme)) "the light theme colour is the paper of brand.edn")
+    (is (= (get-in brand [:colours :paper :hex]) (get theme (keyword (:scheme brand "light"))))
+        "brand.edn has the paper of the scheme it names")
     (is (str/includes? (between css ":root[data-theme=\"dark\"]" "}") (str "--paper:" (:dark theme)))
         "the dark theme colour is the paper of the dark scheme of brand.css")
     (is (not= (:light theme) (:dark theme)))))
@@ -283,7 +284,7 @@
                          "<head>"
                          "<meta charset=\"utf-8\">"
                          "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-                         "<title>Meta title of sunbeam | V1CT0R10U5</title>"
+                         "<title>Meta title of sunbeam | Raid Lab</title>"
                          "<meta name=\"description\" content=\"Meta description of sunbeam &amp; more.\">"
                          "<link rel=\"canonical\" href=\"https://example.org/joy/sunbeam/\">"
                          "<meta property=\"og:type\" content=\"article\">"
@@ -321,11 +322,11 @@
     (let [page (pages/page-of-index @little {} {:voice nil})
           head (pages/head page)]
       (is (in-order? head ["<html lang=\"en-GB\">"
-                           "<title>Beat 6:50, the Dragonwilds raid speedrunning guide | V1CT0R10U5</title>"
+                           "<title>Beat 6:50, the Dragonwilds raid speedrunning guide | Raid Lab</title>"
                            "<meta name=\"description\" content=\"A little series about light, made for a test &amp; read by nobody.\">"
                            "<link rel=\"canonical\" href=\"https://example.org/joy/\">"
                            "<meta property=\"og:type\" content=\"website\">"
-                           "<meta property=\"og:site_name\" content=\"V1CT0R10U5\">"
+                           "<meta property=\"og:site_name\" content=\"Raid Lab\">"
                            "<meta property=\"og:title\" content=\"Beat 6:50, the Dragonwilds raid speedrunning guide\">"
                            "<meta property=\"og:url\" content=\"https://example.org/joy/\">"
                            "<meta name=\"twitter:card\" content=\"summary\">"
@@ -514,7 +515,7 @@
           (is (in-order? page ["</article>"
                                "<details class=\"card transcript\" id=\"transcript\">"
                                "<summary><h2>Transcript</h2></summary>"
-                               "<p class=\"player-note\">The words as the narration reads them. Press a time to play from there.</p>"
+                               "<p class=\"player-note\">The words as the narration reads them. Press a time to play from there, and press the time of the line being read to pause.</p>"
                                "<div class=\"said\">"
                                "<p><a href=\"../video/sunbeam.mp4#t=0\" data-t=\"0\" aria-label=\"Play from 0:00\">0:00</a> The opening words of a test.</p>"
                                "</div>"
@@ -535,8 +536,9 @@
           (is (= 3 (times #"<div class=\"said\">" page)) "one group for each block")
           (is (= 1 (times #"<script" page)) "the one script a page may run")
           (is (not (re-find #"<script[^>]*\ssrc=" page)) "and it is written into the page")
-          (is (str/includes? page "document.querySelector(\"video\") || document.querySelector(\"audio\")"))
-          (is (< (count (between page "<script>" "</script>")) 800) "it is small")
+          (is (str/includes? page "document.querySelector(\"video\") || players[0]") "the video comes before the narration")
+          (is (str/includes? page "if (other !== player) other.pause();") "and one player is heard at a time")
+          (is (< (count (between page "<script>" "</script>")) 2222) "it is small")
           (is (= 1 (times #"<h1[\s>]" page)))))
       (testing "with the narration alone the times move the narration"
         (let [page (html (select-keys whole [:mp3]))]
@@ -566,36 +568,46 @@
             (is (= :files (:from (pages/transcript "sunbeam"))))))))))
 
 ;; ---------------------------------------------------------------------------------------
-;; A copy on another site
+;; A site of its own, with an address, a repository and an app or with none of them
 
-(deftest a-media-base-makes-every-media-address-full
-  (binding [common/*build-dir* (in-scratch "copy" "build")]
+(deftest every-media-address-is-relative
+  (binding [common/*build-dir* (in-scratch "media" "build")]
     (write-script! "sunbeam")
-    (let [base    "https://example.org/joy/guide/"
-          media   (all-media @little)
-          page    (post-html @little media "sunbeam" {:media-base base})
-          index   (index-html @little media {:media-base base})
-          named   (addresses page)
-          media?  (fn [{:keys [tag attribute]}] (or (contains? #{"audio" "video" "track"} tag) (= "poster" attribute)))]
-      (is (= #{(str base "audio/sunbeam.mp3") (str base "video/sunbeam.mp4") (str base "video/sunbeam.vtt") (str base "video/sunbeam.jpg")}
-             (set (map :value (filter media? named))))
-          "the audio, the video, the poster and the captions each start with the address")
-      (is (str/includes? page (str "<video controls preload=\"none\" playsinline crossorigin=\"anonymous\" src=\"" base "video/sunbeam.mp4\""))
-          "captions from another site load only for a video that asks for them this way")
-      (is (str/includes? page (str "<a href=\"" base "audio/sunbeam.mp3\" download>Download the MP3</a>")))
-      (is (str/includes? page (str "<a href=\"" base "video/sunbeam.mp4#t=22.25\" data-t=\"22.25\"")))
-      (is (str/includes? page "<link rel=\"stylesheet\" href=\"../brand.css\">") "the styles are in the copy")
-      (is (str/includes? page "href=\"../moonbeam/index.html\"") "and so are the pages")
-      (is (str/includes? page "<link rel=\"canonical\" href=\"https://example.org/joy/sunbeam/\">") "the page of the guide stays the canonical one")
-      (testing "the index names the feeds and the Raid Lab in full, since a copy has neither"
-        (is (str/includes? index (str "<a href=\"" base "feed.xml\">feed.xml</a>")))
-        (is (str/includes? index (str "<a href=\"" base "podcast.xml\">podcast.xml</a>")))
-        (is (str/includes? index "<a href=\"https://example.org/joy/\">Open the Raid Lab</a>") "the app is one folder above the guide")
-        (is (str/includes? index "<a class=\"button\" href=\"sunbeam/index.html\">Start here</a>")))
-      (testing "without the option every one of them is relative"
-        (is (= #{"../audio/sunbeam.mp3" "../video/sunbeam.mp4" "../video/sunbeam.vtt" "../video/sunbeam.jpg"}
-               (set (map :value (filter media? (addresses (post-html @little media "sunbeam")))))))
-        (is (not (str/includes? (post-html @little media "sunbeam") "crossorigin")))))))
+    (let [page   (post-html @little (all-media @little) "sunbeam")
+          media? (fn [{:keys [tag attribute]}] (or (contains? #{"audio" "video" "track"} tag) (= "poster" attribute)))]
+      (is (= #{"../audio/sunbeam.mp3" "../video/sunbeam.mp4" "../video/sunbeam.vtt" "../video/sunbeam.jpg"}
+             (set (map :value (filter media? (addresses page))))))
+      (is (str/includes? page "<a href=\"../audio/sunbeam.mp3\" download>Download the MP3</a>"))
+      (is (str/includes? page "<a href=\"../video/sunbeam.mp4#t=22.25\" data-t=\"22.25\"")))))
+
+(deftest a-site-without-an-address-names-none
+  (binding [common/*build-dir* (in-scratch "no address" "build")]
+    (write-script! "sunbeam")
+    (let [quiet (update @little :site #(-> (select-keys % [:series :language :description :hub])
+                                           (assoc :name "Moonlight" :author "Moonlight")))
+          media (all-media quiet)
+          page  (post-html quiet media "sunbeam")
+          index (index-html quiet media)
+          full  (fn [html] (set (filter #(re-find #"^[a-z]+:" %) (map :value (addresses html)))))]
+      (is (= #{"data:,"} (full index)) "the index names no address of any site")
+      (is (= #{"data:," "https://example.org/sky?t=44&joy=1" "https://example.org/sky?t=22"} (full page))
+          "a post names the addresses its own words have, and no other")
+      (doseq [[what html] {"the index" index "a post" page}
+              word        ["canonical" "og:url" "og:image" "twitter:image" "application/ld+json" "application/rss+xml"
+                           "feed.xml" "podcast.xml" "podcast app" "GitHub" "Raid Lab" "Thomas"]]
+        (is (not (str/includes? html word)) (str what " says nothing of " word)))
+      (is (str/includes? index "<strong>Listen</strong> to each post as narration, on its page. 3 narrations"))
+      (is (str/includes? page "<p>Written by Moonlight.</p>"))
+      (is (str/includes? page "<video controls") "and has its players all the same"))))
+
+(deftest the-last-card-of-the-index-is-the-app-of-the-edition
+  (is (not (str/includes? (index-html @little {}) "lantern app")))
+  (let [index (index-html (assoc-in @little [:site :app] {:title "The lantern app" :words "Carry 22 lanterns & sing."
+                                                          :link "Open the lanterns" :href "../lanterns.html"}) {})]
+    (is (= ["Raid Lab"] (map second (re-seq #"<p class=\"kicker\"><a href=\"[^\"]+\">([^<]+)</a></p>" index)))
+        "and the name above the title opens it too")
+    (is (in-order? index ["<h2>The lantern app</h2>" "<p>Carry 22 lanterns &amp; sing.</p>"
+                          "<p><a href=\"../lanterns.html\">Open the lanterns</a></p>" "</main>"]))))
 
 ;; ---------------------------------------------------------------------------------------
 ;; The index
@@ -604,7 +616,7 @@
   (binding [common/*public-dir* (in-scratch "index-of-the-little-series")]
     (let [html (index-html @little {} {:voice voice})]
       (is (in-order? html ["<header class=\"page-header\">"
-                           "<p class=\"kicker\">V1CT0R10U5</p>"
+                           "<p class=\"kicker\">Raid Lab</p>"
                            "<h1>Beat 6:50</h1>"
                            "<p class=\"lede\">The Beat 6:50 series, read, heard and watched: 3 posts by Dr. Thomas Ager.</p>"
                            "<p class=\"lede\">A little series about light, made for a test &amp; read by nobody.</p>"
@@ -630,8 +642,6 @@
                            "<h2 id=\"pillar-night\">Night</h2>"
                            "<h3><a href=\"lantern/index.html\">Who carries the lantern?</a></h3>"
                            "<p class=\"post-meta\">Post 3</p>"
-                           "<h2>The Raid Lab</h2>"
-                           "<a href=\"../index.html\">Open the Raid Lab</a>"
                            "</main>"
                            "<footer>"
                            "<p>Written by Dr. Thomas Ager.</p>"
@@ -746,57 +756,31 @@
             (is (fs/exists? (common/public-path "lantern-44" "candle.txt")) "and so does every other file")
             (is (str/includes? (with-out-str (#'pages/report run)) "pages of posts that are gone, taken away: lantern-44, moonbeam-1717\n")))))
       (testing "a folder where another hand's first page lies is left untouched"
-        (let [out    (in-scratch "stage" "the-first-page-of-another-site")
-              theirs "<!doctype html><html><head><title>V1CT0R10U5</title></head><body><h1>V1CT0R10U5</h1></body></html>\n"]
-          (common/write-text! (str (fs/path out "index.html")) theirs)
-          (is (= (str (fs/path out "index.html") " is there and bb guide:pages did not write it. The pages of the guide go to a folder of their own.")
-                 (try (pages/make! (assoc opts :out out)) nil
-                      (catch clojure.lang.ExceptionInfo e (when (:stop (ex-data e)) (ex-message e))))))
-          (is (= theirs (common/read-text (fs/path out "index.html"))))
-          (is (= ["index.html"] (map fs/file-name (fs/list-dir out))) "and nothing was written beside it")))
-      (testing "another folder has pages and styles of its own and a memory of its own"
-        (let [out (in-scratch "stage" "another-folder")
-              run (pages/make! (assoc opts :out out :media-base "https://example.org/joy/"))]
-          (is (= {:written 35} (did run)))
-          (is (= out (:out run)))
-          (is (= {"brand.css" true "guide.css" true} (:styles run)))
-          (is (every? #(fs/exists? (fs/path out %)) (concat files ["brand.css" "guide.css"])))
-          (is (= {:kept 35} (did (pages/make! (assoc opts :out out :media-base "https://example.org/joy/")))))
-          (is (= {:kept 35} (did (pages/make! opts))) "and the guide's own folder was left as it was")
-          (is (= 2 (count (fs/glob (common/build-path "hashes") "pages*.edn"))) "one memory for each folder"))))))
+        (binding [common/*public-dir* (in-scratch "stage" "the-first-page-of-another-site")
+                  common/*build-dir*  (in-scratch "stage" "another-build")]
+          (let [out    common/*public-dir*
+                theirs "<!doctype html><html><head><title>Sunbeams</title></head><body><h1>Sunbeams</h1></body></html>\n"]
+            (common/write-text! (str (fs/path out "index.html")) theirs)
+            (is (= (str (fs/path out "index.html") " is there and bb guide:pages did not write it. The pages of the guide go to a folder of their own.")
+                   (try (pages/make! opts) nil
+                        (catch clojure.lang.ExceptionInfo e (when (:stop (ex-data e)) (ex-message e))))))
+            (is (= theirs (common/read-text (fs/path out "index.html"))))
+            (is (= ["index.html"] (map fs/file-name (fs/list-dir out))) "and nothing was written beside it")))))))
 
-(deftest the-options-are-two
-  (is (= {} (pages/options [])))
-  (is (= {:out (str (fs/absolutize "sunbeam"))} (pages/options ["--out" "sunbeam"])))
-  (is (= {:out (str (fs/normalize (fs/absolutize "joy/../sunbeam")))} (pages/options ["--out=joy/../sunbeam"])))
-  (is (= {:media-base "https://example.org/joy/"} (pages/options ["--media-base" "https://example.org/joy"]))
-      "the address always ends with a slash")
-  (is (= {:out "/tmp/sunbeam-22" :media-base "https://example.org/joy/"}
-         (pages/options ["--media-base=https://example.org/joy/" "--out" "/tmp/sunbeam-22"])))
-  (let [stopped (fn [& words] (try (pages/options words) nil
-                                   (catch clojure.lang.ExceptionInfo e (when (:stop (ex-data e)) (ex-message e)))))]
-    (is (= "bb guide:pages takes --out FOLDER and --media-base ADDRESS, and was given --moonbeam." (stopped "--moonbeam")))
-    (is (= "bb guide:pages takes --out FOLDER and --media-base ADDRESS, and was given sunbeam." (stopped "sunbeam")))
-    (is (= "--out has nothing after it." (stopped "--out")))
-    (is (= "--out names no folder." (stopped "--out=")))
-    (is (= "--media-base is \"example.org/joy\", which is no full web address such as https://example.org/guide/."
-           (stopped "--media-base" "example.org/joy")))))
-
-(deftest the-task-writes-into-another-folder-and-says-what-it-did
-  (let [build  (in-scratch "task" "build")
-        public (in-scratch "task" "public")
-        out    (in-scratch "task" "copy of the pages")
-        _      (binding [common/*build-dir* build]
-                 (common/write-edn! (common/manifest-file) @little))
-        run    (fn [& words]
-                 (common/run-command
-                  [bb "-cp" (common/in-root "publish" "src") "-e"
-                   (str "(require 'guide.common 'guide.pages)"
-                        "(binding [guide.common/*build-dir* " (pr-str build) " guide.common/*public-dir* " (pr-str public) "]"
-                        "  (apply guide.pages/-main " (pr-str (vec words)) "))")]
-                  {:dir @scratch}))]
-    (testing "with both options"
-      (let [answer  (run "--out" out "--media-base" "https://example.org/joy/")
+(deftest the-task-writes-the-pages-and-says-what-it-did
+  (let [build (in-scratch "task" "build")
+        out   (in-scratch "task" "the pages")
+        _     (binding [common/*build-dir* build]
+                (common/write-edn! (common/manifest-file) @little))
+        run   (fn []
+                (common/run-command
+                 [bb "-cp" (common/in-root "publish" "src") "-e"
+                  (str "(require 'guide.common 'guide.pages)"
+                       "(binding [guide.common/*build-dir* " (pr-str build) " guide.common/*public-dir* " (pr-str out) "]"
+                       "  (guide.pages/-main))")]
+                 {:dir @scratch}))]
+    (testing "twice"
+      (let [answer  (run)
             sizes   (into {} (map (fn [rel] [rel (fs/size (fs/path out rel))]))
                           ["index.html" "sunbeam/index.html" "moonbeam/index.html" "lantern/index.html"])
             largest (key (apply max-key val sizes))]
@@ -807,15 +791,10 @@
                 "with audio 0, with video 0, with transcript 0"
                 (str "brand.css written, " (fs/size common/brand-css) " bytes")
                 (str "guide.css written, " (fs/size pages/guide-css) " bytes")
-                "folder copy of the pages"]
+                "folder the pages"]
                (str/split-lines (:out answer))))
-        (is (str/includes? (common/read-text (fs/path out "index.html")) "<a href=\"https://example.org/joy/feed.xml\">feed.xml</a>"))
-        (is (not (fs/exists? public)) "the public folder was not written to")
         (is (= "pages 4, written 0, unchanged since the last run 4"
-               (first (str/split-lines (:out (run "--out" out "--media-base" "https://example.org/joy/"))))))))
-    (testing "an option it does not know ends the task with one sentence and 1"
-      (is (= {:exit 1 :out "" :err "bb guide:pages takes --out FOLDER and --media-base ADDRESS, and was given --moonbeam.\n"}
-             (run "--moonbeam"))))
+               (first (str/split-lines (:out (run))))))))
     (testing "without a manifest it says in one sentence what to run"
       (binding [common/*build-dir* (in-scratch "task" "empty-build")]
         (is (= "publish/build/manifest.edn is not written yet. Run bb guide:manifest first."
@@ -826,7 +805,7 @@
 
 (def ^:private named-colours
   "The colours CSS knows by name. None of them may stand in guide.css."
-  (set (str/split "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen"
+  (set (str/split "aliceblue antiquewhite aqua accent azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaccent mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen"
                   #" ")))
 
 (defn- brand-variables
@@ -851,19 +830,14 @@
   (let [[light dark] (sort > [(luminance one) (luminance other)])]
     (/ (+ light 0.05) (+ dark 0.05))))
 
-(defn- mixed
-  "Two colours mixed the way color-mix(in srgb) mixes them, share of the first in hundredths."
-  [one other share]
-  (mapv (fn [a b] (+ (* a (/ share 100.0)) (* b (- 1 (/ share 100.0))))) one other))
-
 (deftest guide-css-takes-every-colour-from-the-brand
   (let [css       (common/read-text pages/guide-css)
         bare      (str/replace css #"(?s)/\*.*?\*/" "")
         values    (str/replace bare #"var\(--[a-z-]+\)" "")
         used      (set (map second (re-seq #"var\(--([a-z-]+)\)" bare)))
         {:keys [light dark]} (brand-variables)]
-    (is (some? css) "v1ct0r10u5/guide.css is there")
-    (is (= #{"stone" "stone-soft" "paper" "card" "aquamarine" "ruby" "line"} (set (keys light)) (set (keys dark)))
+    (is (some? css) "publish/guide.css is there")
+    (is (= #{"ink" "ink-soft" "paper" "card" "accent" "mark" "line"} (set (keys light)) (set (keys dark)))
         "brand.css names seven colours for each scheme")
     (is (seq used))
     (is (every? (set (keys light)) used) (str "every variable guide.css reads is one of brand.css: " (sort used)))
@@ -872,25 +846,22 @@
     (is (= [] (vec (filter named-colours (re-seq #"[a-z]+" (str/lower-case (str/replace values #"[a-z-]+\s*:" " ")))))) "no colour written by its name")
     (is (not (re-find #"@import|url\(" bare)) "it asks for no other file")
     (testing "words stand 4.5 to 1 against what is behind them, in the light and in the dark scheme"
-      (let [share (some->> (re-find #"a \{ color: color-mix\(in srgb, var\(--aquamarine\) (\d+)%, var\(--stone\)\); \}" bare) second parse-long)]
-        (is (some? share) "links take aquamarine mixed with stone")
-        (is (str/includes? bare (str ".button { background: color-mix(in srgb, var(--aquamarine) " share "%, var(--stone)); }")))
-        (doseq [[scheme colours] {"light" light "dark" dark}
-                :let [colour (fn [k] (channels (get colours k)))
-                      link   (mixed (colour "aquamarine") (colour "stone") share)
-                      rounds (fn [x] (/ (Math/round (* 100.0 x)) 100.0))
-                      pairs  {"words on paper"            [(colour "stone") (colour "paper")]
-                              "words on a card"           [(colour "stone") (colour "card")]
-                              "small words on paper"      [(colour "stone-soft") (colour "paper")]
-                              "small words on a card"     [(colour "stone-soft") (colour "card")]
-                              "a link on paper"           [link (colour "paper")]
-                              "a link on a card"          [link (colour "card")]
-                              "the words of the button"   [(colour "card") link]}]]
-          (doseq [[what [front behind]] pairs]
-            (is (<= 4.5 (contrast front behind)) (str what " in the " scheme " scheme: " (rounds (contrast front behind)) " to 1")))
-          (println (str "contrast in the " scheme " scheme: "
-                        (str/join ", " (for [[what [front behind]] (sort pairs)] (str what " " (rounds (contrast front behind)))))
-                        ", and aquamarine unmixed on paper " (rounds (contrast (colour "aquamarine") (colour "paper"))))))))))
+      (doseq [[scheme colours] {"light" light "dark" dark}
+              :let [colour (fn [k] (channels (get colours k)))
+                    rounds (fn [x] (/ (Math/round (* 100.0 x)) 100.0))
+                    pairs  {"words on paper"          ["ink" "paper"]
+                            "words on a card"         ["ink" "card"]
+                            "small words on paper"    ["ink-soft" "paper"]
+                            "small words on a card"   ["ink-soft" "card"]
+                            "a link on paper"         ["accent" "paper"]
+                            "a link on a card"        ["accent" "card"]
+                            "an emphasis on paper"    ["mark" "paper"]
+                            "the words of the button" ["card" "accent"]}
+                    stand  (into (sorted-map) (map (fn [[what [front behind]]] [what (contrast (colour front) (colour behind))])) pairs)]]
+        (doseq [[what much] stand]
+          (is (<= 4.5 much) (str what " in the " scheme " scheme: " (rounds much) " to 1")))
+        (println (str "contrast in the " scheme " scheme: "
+                      (str/join ", " (for [[what much] stand] (str what " " (rounds much)))))))))) 
 
 ;; ---------------------------------------------------------------------------------------
 ;; Every page of the series, with all its media
@@ -943,7 +914,7 @@
                     (count (mapcat :outside told)))))))
 
 ;; ---------------------------------------------------------------------------------------
-;; v1ct0r10u5 as it lies on disk
+;; speedrunning-guide as it lies on disk
 
 (defn- contract-names
   "The files of the public folder that the contract names and another stage writes."

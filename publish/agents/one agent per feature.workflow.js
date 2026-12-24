@@ -1,17 +1,16 @@
 export const meta = {
-  name: 'public-guide-and-feature-agents',
-  description: 'Build the public Dragonwilds guide (articles, audio, video) with one agent per feature, and the complete Smile feature list with one prompt and one agent per feature',
+  name: 'public-guide',
+  description: 'Build the public Dragonwilds guide (articles, audio, video) with one agent per feature and three independent reviews',
   phases: [
     { title: 'Guide data', detail: 'manifest and spoken script' },
-    { title: 'Guide media', detail: 'narration audio, captions, read-along video, upload plan' },
-    { title: 'Guide site', detail: 'article pages, feeds, placement' },
+    { title: 'Guide media', detail: 'narration audio, captions, read-along video' },
+    { title: 'Guide site', detail: 'article pages and feeds' },
     { title: 'Verify', detail: 'verification suite, then three independent reviews' },
-    { title: 'Smile features', detail: 'read the feature file, complete the list, compose one prompt and one agent for every feature' },
   ],
 }
 
-const G = '/home/user/dragonwilds-speedrun/publish'
-const SF = '/home/user/smile-prompt-language/Feature Agents'
+// Launched from the root of the repository. args is the location of the repository on this machine.
+const G = args + '/publish'
 const CONTRACT = G + '/Contract.smile'
 
 // The words that launch the agent of one feature, written in Smile. The role and the prompt are files kept beside the work.
@@ -46,7 +45,7 @@ const launchReview = (prompt) => `(: SMILE (PROMPT SYSTEM) SYNTAX :)
 
     (: Requirements (:
         Reports that say everything passed are often wrong in some place. Look for that place. Report only what you saw yourself, each with its proof, and say plainly where you looked and found nothing.
-        Change no file of either repository. Your own scripts and screenshots go to /tmp/claude-0/s/816697405576/scratchpad/guide in a folder named for your review. Make no commit and push nothing.
+        Change no file of the repository. Your own scripts and screenshots go to the folder GUIDE_SCRATCH names, in a folder named for your review. Make no commit and push nothing.
         One command may run for at most ten minutes in the foreground.
     :) End Requirements :) Many blessings
 
@@ -108,17 +107,6 @@ async function feature(key, n, title, phaseTitle, extra) {
   return r
 }
 
-async function smileFeature(key, n, title) {
-  const file = '0' + n + ' ' + title + '.smile'
-  const r = await agent(
-    launch(SF + '/agents/' + file, SF + '/prompts/' + file, '', 'The repository /home/user/smile-prompt-language holds 95,000 files. Open only the files your prompt names.'),
-    { label: 'smile feature ' + n + ': ' + title, phase: 'Smile features', schema: RESULT })
-  results[key] = r
-  if (!r) { log('Smile feature ' + n + ' ' + title + ' returned nothing, so the ones after it are not run'); throw new Error(title + ' returned nothing') }
-  if (!r.done) log('Smile feature ' + n + ' ' + title + ' ended with a verification not passing: ' + ((r.blocked || []).join(' | ') || r.summary))
-  return r
-}
-
 const guideChain = (async () => {
   phase('Guide data')
   await feature('manifest', 1, 'Guide Manifest', 'Guide data', '')
@@ -126,31 +114,19 @@ const guideChain = (async () => {
     feature('script', 2, 'Spoken Script', 'Guide data', notesOf('manifest')),
     feature('pages', 6, 'Article Pages', 'Guide site', notesOf('manifest') + ' No audio or video exists yet. To see the Listen and Watch sections, make a few seconds of silent MP3 and MP4 with ffmpeg in your scratch folder, write a media.edn beside them there, and build one page into the scratch folder with it. Leave publish/build/media.edn for the stages that make the real files.'),
   ])
-  await feature('speech', 3, 'Narration Audio', 'Guide media', notesOf('manifest', 'script') + ' This machine has 4 processors and 15 GB of memory, and other agents use some of both. The piper command is already installed. The voice at /tmp/claude-0/s/816697405576/scratchpad/tts is en_GB-alan, which is not used.')
+  await feature('speech', 3, 'Narration Audio', 'Guide media', notesOf('manifest', 'script'))
   await feature('captions', 4, 'Captions And Transcript', 'Guide media', notesOf('script', 'speech'))
-  await feature('video', 5, 'Read-Along Video', 'Guide media', notesOf('script', 'speech', 'captions') + ' This machine has 4 processors, and other agents use some of them.')
-  await Promise.all([
-    feature('feeds', 7, 'Feeds And Discovery', 'Guide site', notesOf('manifest', 'pages', 'speech', 'video') + ' After your change to the head of the pages, run bb guide:pages again, so every page carries its players, the links to the feeds and its structured data.'),
-    feature('uploads', 10, 'Upload Plan', 'Guide media', notesOf('manifest', 'script', 'speech', 'video')),
-  ])
-  await feature('place', 8, 'Placement', 'Guide site', notesOf('pages', 'feeds') + ' The other repository is already on its branch claude/dragonwilds-guide.')
+  await feature('video', 5, 'Read-Along Video', 'Guide media', notesOf('script', 'speech', 'captions'))
+  await feature('feeds', 7, 'Feeds And Discovery', 'Guide site', notesOf('manifest', 'pages', 'speech', 'video') + ' After your change to the head of the pages, run bb guide:pages again, so every page carries its players, the links to the feeds and its structured data.')
   phase('Verify')
-  await feature('check', 9, 'Verification Suite', 'Verify', notesOf('manifest', 'script', 'speech', 'captions', 'video', 'pages', 'feeds', 'place', 'uploads') + ' Before checking, run bb guide:pages and bb guide:feeds once more, so the public folder is what the stages make now.')
+  await feature('check', 8, 'Verification Suite', 'Verify', notesOf('manifest', 'script', 'speech', 'captions', 'video', 'pages', 'feeds') + ' Before checking, run bb guide:feeds and bb guide:pages once more, so the public folder is what the stages make now.')
   const reviews = await parallel(['Review Of The Words', 'Review As A Visitor', 'Review Of What Is Public'].map(name => () =>
     agent(launchReview(G + '/prompts/reviews/' + name + '.smile'), { label: name, phase: 'Verify', schema: REVIEW })
       .then(r => ({ review: name, ...(r || { missing: true }) }), e => ({ review: name, error: String(e && e.message || e) }))))
   return reviews
 })().then(reviews => ({ reviews }), e => ({ stopped: String(e && e.message || e) }))
 
-const smileChain = (async () => {
-  await smileFeature('featureReading', 1, 'Feature List Reading')
-  await smileFeature('featureList', 2, 'Complete Feature List')
-  await smileFeature('composer', 3, 'Prompt And Agent Composer')
-  return { finished: true }
-})().then(x => x, e => ({ stopped: String(e && e.message || e) }))
-
-const [guide, smile] = await Promise.all([guideChain, smileChain])
+const guide = await guideChain
 if (guide.stopped) log('The guide chain stopped: ' + guide.stopped)
-if (smile.stopped) log('The Smile feature chain stopped: ' + smile.stopped)
 
-return { guide, smile, features: results }
+return { guide, features: results }

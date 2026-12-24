@@ -4,7 +4,7 @@
   Two kinds of test are here. The first kind builds a public folder of its own in the
   scratch folder, with a little series of three posts and silent media made by ffmpeg: one
   post with everything, one with its narration alone and one with nothing. It shows the
-  stage right with and without videos. The second kind reads the 34 posts and v1ct0r10u5 as
+  stage right with and without videos. The second kind reads the 34 posts and speedrunning-guide as
   they lie on disk, with one reading of media.edn for the whole run, since other stages
   write that file.
 
@@ -147,7 +147,7 @@
                 :source (str "content/blog/posts/0" n "-" slug ".md") :words 22 :tags []
                 :blocks [{:id "b001" :kind :paragraph :text "" :html html}
                          {:id "b002" :kind :paragraph :text "" :html "<p>navigation 1717</p>" :nav true}]})]
-    {:site    {:name "V1CT0R10U5" :series "Beat 6:50" :base-url "https://example.org/joy/"
+    {:site    {:name "Raid Lab" :series "Beat 6:50" :base-url "https://example.org/joy/"
                :author "Dr. Thomas Ager" :language "en-GB" :description "A little series about light."
                :hub "sunbeam" :repository "https://example.org/repository"}
      :pillars [{:id "light" :title "Light" :description "What does the sun give?"}]
@@ -211,14 +211,14 @@
           (is (= "What is a \"sunbeam\" & why is 4 < 44? </script>" (text-of item "title")) "a reader gets the title as it was written")
           (is (= "https://example.org/joy/sunbeam/" (text-of item "guid")))
           (is (= "The excerpt of sunbeam, with 4 < 44 & \"joy\"." (text-of item "description")))
-          (is (= "Thu, 24 Dec 2026 18:00:00 GMT" (text-of item "pubDate")))
+          (is (= "Thu, 24 Dec 2026 17:00:00 GMT" (text-of item "pubDate")))
           (is (= "<p>See <a href=\"https://example.org/joy/moonbeam/\">the moonbeam</a> &amp; <a href=\"https://example.org/sky\">the sky</a>, x[y[1]]&gt;2, and x]]>.</p>" article)
               "the whole article, its links to posts full, its text whole even around the mark that ends CDATA, and the navigation left out")))
       (testing "the podcast feed"
         (let [channel (child (parsed (text :podcast)) "channel")
               [one two :as episodes] (items (text :podcast))]
           (is (= 2 (count episodes)) "a post without an MP3 is no episode")
-          (is (= {"title" "Beat 6:50 | V1CT0R10U5" "itunes:author" "Dr. Thomas Ager" "language" "en-gb" "itunes:explicit" "false"
+          (is (= {"title" "Beat 6:50 | Raid Lab" "itunes:author" "Dr. Thomas Ager" "language" "en-gb" "itunes:explicit" "false"
                   "description" (str "Beat 6:50 is a series of 3 posts on beating the 6:50 world record of the Scorned Wilderness raid in RuneScape Dragonwilds, to read, hear and watch. " credit)}
                  (into {} (for [tag ["title" "itunes:author" "language" "itunes:explicit" "description"]] [tag (text-of channel tag)]))))
           (is (= "Leisure" (get-in (child channel "itunes:category") [:attrs :text])))
@@ -250,7 +250,7 @@
                   "video:description" "The excerpt of sunbeam, with 4 < 44 & \"joy\"."
                   "video:content_loc" "https://example.org/joy/video/sunbeam.mp4"
                   "video:duration" "5"
-                  "video:publication_date" "2026-12-24T18:00:00Z"}
+                  "video:publication_date" "2026-12-24T17:00:00Z"}
                  (into {} (map (juxt :tag words)) (filter map? (:content entry)))))
           (doseq [kind xmls]
             (is (= [] (lost site (addresses-in-xml (text kind)))) (str "every address of " (name kind) " names a file")))))
@@ -276,18 +276,13 @@
           (is (= "https://example.org/joy/cover.jpg" (get (of-type (data heard "lantern") "Article") "image")) "without a poster the cover")
           (is (= "PT5S" (get (of-type all "VideoObject") "duration")))
           (is (= "PT4S" (get (of-type all "PodcastEpisode") "duration")))
-          (is (= #{"2026-12-24T18:00:00Z"} (set [(get (of-type all "Article") "datePublished") (get (of-type all "PodcastEpisode") "datePublished")
+          (is (= #{"2026-12-24T17:00:00Z"} (set [(get (of-type all "Article") "datePublished") (get (of-type all "PodcastEpisode") "datePublished")
                                                  (get (of-type all "VideoObject") "uploadDate")])))
           (is (= [] (lost site (addresses-in-json all))))))
-      (testing "the links to the feeds are relative on the guide and full in a copy, and the structured data is the same in both"
-        (let [head (fn [opts] (pages/head (pages/page-of-post little filmed (merge {:voice nil} opts) (first (:posts little)))))
-              here (head {})
-              copy (head {:media-base "https://example.org/joy/"})]
+      (testing "the links to the feeds are relative"
+        (let [here (pages/head (pages/page-of-post little filmed {:voice nil} (first (:posts little))))]
           (is (str/includes? here "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"Beat 6:50, the articles\" href=\"../feed.xml\">"))
           (is (str/includes? here "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"Beat 6:50, the podcast\" href=\"../podcast.xml\">"))
-          (is (str/includes? copy "href=\"https://example.org/joy/feed.xml\">"))
-          (is (str/includes? copy "href=\"https://example.org/joy/podcast.xml\">"))
-          (is (= (structured here) (structured copy)))
           (is (= 0 (times #"\{\{|\}\}" here)) "no two braces side by side, which a check reads as a placeholder"))))))
 
 ;; ---------------------------------------------------------------------------------------
@@ -296,16 +291,16 @@
 (deftest lengths-and-dates-as-feeds-write-them
   (is (= ["PT44S" "PT18M31S" "PT22M" "PT1H2M11S" "PT1H" "PT1S"] (map feeds/iso-duration [44 1111.4 1320 3730.7 3600 0.2])))
   (is (= [1111 1112 1] (map feeds/whole-seconds [1111.4 1111.5 0.0])))
-  (is (= "Thu, 24 Dec 2026 18:22:00 GMT" (feeds/rss-date "2026-12-24T18:22:00Z"))))
+  (is (= "Thu, 24 Dec 2026 17:22:00 GMT" (feeds/rss-date "2026-12-24T17:22:00Z"))))
 
 (deftest a-date-is-given-once-and-never-changed
   (let [now   (Instant/parse "2027-04-04T11:11:11.5Z")
         first-dates (feeds/with-dates {} ["sunbeam" "moonbeam"] now)]
-    (is (= {"sunbeam" "2026-12-24T18:00:00Z" "moonbeam" "2026-12-24T18:01:00Z"} first-dates) "one minute apart, whatever the clock says")
+    (is (= {"sunbeam" "2026-12-24T17:00:00Z" "moonbeam" "2026-12-24T17:01:00Z"} first-dates) "one minute apart, whatever the clock says")
     (is (= first-dates (feeds/with-dates first-dates ["moonbeam" "sunbeam"] now)) "another order changes nothing")
     (is (= (assoc first-dates "lantern" "2027-04-04T11:11:11Z" "comet" "2027-04-04T11:12:11Z")
            (feeds/with-dates first-dates ["lantern" "sunbeam" "comet" "moonbeam"] now)) "a later post takes the moment it is first seen")
-    (is (= "2026-12-24T18:02:00Z" (get (feeds/with-dates first-dates ["lantern"] (Instant/parse "2026-12-24T17:17:00Z")) "lantern"))
+    (is (= "2026-12-24T17:02:00Z" (get (feeds/with-dates first-dates ["lantern"] (Instant/parse "2026-12-24T16:44:00Z")) "lantern"))
         "and never one before a date already given")
     (binding [feeds/*published-file* (in-scratch "dates" "published.edn")]
       (is (= first-dates (feeds/give-dates! ["sunbeam" "moonbeam"]) (feeds/published)))
@@ -319,7 +314,7 @@
     (is (thrown? Exception (parsed broken)) broken)))
 
 ;; ---------------------------------------------------------------------------------------
-;; The 34 posts and v1ct0r10u5 as they lie on disk
+;; The 34 posts and speedrunning-guide as they lie on disk
 
 (defn- check-podcast
   "Judges every episode of a podcast feed against its file on disk and against media.edn.
@@ -350,7 +345,7 @@
         slugs  (map :slug (:posts @series))
         text   (fn [kind] (common/read-text (common/public-path (common/public-rel kind))))]
     (is (= (set slugs) (set (keys @published-now))) "publish/published.edn has one date for each slug")
-    (is (= (for [i (range 34)] (str (.plusSeconds (Instant/parse "2026-12-24T18:00:00Z") (* 60 i)))) (map @published-now slugs))
+    (is (= (for [i (range 34)] (str (.plusSeconds (Instant/parse "2026-12-24T17:00:00Z") (* 60 i)))) (map @published-now slugs))
         "one minute apart in reading order")
     (if-not (every? text [:feed :podcast :sitemap])
       (is false "feed.xml, podcast.xml and sitemap.xml are written by bb guide:feeds")

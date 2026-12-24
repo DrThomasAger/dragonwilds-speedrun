@@ -28,25 +28,55 @@
   [& parts]
   (str (apply fs/path root parts)))
 
-(def posts-dir     (in-root "content" "blog" "posts"))
+(def edition-file
+  "The file that says whose guide is made. It is publish/edition.edn, the guide of the Raid
+  Lab, unless the environment variable GUIDE_EDITION names the file of another site."
+  (str (fs/normalize (fs/absolutize (or (System/getenv "GUIDE_EDITION") (in-root "publish" "edition.edn"))))))
+
+(def edition
+  "What the edition file says.
+    :name           the name of the site, on every page, slide and feed
+    :base-url       the full address of the public folder, or none while the site has no
+                    address, and then the pages name none and no feed is written
+    :posts          the folder of the posts
+    :without        sentences of the posts that offer what this site does not have. The
+                    manifest leaves them out, each written here as the posts write it
+    :look           the folder with brand.css and brand.edn
+    :public-files   the folder the public files go to
+    :working-files  the folder the working files go to
+    :repository     the address of the source, or none where the pages name no source
+    :app            the last card of the index, {:title :words :link :href}, or none
+    :says           words of this site alone and how a voice says them, read with
+                    publish/lexicon.edn
+    :never          names no public file of this site may have, which bb guide:check looks for
+  Every folder is read from the folder of the edition file."
+  (edn/read-string (slurp edition-file :encoding "UTF-8")))
+
+(defn- of-edition
+  "A folder of the edition, or a location inside it."
+  [k & parts]
+  (str (fs/normalize (apply fs/path (fs/parent edition-file) (get edition k) parts))))
+
+(def posts-dir     (of-edition :posts))
 (def index-file    (in-root "content" "blog" "INDEX.md"))
 (def pillars-file  (in-root "content" "blog" "PILLARS.md"))
 (def style-file    (in-root "content" "blog" "STYLE.md"))
 (def contract-file (in-root "publish" "Contract.smile"))
 (def source-dir    (in-root "publish" "src" "guide"))
 (def test-dir      (in-root "publish" "test" "guide"))
-(def brand-css     (in-root "publish" "brand" "brand.css"))
-(def brand-edn     (in-root "publish" "brand" "brand.edn"))
+(def brand-css     (of-edition :look "brand.css"))
+(def brand-edn     (of-edition :look "brand.edn"))
 (def voice-file    (in-root "publish" "voice.edn"))
 
 (def ^:dynamic *build-dir*
-  "Where working files go, publish/build, which git leaves out. A test binds it to a scratch
-  folder so the real working files stay as they are."
-  (in-root "publish" "build"))
+  "Where working files go, publish/build for the Raid Lab, which git leaves out. A test binds
+  it to a scratch folder so the real working files stay as they are."
+  (of-edition :working-files))
 
 (def ^:dynamic *public-dir*
-  "Where public files go, v1ct0r10u5 at the root of the repository, which is committed."
-  (in-root "v1ct0r10u5"))
+  "Where public files go, speedrunning-guide at the root of the repository for the Raid Lab,
+  which is committed."
+  (of-edition :public-files))
 
 (defn build-path
   "A location inside the working folder."

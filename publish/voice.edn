@@ -2,8 +2,8 @@
 ;;
 ;; guide.speech reads this file when piper speaks, which is every run without GUIDE_TTS_URL.
 ;; It fetches the two files under :files into the scratch folder when they are missing and
-;; checks their bytes and their SHA-256. The pages, the feeds and the upload plan show
-;; :credit-line wherever the narration is offered.
+;; checks their bytes and their SHA-256. The pages show :credit-line wherever the narration is
+;; offered, and every MP3 and MP4 has it as the comment of its tags.
 ;;
 ;; The voice was chosen on 24 December 2026 among the British English voices of
 ;; https://huggingface.co/rhasspy/piper-voices. A voice qualifies when the licence of its

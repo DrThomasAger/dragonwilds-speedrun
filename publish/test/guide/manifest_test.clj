@@ -35,8 +35,8 @@
   (delay (manifest/build)))
 
 (def ^:private ghost
-  "The HTML the Ghost build made of each post, by slug."
-  (delay (into {} (map (juxt :slug :html))
+  "The HTML the Ghost build made of each post, by slug, without what the edition leaves out."
+  (delay (into {} (map (juxt :slug (comp manifest/without :html)))
                (-> (common/read-text (common/in-root "content" "blog" "ghost-import.json"))
                    (json/parse-string true) :db first :data :posts))))
 
@@ -90,7 +90,7 @@
   (is (str/ends-with? (str (fs/unixify (common/media-file))) "publish/build/media.edn"))
   (is (str/ends-with? (str (fs/unixify (common/script-file "sunbeam"))) "publish/build/script/sunbeam.edn"))
   (is (str/ends-with? (str (fs/unixify (common/timing-file "sunbeam"))) "publish/build/timing/sunbeam.edn"))
-  (is (str/ends-with? (str (fs/unixify (common/public-path "index.html"))) "v1ct0r10u5/index.html"))
+  (is (str/ends-with? (str (fs/unixify (common/public-path "index.html"))) "speedrunning-guide/index.html"))
   (is (= ["sunbeam/index.html" "audio/sunbeam.mp3" "video/sunbeam.mp4" "video/sunbeam.vtt" "video/sunbeam.jpg"]
          (mapv #(common/public-rel % "sunbeam") [:page :mp3 :mp4 :vtt :poster])))
   (is (= ["index.html" "feed.xml" "podcast.xml" "sitemap.xml" "cover.jpg" "brand.css" "guide.css" "manifest.json"]
@@ -101,7 +101,7 @@
 
 (deftest edn-is-read-and-written-as-utf8-the-same-way-every-time
   (let [file  (str (fs/path @scratch "edn" "wonder.edn"))
-        value {:name "V1CT0R10U5" :wonder "σ → ± … ← − “joy” 'light'" :numbers [22 44 1111 1717]
+        value {:name "Raid Lab" :wonder "σ → ± … ← − “joy” 'light'" :numbers [22 44 1111 1717]
                :slug "sunbeam" :id "b022" :nested {:seconds 44.0 :path "audio/sunbeam.mp3" :bytes 1717}
                :set #{:lantern :candle} :nothing nil :line "two\nlines\tand a \"quote\""}]
     (is (true? (common/write-edn! file value)) "the first write writes")
@@ -530,7 +530,27 @@
     (testing "a file with Windows line ends reads the same"
       (let [windows (str (fs/path @scratch "posts" "44-what-is-a-sunbeam.md"))]
         (spit windows (str/replace (common/read-text file) "\n" "\r\n") :encoding "UTF-8")
-        (is (= (:blocks post) (:blocks (manifest/read-post windows))))))))
+        (is (= (:blocks post) (:blocks (manifest/read-post windows))))))
+    (testing "what only the Ghost import reads may be left out"
+      (let [short (str/join "\n" (remove #(re-find #"^(feature_image_alt|canonical|status):" %) (str/split-lines joyful-front-matter)))
+            other (manifest/read-post (write-post! "66-what-is-a-sunbeam.md" short (str small-post "\n")))]
+        (is (= (dissoc post :blocks :source :n) (dissoc other :blocks :source :n)))
+        (is (= (mapv #(dissoc % :line) (:blocks post)) (mapv #(dissoc % :line) (:blocks other))))))))
+
+(deftest a-sentence-the-edition-names-is-left-out-whole
+  (let [offer "Join the moonlight list and 22 lanterns arrive."]
+    (is (= "> Look up. [Sing](https://example.org/joy/)." (manifest/without (str "> Look up. [Sing](https://example.org/joy/). " offer) [offer])))
+    (is (= "> Look up." (manifest/without (str "> " offer " Look up.") [offer])) "wherever in the line it was")
+    (is (= "Join the moonlight list." (manifest/without "Join the moonlight list." [offer])) "and any other sentence stays")
+    (is (= offer (manifest/without offer []))))
+  (testing "in the series"
+    (doseq [sentence (:without common/edition)]
+      (is (= 34 (count (filter #(str/includes? (common/read-text (common/in-root (:source %))) sentence) (:posts @series))))
+          "every post has the offer in its file"))
+    (is (empty? (for [post (:posts @series), block (:blocks post)
+                      :when (some #(str/includes? (:text block) %) (cons "mailing list" (:without common/edition)))]
+                  (:id block)))
+        "and none has it in the guide")))
 
 (deftest a-post-file-that-is-not-understood-stops-the-run
   (doseq [[label file-name front-matter body line]
@@ -640,10 +660,13 @@
         made    (manifest/assemble (reverse posts) pillars index base)]
     (testing "three posts that agree make a manifest, whatever order they were read in"
       (is (= ["light-0" "light-1" "light-2"] (map :slug (:posts made))))
-      (is (= {:name "V1CT0R10U5" :series "Beat 6:50" :base-url base :author "Dr. Thomas Ager" :language "en-GB"
+      (is (= {:name "Raid Lab" :series "Beat 6:50" :base-url base :author "Dr. Thomas Ager" :language "en-GB"
               :description "The light of lantern 22." :hub "light-0"
-              :repository "https://github.com/DrThomasAger/dragonwilds-speedrun"}
+              :repository "https://github.com/DrThomasAger/dragonwilds-speedrun"
+              :app (:app common/edition)}
              (:site made)))
+      (is (not (contains? (:site (manifest/assemble (reverse posts) pillars index nil)) :base-url))
+          "a site without an address has no word about it")
       (is (= pillars (:pillars made)))
       (is (not-any? :author (:posts made)) "the author is the site's")
       (is (= [2 3 2] (map #(count (filter :nav (:blocks %))) (:posts made)))))
@@ -696,7 +719,7 @@
     (is (every? #(some #{(:pillar %)} (:tags %)) posts) "each post carries its pillar among its tags")
     (is (every? #(every? (fn [k] (and (string? (k %)) (not (str/blank? (k %))))) [:title :excerpt :meta-title :meta-description]) posts))
     (testing "the site"
-      (is (= {:name "V1CT0R10U5" :series "Beat 6:50" :base-url (manifest/base-url) :author "Dr. Thomas Ager" :language "en-GB"}
+      (is (= {:name "Raid Lab" :series "Beat 6:50" :base-url (manifest/base-url) :author "Dr. Thomas Ager" :language "en-GB"}
              (select-keys site [:name :series :base-url :author :language])))
       (is (= (:slug (first posts)) (:hub site)))
       (is (= (:excerpt (first posts)) (:description site)))
@@ -781,7 +804,7 @@
   ;; are the characters of the blocks' :text, so no word of a post is changed, dropped or added.
   (doseq [post (:posts @series)]
     (let [body     (second (re-matches #"(?s)---\n.*?\n---\n(.*)" (str/replace (common/read-text (common/in-root (:source post))) "\r\n" "\n")))
-          unmarked (->> (str/split-lines body)
+          unmarked (->> (str/split-lines (manifest/without body))
                         (remove #(re-matches #"<!-- /?series-nav -->|\|(-+\|)+" %))
                         (map #(-> %
                                   (str/replace #"^(## |- |\d+\. |> )" "")
@@ -836,9 +859,9 @@
         (is (= (:next post) (target "Next →")) (:slug post))
         (is (= hub (target "Series index:")) (:slug post))))))
 
-(deftest the-base-address-is-the-contracts-unless-the-environment-gives-another
-  (is (= "https://drthomasager.github.io/dragonwilds-speedrun/v1ct0r10u5/" (manifest/base-url nil)))
-  (is (= "https://drthomasager.github.io/dragonwilds-speedrun/v1ct0r10u5/" (manifest/base-url "  ")))
+(deftest the-base-address-is-the-one-of-the-edition-unless-the-environment-gives-another
+  (is (= "https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/" (manifest/base-url nil)))
+  (is (= "https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/" (manifest/base-url "  ")))
   (is (= "https://example.org/joy/" (manifest/base-url "https://example.org/joy")))
   (is (= "https://example.org/joy/" (manifest/base-url "https://example.org/joy/")))
   (is (= "http://localhost:1717/" (manifest/base-url " http://localhost:1717 ")))
@@ -848,7 +871,7 @@
     (let [program "(require 'guide.manifest) (println (guide.manifest/base-url))"
           run     (fn [env] (str/trim (:out (common/run-command [bb "-cp" (common/in-root "publish" "src") "-e" program] {:env env}))))]
       (is (= "https://example.org/wonder/" (run {"GUIDE_BASE_URL" "https://example.org/wonder"})))
-      (is (= "https://drthomasager.github.io/dragonwilds-speedrun/v1ct0r10u5/" (run {"GUIDE_BASE_URL" ""}))))))
+      (is (= "https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/" (run {"GUIDE_BASE_URL" ""}))))))
 
 (deftest the-public-form-holds-the-site-the-pillars-and-the-posts-without-blocks
   (let [public (manifest/public-form @series)
@@ -943,13 +966,13 @@
       (println "publish/build/manifest.edn is not written yet, so it was not compared"))
     (if (fs/exists? json-file)
       (is (true? (= (manifest/json-text @series) (common/read-text json-file)))
-          "v1ct0r10u5/manifest.json is older than the posts; bb guide:manifest writes it again")
-      (println "v1ct0r10u5/manifest.json is not written yet, so it was not compared"))))
+          "speedrunning-guide/manifest.json is older than the posts; bb guide:manifest writes it again")
+      (println "speedrunning-guide/manifest.json is not written yet, so it was not compared"))))
 
 ;; ---------------------------------------------------------------------------------------
 ;; bb.edn and .gitignore
 
-(def ^:private stages ["manifest" "script" "speech" "captions" "video" "pages" "feeds" "place" "check" "uploads"])
+(def ^:private stages ["manifest" "script" "speech" "captions" "video" "pages" "feeds" "check"])
 
 (deftest bb-edn-holds-the-lab-task-unchanged-and-the-tasks-of-the-guide
   (let [config (edn/read-string (common/read-text (common/in-root "bb.edn")))
@@ -965,9 +988,9 @@
       (is (string? (:doc (get tasks (symbol (str "guide:" stage)))))))
     (is (= '(stage "common") (:task (get tasks 'guide:test))) "guide:test calls the -main of guide.common, which runs the tests")
     (is (= "run-tests" (some-> (resolve 'guide.common/-main) meta :doc (->> (re-find #"run-tests")))))
-    (is (= ["manifest" "script" "speech" "captions" "video" "feeds" "pages" "place" "check"]
+    (is (= ["manifest" "script" "speech" "captions" "video" "feeds" "pages" "check"]
            (first (filter #(and (vector? %) (every? string? %)) (tree-seq coll? seq (:task (get tasks 'guide))))))
-        "guide runs manifest, script, speech, captions, video, feeds, pages, place and check in that order")))
+        "guide runs manifest, script, speech, captions, video, feeds, pages and check in that order")))
 
 (deftest a-task-whose-namespace-is-not-written-says-so-and-exits-with-1
   (let [folder (str (fs/create-dirs (fs/path @scratch "empty-repository")))
@@ -993,5 +1016,5 @@
   (let [answer (common/run-command ["git" "check-ignore" "publish/build/manifest.edn"] {:dir common/root})]
     (when (not= 127 (:exit answer))
       (is (= 0 (:exit answer)) "git ignores publish/build")
-      (is (= 1 (:exit (common/run-command ["git" "check-ignore" "v1ct0r10u5/manifest.json"] {:dir common/root})))
+      (is (= 1 (:exit (common/run-command ["git" "check-ignore" "speedrunning-guide/manifest.json"] {:dir common/root})))
           "and keeps the public folder"))))

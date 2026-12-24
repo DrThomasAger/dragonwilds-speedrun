@@ -22,6 +22,9 @@
   the bytes of an MP3 are not the bytes media.edn has, the run stops, since the length told
   beside it would then be the length of another file.
 
+  While the edition has no :base-url there is no address a feed could name, so the stage
+  draws the cover alone.
+
   Nothing here depends on the clock once every post has its date, so a second run writes
   the same bytes. The cover is drawn again only when its card changed or its file did.
 
@@ -82,7 +85,7 @@
 
 (def first-moment
   "The date the first post takes on the very first run."
-  "2026-12-24T18:00:00Z")
+  "2026-12-24T17:00:00Z")
 
 (defn published
   "The dates of first publication as they are written, {slug moment}, or an empty map."
@@ -418,13 +421,12 @@
 
 (defn head-lines
   "The lines guide.pages puts into the head of a page: the links to the two feeds and the
-  structured data. The links are relative on the guide and full in a copy made with
-  --media-base. The structured data always names the guide's own full addresses."
+  structured data. The links are relative and the structured data names full addresses."
   [page]
   (let [series (get-in page [:site :series])
         link   (fn [kind what]
                  (str "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"" (att (str series ", " what))
-                      "\" href=\"" (att (pages/kept-address page (common/public-rel kind))) "\">"))]
+                      "\" href=\"" (att (pages/file-address page (common/public-rel kind))) "\">"))]
     [(link :feed "the articles")
      (link :podcast "the podcast")
      "<script type=\"application/ld+json\">"
@@ -439,10 +441,10 @@
 
 (defn cover-card
   "The cover as one HTML page of 1000 by 1000, which the browser draws three times as large.
-  Its colours and its type are those of publish/brand, in the light scheme."
+  Its colours and its type are those of the edition's look, in the scheme brand.edn names."
   [site total]
   (lines "<!doctype html>"
-         (str "<html lang=\"" (att (:language site)) "\" data-theme=\"light\">")
+         (str "<html lang=\"" (att (:language site)) "\" data-theme=\"" (att (:scheme (common/read-edn common/brand-edn) "light")) "\">")
          "<head>"
          "<meta charset=\"utf-8\">"
          (str "<title>" (esc (series-title site)) "</title>")
@@ -453,9 +455,9 @@
          "body { position: relative; background: var(--paper); font-family: Georgia, \"Times New Roman\", serif; }"
          "body > * { position: absolute; left: 72px; right: 72px; margin: 0; white-space: nowrap; }"
          ".name { top: 78px; font-weight: 700; font-size: 122px; line-height: 1; letter-spacing: -0.01em; }"
-         ".mark { top: 236px; height: 14px; background: var(--aquamarine); }"
+         ".mark { top: 236px; height: 14px; background: var(--accent); }"
          ".beat { top: 306px; font-weight: 700; font-size: 150px; line-height: 1; letter-spacing: -0.01em; }"
-         ".time { top: 424px; left: 58px; font-weight: 700; font-size: 390px; line-height: 1; letter-spacing: -0.02em; color: var(--ruby); }"
+         ".time { top: 424px; left: 58px; font-weight: 700; font-size: 390px; line-height: 1; letter-spacing: -0.02em; color: var(--mark); }"
          ".line { top: 806px; white-space: normal; font: 42px/1.3 system-ui, -apple-system, \"Segoe UI\", Roboto, \"Liberation Sans\", sans-serif; }"
          "</style>"
          "</head>"
@@ -533,11 +535,40 @@
 ;; ---------------------------------------------------------------------------------------
 ;; The stage
 
+(defn- write-feeds!
+  "Gives every post its date and writes the three XML files, each only when it changed.
+  Returns what it did."
+  [manifest media voice out]
+  (let [slugs (map :slug (:posts manifest))
+        held  (published)
+        dates (give-dates! slugs)
+        guide (gather manifest media dates voice)
+        write (fn [kind text] (common/write-text! (str (fs/path out (common/public-rel kind))) text))
+        wrote {:feed    (write :feed (feed-xml guide))
+               :podcast (write :podcast (podcast-xml guide))
+               :sitemap (write :sitemap (sitemap-xml guide))}
+        posts (:posts guide)]
+    {:wrote     wrote
+     :bytes     (into {} (map (fn [kind] [kind (fs/size (fs/path out (common/public-rel kind)))])) (keys wrote))
+     :articles  (count posts)
+     :episodes  (count (filter :mp3 posts))
+     :seconds   (reduce + 0 (keep (comp :seconds :mp3) posts))
+     :places    (inc (count posts))
+     :videos    (count (filter shown-video? posts))
+     :dates     (count dates)
+     :new-dates (- (count dates) (count held))
+     :no-file   (vec (for [slug slugs
+                           kind [:mp3 :mp4 :poster]
+                           :let [entry (get-in media [slug kind])]
+                           :when (and entry (not (on-disk entry)))]
+                       (:path entry)))
+     :no-page   (vec (remove #(fs/exists? (common/public-path (common/public-rel :page %))) slugs))}))
+
 (defn make!
-  "The stage. Gives every post its date, draws the cover and writes the three XML files,
-  each only when it changed, and returns what it did. For a test opts may have :manifest,
-  :media and :voice in place of what the files have, and :out, a folder to write to while
-  the media is still read in the public folder."
+  "The stage. Draws the cover and, where the edition has an address, gives every post its date
+  and writes the three XML files, each only when it changed. Returns what it did. For a test
+  opts may have :manifest, :media and :voice in place of what the files have, and :out, a
+  folder to write to while the media is still read in the public folder."
   ([] (make! {}))
   ([opts]
    (let [manifest (or (:manifest opts)
@@ -546,44 +577,24 @@
          media    (or (:media opts) (common/media))
          voice    (if (contains? opts :voice) (:voice opts) (pages/voice-credit))
          out      (str (or (:out opts) common/*public-dir*))
-         slugs    (map :slug (:posts manifest))
-         held     (published)
-         dates    (give-dates! slugs)
-         guide    (gather manifest media dates voice)
-         cover    (make-cover! out (cover-card (:site manifest) (count slugs)))
-         write    (fn [kind text] (common/write-text! (str (fs/path out (common/public-rel kind))) text))
-         wrote    {:feed    (write :feed (feed-xml guide))
-                   :podcast (write :podcast (podcast-xml guide))
-                   :sitemap (write :sitemap (sitemap-xml guide))
-                   :cover   cover}
-         posts    (:posts guide)]
-     {:out         out
-      :wrote       wrote
-      :bytes       (into {} (map (fn [kind] [kind (fs/size (fs/path out (common/public-rel kind)))])) (keys wrote))
-      :articles    (count posts)
-      :episodes    (count (filter :mp3 posts))
-      :seconds     (reduce + 0 (keep (comp :seconds :mp3) posts))
-      :places      (inc (count posts))
-      :videos      (count (filter shown-video? posts))
-      :dates       (count dates)
-      :new-dates   (- (count dates) (count held))
-      :no-file     (vec (for [slug slugs
-                              kind [:mp3 :mp4 :poster]
-                              :let [entry (get-in media [slug kind])]
-                              :when (and entry (not (on-disk entry)))]
-                          (:path entry)))
-      :no-page     (vec (remove #(fs/exists? (common/public-path (common/public-rel :page %))) slugs))})))
+         did      (when (:base-url (:site manifest)) (write-feeds! manifest media voice out))
+         drawn    (make-cover! out (cover-card (:site manifest) (count (:posts manifest))))]
+     (-> (assoc did :out out)
+         (assoc-in [:wrote :cover] drawn)
+         (assoc-in [:bytes :cover] (fs/size (fs/path out (common/public-rel :cover))))))))
 
 (defn- report
   [{:keys [wrote bytes articles episodes seconds places videos dates new-dates no-file no-page]}]
   (let [did (fn [kind] (str (get bytes kind) " bytes, " (if (get wrote kind) "written" "unchanged")))]
-    (println (str "feed.xml items " articles ", " (did :feed)))
-    (println (str "podcast.xml items " episodes
-                  (when (pos? episodes) (str ", " (pages/hours-and-minutes seconds)))
-                  ", " (did :podcast)))
-    (println (str "sitemap.xml entries " places ", with a video " videos ", " (did :sitemap)))
     (println (str "cover.jpg " cover-side " by " cover-side " pixels, " (did :cover)))
-    (println (str "published.edn dates " dates ", new " new-dates))
+    (if-not (:feed bytes)
+      (println "The edition has no :base-url, so feed.xml, podcast.xml and sitemap.xml wait for the address of the site.")
+      (do (println (str "feed.xml items " articles ", " (did :feed)))
+          (println (str "podcast.xml items " episodes
+                        (when (pos? episodes) (str ", " (pages/hours-and-minutes seconds)))
+                        ", " (did :podcast)))
+          (println (str "sitemap.xml entries " places ", with a video " videos ", " (did :sitemap)))
+          (println (str "published.edn dates " dates ", new " new-dates))))
     (when (seq no-file)
       (println (str "named in media.edn and not in the public folder, so left out: " (str/join ", " no-file))))
     (when (seq no-page)

@@ -14,6 +14,8 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.md': 'text/markdown; charset=utf-8',
   '.lss': 'application/xml; charset=utf-8',
+  // the public guide in speedrunning-guide: narration, video, captions and feeds
+  '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 
 const server = createServer(async (req, res) => {
@@ -25,7 +27,17 @@ const server = createServer(async (req, res) => {
     const s = await stat(file).catch(() => null);
     if (s && s.isDirectory()) file = join(file, 'index.html');
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const head = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
+    // A player asks for sound and video in byte ranges, and it can jump to a time only when it is answered in parts.
+    const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (part) {
+      const from = Number(part[1]), to = Math.min(part[2] ? Number(part[2]) : Infinity, body.length - 1);
+      if (from > to) { res.writeHead(416, { 'Content-Range': `bytes */${body.length}` }).end(); return; }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${from}-${to}/${body.length}` });
+      res.end(body.subarray(from, to + 1));
+      return;
+    }
+    res.writeHead(200, head);
     res.end(body);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');

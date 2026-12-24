@@ -1,0 +1,478 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:03.302
+Which Agility levels do
+you need for raid skips?
+
+u001-2
+00:00:03.302 --> 00:00:06.467
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.817 --> 00:00:11.741
+Agility is the skill that owns the
+movement kit in RuneScape: Dragonwilds.
+
+u002-2
+00:00:11.741 --> 00:00:16.997
+Jagex added it in 0.12.1, built "to make
+you faster, leaner and meaner" (0.12.1
+
+u002-3
+00:00:16.997 --> 00:00:21.921
+notes, wiki), and every 1.0.1+ raid
+skip uses at least one of its unlocks.
+
+u003
+00:00:22.271 --> 00:00:24.785
+Train Agility to 44 for the full route and
+
+u003-2
+00:00:24.785 --> 00:00:27.298
+to 70 for a safety net while you practise.
+
+u004
+00:00:27.648 --> 00:00:29.332
+Which unlocks does the route use?
+
+u005
+00:00:30.132 --> 00:00:34.068
+Level · Unlock · Cost ·
+Cooldown · Raid use
+
+u006
+00:00:34.418 --> 00:00:45.470
+5 · Windstep · 5 Air runes · 3 s ·
+Air vent, Thane door, flight start
+
+u007
+00:00:45.820 --> 00:00:54.748
+10 · Double Jump · 10 stamina ·
+none · Infinite double jump, zoops
+
+u008
+00:00:55.098 --> 00:01:02.819
+22 · Hopper · passive ·
+none · Cheaper jumps
+
+u009
+00:01:03.169 --> 00:01:12.898
+32 · Air Dash · stamina · not listed ·
+Soulscourge and necro skips
+
+u010
+00:01:13.248 --> 00:01:21.456
+35 · Breakfall · passive ·
+none · Softer landings
+
+u011
+00:01:21.806 --> 00:01:33.114
+44 · Phase Dash · 20 Air + 10 Astral ·
+45 s · Demon skip, weak-zoop recovery
+
+u012
+00:01:33.464 --> 00:01:43.809
+57 · Recall · 30 Air + 15 Law ·
+75 s · Practice safety net
+
+u013
+00:01:44.159 --> 00:01:48.908
+70 · Reactive Recall · upgrade to Recall ·
+
+u013-2
+00:01:48.908 --> 00:01:55.014
+uses the Recall tether ·
+Fatal falls teleport you back
+
+u014
+00:01:55.364 --> 00:01:58.708
+Values come from the wiki's Agility
+table and spell pages (Agility).
+
+u015
+00:01:59.058 --> 00:02:00.509
+What does Windstep need?
+
+u016
+00:02:01.309 --> 00:02:05.372
+Windstep is the spell that makes you jump
+up to 16 metres and fall more slowly,
+
+u016-2
+00:02:05.372 --> 00:02:09.178
+with a 7-second window to use it after
+casting (Windstep, wiki). It is the
+
+u016-3
+00:02:09.178 --> 00:02:13.035
+first input of Dotxy's flight loop and
+of Sir_Rebral's Thane-door windjump.
+
+u017
+00:02:13.385 --> 00:02:17.938
+The sources give two levels.
+The Agility unlock table lists Agility 5;
+
+u017-2
+00:02:17.938 --> 00:02:22.882
+the Windstep infobox shows level 8,
+carried over from its Runecrafting days.
+
+u018
+00:02:23.232 --> 00:02:27.208
+Jagex moved it in 0.12.1: "Windstep
+is now an Agility skill spell,
+
+u018-2
+00:02:27.208 --> 00:02:31.003
+rather than a Runecrafting skill
+spell." (0.12.1 notes, Steam).
+
+u018-3
+00:02:31.003 --> 00:02:33.774
+Reach Agility 8 and both
+readings are covered.
+
+u019
+00:02:34.124 --> 00:02:37.305
+Leggings of Lightness make Windstep
+cost zero runes (gear post).
+
+u020
+00:02:37.655 --> 00:02:39.455
+What do Double Jump and Hopper add?
+
+u021
+00:02:40.255 --> 00:02:44.751
+Double Jump is a second jump in mid-air,
+up to 4 metres, with no cooldown and the
+
+u021-2
+00:02:44.751 --> 00:02:49.302
+same 10 stamina as a normal jump (Double
+Jump, wiki). Dotxy's infinite double jump
+
+u021-3
+00:02:49.302 --> 00:02:53.687
+chains it after every Jump Attack cancel.
+Hopper at 22 makes each jump cheaper.
+
+u022
+00:02:54.037 --> 00:02:55.326
+What does Air Dash add?
+
+u023
+00:02:56.126 --> 00:02:59.246
+Air Dash is the 10-metre horizontal
+dash you get by pressing evade
+
+u023-2
+00:02:59.246 --> 00:03:02.554
+while airborne (Air Dash, wiki).
+Nanobit counts them in his run notes:
+
+u023-3
+00:03:02.554 --> 00:03:06.099
+"Can do 4 air dash instead of 3 towards
+1st air anima pillar" (7:01, 0:51).
+
+u024
+00:03:06.449 --> 00:03:08.051
+What does Phase Dash add?
+
+u025
+00:03:08.851 --> 00:03:12.996
+Phase Dash grants extra Air Dashes
+while airborne, up to 3 per cast,
+
+u025-2
+00:03:12.996 --> 00:03:17.384
+for 20 Air + 10 Astral runes on a
+45-second cooldown (Phase Dash, wiki).
+
+u026
+00:03:17.734 --> 00:03:20.437
+SamFPlays pairs it with Surge to
+clear the Abyssal Demon (Phase
+
+u026-2
+00:03:20.437 --> 00:03:22.969
+Dash &amp; Surge combo, 0:00).
+Nanobit spends it like a budget:
+
+u026-3
+00:03:22.969 --> 00:03:25.501
+"then you can save the phase
+dash for Kuldra" (7:01, 5:18).
+
+u027
+00:03:25.851 --> 00:03:28.290
+What do Recall and Reactive Recall add?
+
+u028
+00:03:29.090 --> 00:03:32.172
+Recall places a runic marker;
+recast to teleport back.
+
+u028-2
+00:03:32.172 --> 00:03:35.311
+At Agility 70, Reactive Recall
+fires automatically on a
+
+u028-3
+00:03:35.311 --> 00:03:38.679
+fatal fall and consumes the
+tether (Reactive Recall, wiki).
+
+u029
+00:03:39.029 --> 00:03:42.307
+Use it in practice to retry
+a vertical skip at once.
+
+u029-2
+00:03:42.307 --> 00:03:47.412
+The 0.12.1 notes keep Breakfall honest:
+"Fatal falls will still kill you though."
+
+u030
+00:03:47.762 --> 00:03:49.318
+How do you train Agility?
+
+u031
+00:03:50.118 --> 00:03:53.737
+1. Sprint everywhere. The wiki
+lists foot travel, courses,
+
+u031-2
+00:03:53.737 --> 00:03:58.105
+dodging vault traps and dodging enemy
+attacks as XP sources (Agility).
+
+u032
+00:03:58.455 --> 00:04:01.950
+2. Run the agility courses in
+each region as you pass them.
+
+u033
+00:04:02.300 --> 00:04:06.688
+3. Follow the phase order:
+Windstep and Double Jump in Phase 0,
+
+u033-2
+00:04:06.688 --> 00:04:11.007
+Air Dash in Phase 2, Phase Dash
+in Phase 3, Recall in Phase 4,
+
+u033-3
+00:04:11.007 --> 00:04:15.047
+Reactive Recall in Phase 5 of
+the Raid Lab Hardcore route.
+
+u034
+00:04:15.397 --> 00:04:20.033
+Travel on foot pays more as you level.
+The wiki: "Players will gain
+
+u034-2
+00:04:20.033 --> 00:04:25.222
+50/200/400 Agility XP at level 1/48/85,
+passively simply by running on foot
+
+u034-3
+00:04:25.222 --> 00:04:30.412
+across the world." (Agility, wiki).
+The Brynmoor courses open at Agility 1,
+
+u034-4
+00:04:30.412 --> 00:04:34.148
+so the first course is
+available from your first hour.
+
+u035
+00:04:34.498 --> 00:04:38.801
+Fund the runes as you train.
+Windstep and Phase Dash use Air runes
+
+u035-2
+00:04:38.801 --> 00:04:43.170
+(Runecrafting 1) and Phase Dash
+adds Astral runes (Runecrafting 3).
+
+u036
+00:04:43.520 --> 00:04:47.012
+Recall adds Law runes: the wiki
+states "Law runes can be crafted
+
+u036-2
+00:04:47.012 --> 00:04:50.395
+at a rune altar at level 50
+Runecrafting or higher" (Law Rune,
+
+u036-3
+00:04:50.395 --> 00:04:53.342
+wiki), while the Hardcore
+route lists Runecrafting 16.
+
+u037
+00:04:53.692 --> 00:04:57.529
+Check the Law altar level in-game,
+and collect Law runes from Garou
+
+u037-2
+00:04:57.529 --> 00:05:01.424
+Packs (5 to 10 at a 10/100 rate)
+in the meantime (Garou Pack, wiki).
+
+u038
+00:05:01.774 --> 00:05:03.504
+What this means when you run
+
+u039
+00:05:04.304 --> 00:05:09.494
+Hit Agility 44 so Phase Dash is ready for
+the Abyssal Demon and the Kuldra approach.
+
+u040
+00:05:09.844 --> 00:05:14.291
+Count your dashes per gap the way Nanobit
+does, and save Phase Dash for the end.
+
+u041
+00:05:14.641 --> 00:05:19.610
+Practise with Reactive Recall at Agility
+70 so missed vertical skips cost seconds.
+
+u042
+00:05:19.960 --> 00:05:21.051
+Read further
+
+u043
+00:05:21.851 --> 00:05:24.823
+What do you need to speedrun
+the Scorned Wilderness raid?
+
+u044
+00:05:25.173 --> 00:05:27.797
+Which spells and perks do raid skips use?
+
+u045
+00:05:28.147 --> 00:05:30.515
+Dragonwilds movement tech explained
+
+u046
+00:05:30.865 --> 00:05:33.687
+How do you practise the
+Scorned Wilderness speedrun?
+
+u047
+00:05:34.037 --> 00:05:34.814
+Sources
+
+u048
+00:05:35.614 --> 00:05:39.470
+Jagex, 0.12.1: "Windstep is
+now an Agility skill spell,
+
+u048-2
+00:05:39.470 --> 00:05:42.836
+rather than a Runecrafting
+skill spell." (Steam)
+
+u049
+00:05:43.186 --> 00:05:48.933
+Wiki unlock table and spell pages:
+Agility, Windstep, Phase Dash, Recall
+
+u050
+00:05:49.283 --> 00:05:55.007
+Wiki: "Players will gain 50/200/400
+Agility XP at level 1/48/85,
+
+u050-2
+00:05:55.007 --> 00:06:00.730
+passively simply by running on
+foot across the world." (Agility)
+
+u051
+00:06:01.080 --> 00:06:03.704
+Wiki: "Law runes can be
+crafted at a rune altar
+
+u051-2
+00:06:03.704 --> 00:06:06.328
+at level 50 Runecrafting
+or higher." (Law Rune)
+
+u052
+00:06:06.678 --> 00:06:11.345
+Nanobit: "Can do 4 air dash instead of 3
+towards 1st air anima pillar" (7:01, 0:51)
+
+u053
+00:06:11.695 --> 00:06:15.267
+Nanobit: "Sometimes this zoop is
+strong enough to only need 1 dash,
+
+u053-2
+00:06:15.267 --> 00:06:18.359
+then you can save the phase
+dash for Kuldra." (7:01, 5:18)
+
+u054
+00:06:18.709 --> 00:06:21.606
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u054-2
+00:06:21.606 --> 00:06:25.514
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u054-3
+00:06:25.514 --> 00:06:30.702
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u055
+00:06:31.052 --> 00:06:32.097
+Key takeaways
+
+u056
+00:06:32.897 --> 00:06:36.995
+Agility 44 unlocks every movement
+tool the raid route uses.
+
+u057
+00:06:37.345 --> 00:06:40.863
+Windstep sits at Agility
+5 on the unlock table and
+
+u057-2
+00:06:40.863 --> 00:06:44.311
+level 8 on its infobox,
+so Agility 8 covers both.
+
+u058
+00:06:44.661 --> 00:06:49.514
+Agility 70 Reactive Recall turns fatal
+falls in practice into a teleport back.
+
+u059
+00:06:49.864 --> 00:06:51.292
+Dr. Thomas Ager
+
+u060
+00:06:51.642 --> 00:06:53.697
+May this writing benefit all beings.
+
+u061
+00:06:54.047 --> 00:06:57.802
+Next in the series: Which spells
+and perks do raid skips use?
+
+u061-2
+00:06:57.802 --> 00:07:01.988
+The whole guide can be read, heard
+and watched on the Raid Lab site.

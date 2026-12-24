@@ -2,12 +2,12 @@
 (-: Read-Along Video (-:
 
     (: Original Prompt (:
-        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+        > Please Make public the speedrunning guide as video, articles, audio, etc
     :) End Original Prompt :) thank you
 
     (: Task (:
-        Make one video for each of the 34 posts, in which the words being read are on screen in the V1CT0R10U5 look while the narration plays.
-        You write publish/src/guide/video.clj and publish/test/guide/video_test.clj. Running bb guide:video writes v1ct0r10u5/video/SLUG.mp4, v1ct0r10u5/video/SLUG.jpg as its poster, and the :mp4 and :poster entries of publish/build/media.edn for each post. You write no other file.
+        Make one video for each of the 34 posts, in which the words being read are on screen in the look of the edition while the narration plays.
+        You write publish/src/guide/video.clj and publish/test/guide/video_test.clj. Running bb guide:video writes speedrunning-guide/video/SLUG.mp4, speedrunning-guide/video/SLUG.jpg as its poster, and the :mp4 and :poster entries of publish/build/media.edn for each post. You write no other file.
     :) End Task :) Many blessings
 
     (: Required Reading (:
@@ -15,8 +15,8 @@
     :) End Required Reading :) Warm thanks
 
     (: Requirements (:
-        A slide is one HTML page of 1280 by 720, written to publish/build/slides, drawn with the colours and the two type families of the brand file, on the paper colour with the stone colour for words, aquamarine for the one line that marks progress and ruby for a single emphasis.
-        Every slide carries the name V1CT0R10U5, the series and the post's title small at the top, and how far through the post it is. A heading utterance is a slide with the heading large. A paragraph utterance shows its :show words large enough to read on a phone held upright, at least 40 pixels tall. A table utterance shows the whole table with the row being read marked. A quotation shows who said it. The first slide is the title with the author, the last names the next post and the site.
+        A slide is one HTML page of 1280 by 720, written to publish/build/slides, drawn with the colours and the two type families of the brand file, on the paper colour with the ink colour for words, the accent for the one line that marks progress and the mark for a single emphasis.
+        Every slide carries the name of the site, the series and the post's title small at the top, and how far through the post it is. A heading utterance is a slide with the heading large. A paragraph utterance shows its :show words large enough to read on a phone held upright, at least 40 pixels tall. A table utterance shows the whole table with the row being read marked. A quotation shows who said it. The first slide is the title with the author, the last names the next post and the site.
         Each slide is drawn by Chromium from the command line, as the contract gives it, or by the browser the environment variable GUIDE_BROWSER names, such as Edge on Ganesha. A slide whose HTML has the same hash as before is not drawn again. Several are drawn at once.
         The video shows each slide from the :start of its utterance to the :start of the next. It is H.264, yuv420p, 1280 by 720, 5 frames a second with a key frame every 10 seconds, tuned for still images, with the post's narration as AAC, mono, 32 kbit/s, and the moov atom at the front so it starts playing before it has all arrived.
         The poster is the title slide as a JPEG under 80 KB.

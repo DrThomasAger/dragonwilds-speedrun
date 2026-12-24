@@ -1,37 +1,14 @@
-;; The style of the site of V1CT0R10U5, as modular pieces with names.
-;; Every value is original to this folder. Pages are recomposed from these pieces only.
-;; Colours are the stone, aquamarine and ruby of the V1CT0R10U5 brand as the folder's INHERITANCE file names them.
-{:brand "V1CT0R10U5"
- :source "INHERITANCE.md, entry of 2026-11-04 and the stone-aquamarine-ruby brand entry"
- :colours
- {:stone      {:hex "#3b3a36" :use "page text and rules"}
-  :stone-soft {:hex "#6b6a63" :use "secondary text"}
-  :paper      {:hex "#f5f2ea" :use "page background"}
-  :card       {:hex "#fffdf7" :use "card background"}
-  :aquamarine {:hex "#1f9a8c" :use "links and the one primary action"}
-  :ruby       {:hex "#9e1b32" :use "a single emphasis per page"}
-  :line       {:hex "#d9d4c7" :use "rules between sections"}}
- :type
- {:family-display "Georgia, 'Times New Roman', serif"
-  :family-text    "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-  :scale          {:xs "0.8rem" :sm "0.92rem" :base "1rem" :lg "1.25rem" :xl "1.6rem" :display "2.1rem"}
-  :leading        {:text 1.6 :display 1.15}
-  :kerning        {:display "-0.01em" :text "0"}}
- :spacing {:s1 "4px" :s2 "8px" :s3 "16px" :s4 "24px" :s5 "32px" :s6 "48px"}
- :layout {:gutter "16px" :max-width "44rem" :breakpoint-narrow "400px"}
- :components
- {:page-header {:parts [:title :lede] :use "top of every page"}
-  :heading     {:parts [:text] :levels [1 2 3] :use "section titles, one h1 per page"}
-  :paragraph   {:parts [:text] :use "body text"}
-  :card        {:parts [:heading :paragraph :link] :use "a post or a rule in a list"}
-  :button      {:parts [:label :href] :style :aquamarine-solid :use "the one action of a page"}
-  :link        {:parts [:label :href] :style :aquamarine-underline :use "every link in text"}
-  :rule-list   {:parts [:card] :use "the rules of the freebie, each with its source"}
-  :footer      {:parts [:text :link] :use "bottom of every page, with a link to the index"}
-  :chart-bars  {:parts [:svg] :use "a bar chart of counts, drawn in SVG"}}
- :pages
- {:index    {:pieces [:page-header :paragraph :button :card :footer]}
-  :freebie  {:pieces [:page-header :heading :rule-list :footer]}
-  :post     {:pieces [:page-header :paragraph :heading :footer]}}
- ;; One piece added by a program on 22 December 2026, the sign-up form of the first page.
- :sign-up-form-of-the-first-page {:what "One section at the end of the first page, with a heading, a form, a label, a field for an email address, a button and one sentence that says no provider is connected yet.", :added-by "modules\\give_each_first_page_its_sign_up_form.clj on 22 December 2026", :classes ["sign-up" "sign-up-form" "sign-up-note"], :colours "The field and the button take the colour of the text around them and have no background of their own, in the light and in the dark colour scheme.", :html "<section class=\"sign-up\" id=\"sign-up\" aria-labelledby=\"sign-up-title\">\n<h2 id=\"sign-up-title\">Join the mailing list</h2>\n<form class=\"sign-up-form\" action=\"#\" method=\"post\" onsubmit=\"return false\">\n<label for=\"sign-up-email\">Your email address</label>\n<input id=\"sign-up-email\" type=\"email\" name=\"email\" autocomplete=\"email\" required>\n<button type=\"submit\">Join the mailing list</button>\n</form>\n<p class=\"sign-up-note\">No mailing list provider is connected to this page yet, so the form sends nothing.</p>\n</section>\n", :css ".sign-up { margin: 2rem 0 0; padding: 1rem 0 0; border-top: 1px solid currentColor; }\n.sign-up h2 { margin: 0 0 .5rem; }\n.sign-up-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; margin: 0; }\n.sign-up-form label { flex: 1 1 100%; }\n.sign-up-form input { flex: 1 1 12rem; min-width: 0; max-width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; padding: .5rem .6rem; }\n.sign-up-form button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; padding: .5rem .9rem; cursor: pointer; }\n.sign-up-note { font-size: .9em; margin: .5rem 0 0; }\n"}}
+;; The look of the guide on the Raid Lab site for what is drawn as a picture, the slides of the
+;; videos and the cover. The colours are the dark scheme of brand.css beside this file, which are
+;; the Raid Lab's own in css/app.css.
+{:brand   "Raid Lab"
+ :scheme  "dark"
+ :colours {:ink      {:hex "#eee7d8" :use "the words"}
+           :ink-soft {:hex "#b3aa97" :use "the words around them"}
+           :paper    {:hex "#0d0c0b" :use "what is behind the words"}
+           :card     {:hex "#1a1815" :use "the row being read"}
+           :accent   {:hex "#e8813a" :use "links, the one button of a page and the line that grows"}
+           :mark     {:hex "#e2bb4f" :use "one emphasis on a slide"}
+           :line     {:hex "#3d372e" :use "rules between things"}}
+ :type    {:family-display "Georgia, 'Times New Roman', serif"
+           :family-text    "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"}}

@@ -1,0 +1,526 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:04.132
+What did patch 1.0.1.2
+change for raid speedruns?
+
+u001-2
+00:00:04.132 --> 00:00:08.011
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:08.361 --> 00:00:13.888
+Patch 1.0.1.2 is the 23 October 2026
+Dragonwilds hotfix whose raid line reads,
+
+u002-2
+00:00:13.888 --> 00:00:19.415
+in full, "Additional fixes for Kuldra
+Skips." It is the current patch for raid
+
+u002-3
+00:00:19.415 --> 00:00:24.801
+speedruns, and the patch every route
+post in this series is checked against.
+
+u003
+00:00:25.151 --> 00:00:29.158
+Jagex lists one raid line, and the
+community mapped the rest by testing.
+
+u003-2
+00:00:29.158 --> 00:00:32.999
+This post collects what they found,
+with the source for each finding.
+
+u004
+00:00:33.349 --> 00:00:36.217
+What closed in 1.0.1.2?
+
+u005
+00:00:37.017 --> 00:00:40.369
+1. The Windstep climb
+up the blocks to Kuldra.
+
+u005-2
+00:00:40.369 --> 00:00:45.762
+Nanobit states it at the top of his
+7:01 description: "Windstepping up the
+
+u005-3
+00:00:45.762 --> 00:00:51.227
+blocks to Kuldra no longer works as of
+1.0.1.2/1.0.1.3." (7:01 description)
+
+u006
+00:00:51.577 --> 00:00:54.726
+2. TexasPete's rock near Kuldra.
+Commenters on the 6:50 report
+
+u006-2
+00:00:54.726 --> 00:00:57.672
+it the same week: "the new
+update made the rock a phantom.
+
+u006-3
+00:00:57.672 --> 00:01:00.110
+Can't land on it anymore."
+(comment on the 6:50)
+
+u007
+00:01:00.460 --> 00:01:06.376
+Both closures sit in the Sanctum,
+the split where TexasPete spent
+
+u007-2
+00:01:06.376 --> 00:01:12.930
+119.38 s and Nanobit 116.15 s.
+That is exactly where the new tech lands.
+
+u008
+00:01:13.280 --> 00:01:14.591
+What replaced them?
+
+u009
+00:01:15.391 --> 00:01:19.002
+Flight. Dotxy posted a Sanctum route
+the same day the patch shipped:
+
+u010
+00:01:19.352 --> 00:01:23.751
+"Heyo, here's a new way to get
+through Kuldra's Sanctum quick
+
+u010-2
+00:01:23.751 --> 00:01:28.222
+in the Runescape Dragonwilds
+1.0.1.2 hotfix!" (Sanctum flight)
+
+u011
+00:01:28.572 --> 00:01:30.894
+The loop, in Dotxy's own steps:
+
+u012
+00:01:31.244 --> 00:01:32.417
+1. Windstep
+
+u013
+00:01:32.767 --> 00:01:34.264
+2. Jump Attack
+
+u014
+00:01:34.614 --> 00:01:36.867
+3. Q (Spell Ring)
+
+u015
+00:01:37.217 --> 00:01:39.550
+4. Any targeted AoE spell
+
+u016
+00:01:39.900 --> 00:01:42.826
+5. Esc (closes the Spell Ring)
+
+u017
+00:01:43.176 --> 00:01:44.116
+6. Jump
+
+u018
+00:01:44.466 --> 00:01:48.873
+"Repeat steps 2-6 as needed!" Learn it
+in What is the infinite double jump?
+
+u018-2
+00:01:48.873 --> 00:01:52.222
+and route it in How do you
+fly through Kuldra's Sanctum?.
+
+u019
+00:01:52.572 --> 00:01:55.741
+What still works on 1.0.1.2?
+
+u020
+00:01:56.541 --> 00:02:01.301
+Skip · Status on 1.0.1.2 · Evidence
+
+u021
+00:02:01.651 --> 00:02:08.566
+Kuldra fight skip · Works ·
+FastTipsGaming shows it "after the latest
+
+u021-2
+00:02:08.566 --> 00:02:16.083
+1.0.1 patch" on 27 Oct (video) and in
+a full unedited run on 2 Nov (video).
+
+u022
+00:02:16.433 --> 00:02:19.887
+Sanctum flight · Works · Dotxy:
+
+u022-2
+00:02:19.887 --> 00:02:26.684
+"This works mostly everywhere,
+happy flying friends" (video).
+
+u023
+00:02:27.034 --> 00:02:31.913
+Infinite jump on console ·
+Works · IINo1goodII:
+
+u023-2
+00:02:31.913 --> 00:02:37.831
+"I've been doing this consistently
+on console." (comment)
+
+u024
+00:02:38.181 --> 00:02:42.404
+Keep hole (elemental
+puzzle skip) · Works ·
+
+u024-2
+00:02:42.404 --> 00:02:49.770
+FastTipsGaming's 2 Nov run takes the
+same hole and push-through as Nanobit,
+
+u024-3
+00:02:49.770 --> 00:02:54.877
+98.6 s door to door at
+tutorial pace (Keep at 6:25).
+
+u025
+00:02:55.227 --> 00:03:02.279
+Stronghold launch without the Thane kill ·
+New, test it · FastTipsGaming climbs
+
+u025-2
+00:03:02.279 --> 00:03:09.420
+the rocks left of the air door, Windsteps
+and glides into the forest: about 51.9
+
+u025-3
+00:03:09.420 --> 00:03:16.740
+s from the portal, against 63.1 s for the
+Thane kill in the 7:01 (launch at 4:41).
+
+u026
+00:03:17.090 --> 00:03:24.250
+Splits 1 to 3 (Vines, Fragments,
+Stronghold) · Works · FastTipsGaming's
+
+u026-2
+00:03:24.250 --> 00:03:30.906
+full unedited run on 2 Nov plays
+every split on the current build.
+
+u027
+00:03:31.256 --> 00:03:32.649
+Is there a faster lead?
+
+u028
+00:03:33.449 --> 00:03:37.523
+IINo1goodII posted
+"Kuldra skipped in 4 mins
+
+u028-2
+00:03:37.523 --> 00:03:41.320
+40 seconds" on 28 October, after 1.0.1.2:
+
+u029
+00:03:41.670 --> 00:03:46.185
+"Sub 4 mins is possible. I'm confident
+someone could do it in around 3
+
+u029-2
+00:03:46.185 --> 00:03:50.958
+minutes flat. Not showing full clip
+or methods used.. sorry guys." (video)
+
+u030
+00:03:51.308 --> 00:03:55.175
+In a comment he outlines the method:
+"I launched myself skipping the 3rd
+
+u030-2
+00:03:55.175 --> 00:03:59.204
+checkpoint and some of the parkour area.
+Used the plunge mech to bypass the
+
+u030-3
+00:03:59.204 --> 00:04:03.232
+rocks on the fight itself since they
+are patched. Surge dashed the bridge."
+
+u031
+00:04:03.582 --> 00:04:07.502
+The run sits off speedrun.com and
+its timing method is unstated,
+
+u031-2
+00:04:07.502 --> 00:04:12.034
+so treat it as a direction to explore:
+a launch past the third checkpoint,
+
+u031-3
+00:04:12.034 --> 00:04:14.913
+plunge past the rocks,
+Surge across the bridge.
+
+u031-4
+00:04:14.913 --> 00:04:19.139
+Ask in the RSDW Speedrunning Discord,
+which Nanobit names as the hub.
+
+u032
+00:04:19.489 --> 00:04:21.196
+What should you re-test today?
+
+u033
+00:04:21.996 --> 00:04:26.575
+1. The Stronghold launch. Copy
+FastTipsGaming's climb left of the air
+
+u033-2
+00:04:26.575 --> 00:04:31.418
+door three times. It is the newest
+save on the route and ties TexasPete's
+
+u033-3
+00:04:31.418 --> 00:04:35.997
+patched climb (51.7 s). Keep
+Sir_Rebral's Thane kill as the fallback.
+
+u034
+00:04:36.347 --> 00:04:38.581
+2. Back-to-back attempts.
+On repeat runs the
+
+u034-2
+00:04:38.581 --> 00:04:41.119
+Commander teleport can
+drop you through the floor.
+
+u035
+00:04:41.469 --> 00:04:45.854
+Bazilleos: "Happens every time you repeat
+final boss. Commander teleports you to the
+
+u035-2
+00:04:45.854 --> 00:04:50.029
+next platform and in doing so you spawn
+in middle of the ground and fall down to
+
+u035-3
+00:04:50.029 --> 00:04:54.414
+the death" (video). Plan resets in How do
+you reset for back-to-back raid attempts?.
+
+u036
+00:04:54.764 --> 00:05:00.889
+3. Your patch number. Confirm the title
+screen reads 1.0.1.2 before every session.
+
+u036-2
+00:05:00.889 --> 00:05:04.998
+1.0.1.3 is referenced by
+Nanobit and by NRS NEO (video)
+
+u036-3
+00:05:04.998 --> 00:05:08.882
+with no Steam post, so it
+is likely a silent hotfix.
+
+u037
+00:05:09.232 --> 00:05:10.962
+What this means when you run
+
+u038
+00:05:11.762 --> 00:05:17.497
+Route the Sanctum with flight; the block
+climb and the rock are closed on 1.0.1.2.
+
+u039
+00:05:17.847 --> 00:05:22.154
+Keep the Kuldra fight skip in the route;
+it is confirmed twice after the patch.
+
+u040
+00:05:22.504 --> 00:05:27.996
+Route the Keep hole; FastTipsGaming's 2
+Nov run shows it working after the patch.
+
+u041
+00:05:28.346 --> 00:05:29.437
+Read further
+
+u042
+00:05:30.237 --> 00:05:33.871
+What did each patch do to the
+Scorned Wilderness speedrun route?
+
+u043
+00:05:34.221 --> 00:05:36.334
+How do you fly through Kuldra's Sanctum?
+
+u044
+00:05:36.684 --> 00:05:38.867
+How do you skip the Cataclysm Keep puzzle?
+
+u045
+00:05:39.217 --> 00:05:41.423
+What are the speedrun.com Raid rules?
+
+u046
+00:05:41.773 --> 00:05:42.550
+Sources
+
+u047
+00:05:43.350 --> 00:05:46.556
+Jagex, 1.0.1.2: "Additional
+fixes for Kuldra Skips."
+
+u047-2
+00:05:46.556 --> 00:05:49.946
+and "Fixed an issue where
+the Dragon Scimitar would not
+
+u047-3
+00:05:49.946 --> 00:05:53.707
+allow users to Jump Attack in
+certain circumstances." (Steam)
+
+u048
+00:05:54.057 --> 00:05:57.815
+Nanobit: "Windstepping up the
+blocks to Kuldra no longer
+
+u048-2
+00:05:57.815 --> 00:06:01.304
+works as of 1.0.1.2/1.0.1.3.
+You can still get up to
+
+u048-3
+00:06:01.304 --> 00:06:04.726
+that area via just flying
+lmao." (7:01 description)
+
+u049
+00:06:05.076 --> 00:06:07.328
+Keimbho: "the new update
+made the rock a phantom.
+
+u049-2
+00:06:07.328 --> 00:06:09.534
+Can't land on it anymore."
+(comment on the 6:50)
+
+u050
+00:06:09.884 --> 00:06:14.243
+Dotxy: "Repeat steps 2-6 as needed!
+This works mostly everywhere,
+
+u050-2
+00:06:14.243 --> 00:06:16.792
+happy flying friends" (Sanctum flight)
+
+u051
+00:06:17.142 --> 00:06:21.278
+FastTipsGaming: "how to skip the Kuldra
+boss fight after the latest 1.0.1
+
+u051-2
+00:06:21.278 --> 00:06:25.583
+patch" (fight skip); "my full unedited
+Kuldra raid and boss skip" (full run)
+
+u052
+00:06:25.933 --> 00:06:28.713
+IINo1goodII: "Sub 4 mins
+is possible." (4:40 video);
+
+u052-2
+00:06:28.713 --> 00:06:31.761
+"I've been doing this consistently
+on console." (comment)
+
+u053
+00:06:32.111 --> 00:06:38.171
+FastTipsGaming, full run: Keep hole
+at 6:25, Stronghold launch at 4:41;
+
+u053-2
+00:06:38.171 --> 00:06:43.036
+timings from the frame-timed
+run path in docs/runpath.md.
+
+u054
+00:06:43.386 --> 00:06:46.721
+Bazilleos: "Commander teleports you
+to the next platform and in doing
+
+u054-2
+00:06:46.721 --> 00:06:50.201
+so you spawn in middle of the ground
+and fall down to the death" (video)
+
+u055
+00:06:50.551 --> 00:06:53.448
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u055-2
+00:06:53.448 --> 00:06:57.356
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u055-3
+00:06:57.356 --> 00:07:02.544
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u056
+00:07:02.894 --> 00:07:03.939
+Key takeaways
+
+u057
+00:07:04.739 --> 00:07:08.143
+Patch 1.0.1.2 closed the
+Windstep climb up the
+
+u057-2
+00:07:08.143 --> 00:07:11.844
+blocks to Kuldra and the
+rock TexasPete landed on.
+
+u058
+00:07:12.194 --> 00:07:15.956
+Dotxy's flight loop replaced the block
+climb on the day the patch shipped.
+
+u059
+00:07:16.306 --> 00:07:19.672
+The Kuldra fight skip and
+the Keep hole both appear in
+
+u059-2
+00:07:19.672 --> 00:07:23.225
+FastTipsGaming's full run of
+2 November, after the patch.
+
+u060
+00:07:23.575 --> 00:07:25.003
+Dr. Thomas Ager
+
+u061
+00:07:25.353 --> 00:07:27.408
+May this writing benefit all beings.
+
+u062
+00:07:27.758 --> 00:07:32.037
+Next in the series: What are the
+speedrun.com Raid rules for the Scorned
+
+u062-2
+00:07:32.037 --> 00:07:36.791
+Wilderness? The whole guide can be read,
+heard and watched on the Raid Lab site.

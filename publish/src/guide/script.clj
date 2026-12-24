@@ -29,14 +29,17 @@
 
   How :say differs from :show:
     a run time is read the way runners say it, 6:50 six fifty, 6:50.000 six fifty,
-      7:01.97 seven oh one point nine seven, 0:51.70 fifty-one point seven seconds
+      7:01.97 seven oh one point nine seven, 0:51.70 fifty-one point seven seconds,
+      1:03.10 one minute three point one seconds, 0:00 the start
     a version is read group by group, 1.0.1.2 one point oh point one point two
     a number is written out in words, a date as the day of its month, s after a number as
       seconds, and a sign as its word: percent, about, times, to, and, plus, minus, equals,
       slash, dot
     a parenthesis that holds only a link is left out, since it points at a source; every
       other link is read as its words
-    any other parenthesis is the pause a voice makes for it, written as commas
+    any other parenthesis is the pause a voice makes for it, written as commas, and in the
+      name of a column no pause at all, Time (s) time in seconds
+    a cell that is only the link to a place in a video is said with at, 0:07 at seven seconds
     a word of publish/lexicon.edn is said the way the lexicon gives it
     a sentence opens with a capital, also where the post opens it with a number or with a
       name in small letters, since a voice reads on past a full stop before a small letter
@@ -159,13 +162,21 @@
 (defn- time-words
   "A run time or a place in a video, the way runners say it. Zeros that end the part after
   the point are not said, so 6:50.000 is six fifty. A time under a minute is said in
-  seconds, and a whole number of minutes in minutes."
+  seconds, a whole number of minutes in minutes, and 0:00 is the start of a video. A split
+  such as 1:03.10 is said with its minute, since one oh three point one beside another split
+  in seconds is heard as more than a hundred of them."
   [hours minutes seconds fraction]
   (let [fraction (str/replace (str fraction) #"0+$" "")
         point    (when (seq fraction) (str " point " (digit-words fraction)))]
     (cond
       hours
       (str (cardinal hours) " " (two-digits minutes) " " (two-digits seconds) point)
+
+      (and (zero? minutes) (zero? seconds) (nil? point))
+      "the start"
+
+      (and (= 1 minutes) (< seconds 10) point)
+      (str "one minute " (cardinal seconds) point " seconds")
 
       (zero? minutes)
       (str (cardinal seconds) point (if (and (= 1 seconds) (nil? point)) " second" " seconds"))
@@ -615,12 +626,12 @@
 
 (defn- merged
   "Runs that stand side by side and are of one class, as one run. Empty runs go, and an
-  aside stays a run of its own."
+  aside stays a run of its own, and so does a run that is said with other words."
   [runs]
   (reduce (fn [out {:keys [s class] :as run}]
             (cond
               (= "" s)                                               out
-              (and (not= :aside class) (= class (:class (peek out)))) (update-in out [(dec (count out)) :s] str s)
+              (and (not (#{:aside :said} class)) (= class (:class (peek out)))) (update-in out [(dec (count out)) :s] str s)
               :else                                                  (conj out run)))
           []
           runs))
@@ -741,6 +752,7 @@
           (when (< a b)
             (case class
               :aside nil
+              :said  (.append source (:as (first runs)))
               :code  (.append source (hold! held (say-code (subs s (- a at) (- b at)) lexicon where)))
               (.append source
                        (reduce (fn [words [step-from step-to n]]
@@ -948,6 +960,30 @@
       (when (re-find #"\)[.]?$" (:show quote-line))
         (last (:asides quote-line)))))
 
+(defn- column-name
+  "The name of a column, said without a pause inside it, since a pause between two names is
+  what tells them apart. Time (s) is said Time in seconds and Dotxy (PS5) is said Dotxy PS five."
+  [line]
+  (update line :runs
+          (fn [runs]
+            (vec (mapcat (fn [{:keys [s class] :as run}]
+                           (if (= :words class)
+                             (for [piece (re-seq #"\s*\(s\)|[()]|(?:(?!\s*\(s\))[^()])+" s)]
+                               (cond (str/ends-with? piece "(s)") {:s piece :class :said :as " in seconds"}
+                                     (#{"(" ")"} piece)           {:s piece :class :said :as ""}
+                                     :else                        {:s piece :class :words}))
+                             [run]))
+                         runs)))))
+
+(defn- place-in-a-video
+  "A cell that is only the link to a time, 0:07, is the place where a clip starts and is said
+  at seven seconds, so it is not heard as a length. Any other cell is left as it is."
+  [line]
+  (let [[{:keys [s class]} & more] (:runs line)]
+    (if (and (= :link class) (empty? more) (re-matches #"(?:\d+:)?\d{1,2}:\d\d" s))
+      (assoc line :runs [{:s s :class :said :as (str "at " s)}])
+      line)))
+
 (defn- row-line
   "One row of a table as the sentence a voice reads, which names each column before its
   value. An empty cell is passed over. The line knows where each cell lies in it, under
@@ -1057,11 +1093,11 @@
                    (range) (:items block)))
 
       :table
-      (let [header (mapv cell (:header block))]
+      (let [header (mapv (comp column-name cell) (:header block))]
         (into (mapv #(merge base %) (table-spoken (columns-line header) false lexicon where))
               (mapcat (fn [i row]
                         (map #(merge base {:row i} %)
-                             (table-spoken (row-line header (mapv cell row)) true lexicon where)))
+                             (table-spoken (row-line header (mapv (comp place-in-a-video cell) row)) true lexicon where)))
                       (range) (:rows block))))
 
       (stop where (str "a block of kind " (pr-str (:kind block)) ", which the posts do not hold and this stage has no way to read aloud")))))
@@ -1145,9 +1181,9 @@
     held))
 
 (defn lexicon
-  "The lexicon of the guide, publish/lexicon.edn."
+  "The lexicon of the guide, publish/lexicon.edn, with the words of the edition."
   []
-  (read-lexicon *lexicon-file*))
+  (merge (read-lexicon *lexicon-file*) (:says common/edition)))
 
 ;; ---------------------------------------------------------------------------------------
 ;; The whole series

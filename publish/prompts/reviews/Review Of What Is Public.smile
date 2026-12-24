@@ -2,7 +2,7 @@
 (-: Review Of What Is Public (-:
 
     (: Original Prompt (:
-        > Please Make public the speedrunning guide as video, articles, audio, etc on V1CT0R10U5 website all setup
+        > Please Make public the speedrunning guide as video, articles, audio, etc
     :) End Original Prompt :) thank you
 
     (: Task (:
@@ -10,8 +10,8 @@
     :) End Task :) Many blessings
 
     (: Process (:
-        In /home/user/dragonwilds-speedrun, list every file the branch claude/public-guide adds or changes against main, with git diff and git status, and read the text files among them. In /home/user/mailing-list-site-v1ct0r10u5 do the same for claude/dragonwilds-guide.
-        Look for an email address, a password or anything that reads as one, a token or key, a location on a drive of a personal computer, a name of a private repository or of something inside it, the name of a person who is not a public creator credited by the posts, and personal details of the author beyond the name the posts already carry.
+        List every file the branch adds or changes against main, with git diff and git status, and read the text files among them, the names of the files and the words of the commits included.
+        Look for an email address, a password or anything that reads as one, a token or key, a location on a drive of a personal computer, one of the names in the file GUIDE_NEVER names, a name of a private repository or of something inside it, the name of a person who is not a public creator credited by the posts, and personal details of the author beyond the name the posts already carry.
         Fetch the model card of the voice publish/voice.edn names and compare the licence it states, word for word, with what voice.edn and the site say, and say whether that licence allows a public guide to carry the speech.
         Check that no audio or video file has a recording made by another creator, by reading how the files are made in publish/src/guide and by looking at frames of three videos.
         Check that every quotation of a creator in six posts keeps its link, and that the pages load nothing from another site, by reading the HTML and by watching the requests of three pages in Chromium.

@@ -2,7 +2,7 @@
   "Feature 3 of the public guide, the Narration Audio.
 
   Speaks the script of each post, publish/build/script/SLUG.edn, and writes
-    v1ct0r10u5/audio/SLUG.mp3      the narration of the post
+    speedrunning-guide/audio/SLUG.mp3      the narration of the post
     publish/build/timing/SLUG.edn  {:slug :voice :duration :utterances}, each utterance with
                                    its :id and its :start and :end in seconds inside the MP3
     publish/build/media.edn        the :mp3 entry of the post, {:path :bytes :seconds}

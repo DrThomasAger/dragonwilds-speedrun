@@ -11,8 +11,7 @@
 ;; rules of guide.script leave it, inside a sentence, gave the sentence to the espeak-ng
 ;; phonemizer that every piper voice speaks through (piper-tts 1.9.2, British English) and
 ;; read the sounds that came back.
-{"V1CT0R10U5"  "Victorious"     ; the name of the site, which the rules can only spell: V one CT zero R ten U five
- "IINo1goodII" "No one good"    ; eeno one good Roman two
+{"IINo1goodII" "Double I No One Good" ; eeno one good Roman two, and No one good alone is heard as nobody
  "Jagex"       "Jaggex"         ; jay-jex, where the studio says jag-ex
  "AoE"         "A-O-E"          ; ow ee
  "aoe"         "A-O-E"          ; ay-o

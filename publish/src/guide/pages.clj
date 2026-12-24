@@ -2,11 +2,11 @@
   "Feature 6 of the public guide, the Article Pages.
 
   Writes the public pages of the guide: index.html, SLUG/index.html for each post of the
-  manifest, and brand.css, a copy of publish/brand/brand.css. guide.css is written by hand,
-  lies in v1ct0r10u5 beside the pages and adds what the brand file lacks.
+  manifest, and copies of the two style files, brand.css of the edition and guide.css, which
+  lies in publish and adds what the brand file lacks.
 
-  A page is made of the pieces the V1CT0R10U5 site is made of: page-header, lede, card,
-  button and footer. A post's page has the way back to the index, the title, the excerpt,
+  A page is made of a few pieces of the brand file: page-header, lede, card, button and
+  footer. A post's page has the way back to the index, the title, the excerpt,
   a section named Listen and a section named Watch for the files publish/build/media.edn
   names, the article, the transcript, the previous and the next post, and a footer. Before
   any audio or video exists a page has the article alone, and the stage is run again when
@@ -18,18 +18,13 @@
 
   Inside the public folder every address is relative and names its file, SLUG/index.html,
   so the folder works from any address, also from a server that answers only for files and
-  from a drive. Full addresses come from :base-url and stand in the canonical link and in
-  the og and twitter tags.
-
-  Two options follow bb guide:pages. --out FOLDER writes the pages and the two style files
-  into another folder. --media-base ADDRESS writes the address of every file that stays in
-  the guide's own folder, the audio, the video, the poster, the captions and the two feeds,
-  as that full address and the file's place after it, for a copy of the pages on another
-  site.
+  from a drive. Full addresses come from :base-url and stand in the canonical link, in the
+  og and twitter tags and in what guide.feeds adds to the head. While the edition has no
+  :base-url the pages have none of these and name no feed.
 
   A page is written again when anything it is made from has changed: this file,
-  guide.common, its post, its neighbours, its media, its transcript, the voice, the options
-  and its head. A page whose bytes on disk are no longer the bytes this stage wrote is
+  guide.common, its post, its neighbours, its media, its transcript, the voice and its
+  head. A page whose bytes on disk are no longer the bytes this stage wrote is
   written again too. The page of a post the manifest no longer has is taken away. A file
   that lies where a page goes and that this stage never wrote stops the run before
   anything is written, so a folder named by mistake keeps its own first page.
@@ -55,8 +50,8 @@
   [*file* (str (fs/path (fs/parent *file*) "common.clj"))])
 
 (def guide-css
-  "guide.css as it is written by hand, in the public folder of the repository."
-  (common/in-root "v1ct0r10u5" (common/public-rel :guide-css)))
+  "guide.css as it is written by hand."
+  (common/in-root "publish" (common/public-rel :guide-css)))
 
 (def generator
   "What every page says made it. A page that says so and belongs to no post is taken away."
@@ -221,33 +216,19 @@
 ;; ---------------------------------------------------------------------------------------
 ;; Addresses as a page writes them
 
-(defn kept-address
-  "The address, as a page writes it, of a file that stays in the guide's own public folder:
-  audio/SLUG.mp3, video/SLUG.mp4, video/SLUG.vtt, video/SLUG.jpg, feed.xml and podcast.xml.
-  It is relative on the guide, and in a copy made with --media-base it is that full address
-  with the file's place after it."
+(defn file-address
+  "The relative address of a file of the public folder, as this page writes it."
   [page rel]
-  (if-let [base (:media-base page)]
-    (str base rel)
-    (str (:root page) rel)))
+  (str (:root page) rel))
 
 (defn- page-link
   "The relative address of a post's page, as this page writes it."
   [page slug]
-  (str (:root page) (common/public-rel :page slug)))
+  (file-address page (common/public-rel :page slug)))
 
 (defn- index-link
   [page]
-  (str (:root page) (common/public-rel :index)))
-
-(defn- lab-link
-  "The address of the Raid Lab app, one folder above the guide. A copy on another site
-  names it in full, as the folder above the address its media stays at."
-  [page]
-  (if-let [base (:media-base page)]
-    (let [above (str (.resolve (java.net.URI. base) ".."))]
-      (if (str/includes? above "..") base above))
-    "../index.html"))
+  (file-address page (common/public-rel :index)))
 
 ;; ---------------------------------------------------------------------------------------
 ;; The head
@@ -269,8 +250,7 @@
     :post         on a post's page, the post of the manifest
     :media        on a post's page what media.edn has for it, on the index all of media.edn
     :posts :pillars  on the index, the posts without their blocks and the pillars
-  (kept-address page \"feed.xml\") is the address of a file that stays in the guide's own
-  folder, relative here and full in a copy made with --media-base.
+  (file-address page \"feed.xml\") is the address of a file of the public folder.
 
   guide.feeds gives the links to the two feeds and the structured data of the page, under
   the name head-lines. It is looked up when a head is built, since guide.feeds itself reads
@@ -292,7 +272,7 @@
      (named "generator" generator)
      ;; The brand has no picture for the tab of a browser. Told so, a browser asks for no favicon.ico.
      "<link rel=\"icon\" href=\"data:,\">"
-     (str "<link rel=\"canonical\" href=\"" (att address) "\">")
+     (when address (str "<link rel=\"canonical\" href=\"" (att address) "\">"))
      (str "<meta name=\"theme-color\" media=\"(prefers-color-scheme: light)\" content=\"" (att (:light theme)) "\">")
      (str "<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"" (att (:dark theme)) "\">")
      (property "og:type" (if (= :post kind) "article" "website"))
@@ -300,13 +280,13 @@
      (property "og:locale" (str/replace (:language site) "-" "_"))
      (property "og:title" headline)
      (property "og:description" description)
-     (property "og:url" address)
+     (when address (property "og:url" address))
      (when image (property "og:image" image))
      (named "twitter:card" (if (and image (= :post kind)) "summary_large_image" "summary"))
      (named "twitter:title" headline)
      (named "twitter:description" description)
      (when image (named "twitter:image" image))
-     ((requiring-resolve 'guide.feeds/head-lines) page)
+     (when address ((requiring-resolve 'guide.feeds/head-lines) page))
      (str "<link rel=\"stylesheet\" href=\"" root (common/public-rel :brand-css) "\">")
      (str "<link rel=\"stylesheet\" href=\"" root (common/public-rel :guide-css) "\">")
      "</head>"
@@ -356,7 +336,7 @@
 (defn- listen-section
   [page]
   (when-let [{:keys [path bytes seconds]} (get-in page [:media :mp3])]
-    (let [address (att (kept-address page path))]
+    (let [address (att (file-address page path))]
       (lines "<section class=\"card player\" id=\"listen\" aria-labelledby=\"listen-title\">"
              "<h2 id=\"listen-title\">Listen</h2>"
              (str "<audio controls preload=\"none\" src=\"" address "\" aria-label=\""
@@ -375,14 +355,12 @@
           captions (get-in page [:media :vtt :path])]
       (lines "<section class=\"card player\" id=\"watch\" aria-labelledby=\"watch-title\">"
              "<h2 id=\"watch-title\">Watch</h2>"
-             (str "<video controls preload=\"none\" playsinline"
-                  (when (and captions (:media-base page)) " crossorigin=\"anonymous\"")
-                  " src=\"" (att (kept-address page path)) "\""
-                  (when poster (str " poster=\"" (att (kept-address page poster)) "\""))
+             (str "<video controls preload=\"none\" playsinline src=\"" (att (file-address page path)) "\""
+                  (when poster (str " poster=\"" (att (file-address page poster)) "\""))
                   " width=\"" (or width 1280) "\" height=\"" (or height 720) "\""
                   " aria-label=\"" (att (str "Read-along video of " (get-in page [:post :title]))) "\">")
              (when captions
-               (str "<track kind=\"captions\" src=\"" (att (kept-address page captions)) "\" srclang=\""
+               (str "<track kind=\"captions\" src=\"" (att (file-address page captions)) "\" srclang=\""
                     (att (get-in page [:site :language])) "\" label=\"English captions\">"))
              "</video>"
              (str "<p class=\"player-note\">A read-along video"
@@ -402,13 +380,13 @@
     (let [file   (moved-by-the-transcript page)
           timed? (and file (some :start (mapcat :utterances groups)))
           moment (fn [start]
-                   (str "<a href=\"" (att (str (kept-address page file) "#t=" (seconds-text start)))
+                   (str "<a href=\"" (att (str (file-address page file) "#t=" (seconds-text start)))
                         "\" data-t=\"" (seconds-text start) "\" aria-label=\"Play from " (clock start) "\">"
                         (clock start) "</a> "))]
       (lines "<details class=\"card transcript\" id=\"transcript\">"
              "<summary><h2>Transcript</h2></summary>"
              (str "<p class=\"player-note\">The words as the narration reads them."
-                  (when timed? " Press a time to play from there.")
+                  (when timed? " Press a time to play from there, and press the time of the line being read to pause.")
                   "</p>")
              (for [{:keys [utterances]} groups]
                (lines "<div class=\"said\">"
@@ -421,20 +399,41 @@
              "</details>"))))
 
 (def ^:private seek-script
-  "The one script a page may run. A time of the transcript moves the video there, or the
-  narration where no video is, and plays it."
+  "The one script a page may run. One player is heard at a time. A time of the transcript moves
+  the player that is playing there, or the video, or the narration where no video is, and plays
+  it. The line that is being read is marked, and its time pauses it."
   (lines "<script>"
-         "document.addEventListener(\"click\", function (event) {"
-         "  var line = event.target.closest ? event.target.closest(\"a[data-t]\") : null;"
-         "  var player = document.querySelector(\"video\") || document.querySelector(\"audio\");"
-         "  if (!line || !player) return;"
-         "  event.preventDefault();"
-         "  var seconds = Number(line.getAttribute(\"data-t\"));"
-         "  var move = function () { player.currentTime = seconds; };"
-         "  if (player.readyState > 0) move(); else player.addEventListener(\"loadedmetadata\", move, { once: true });"
-         "  var playing = player.play();"
-         "  if (playing && playing.catch) playing.catch(function () {});"
-         "});"
+         "(function () {"
+         "  var all = function (what) { return Array.prototype.slice.call(document.querySelectorAll(what)); };"
+         "  var players = all(\"video, audio\"), times = all(\"a[data-t]\"), read = null;"
+         "  var at = function (line) { return Number(line.getAttribute(\"data-t\")); };"
+         "  var mark = function (line) {"
+         "    if (line === read) return;"
+         "    if (read) { read.removeAttribute(\"aria-current\"); read.setAttribute(\"aria-label\", \"Play from \" + read.textContent); }"
+         "    read = line;"
+         "    if (read) { read.setAttribute(\"aria-current\", \"true\"); read.setAttribute(\"aria-label\", \"Pause at \" + read.textContent); }"
+         "  };"
+         "  players.forEach(function (player) {"
+         "    player.addEventListener(\"play\", function () {"
+         "      players.forEach(function (other) { if (other !== player) other.pause(); });"
+         "    });"
+         "    player.addEventListener(\"timeupdate\", function () {"
+         "      if (!player.paused) mark(times.filter(function (line) { return at(line) <= player.currentTime + 0.05; }).pop() || null);"
+         "    });"
+         "    player.addEventListener(\"pause\", function () { if (players.every(function (one) { return one.paused; })) mark(null); });"
+         "  });"
+         "  document.addEventListener(\"click\", function (event) {"
+         "    var line = event.target.closest ? event.target.closest(\"a[data-t]\") : null;"
+         "    var player = players.filter(function (one) { return !one.paused; })[0] || document.querySelector(\"video\") || players[0];"
+         "    if (!line || !player) return;"
+         "    event.preventDefault();"
+         "    if (line === read) { player.pause(); return; }"
+         "    var move = function () { player.currentTime = at(line); };"
+         "    if (player.readyState > 0) move(); else player.addEventListener(\"loadedmetadata\", move, { once: true });"
+         "    var playing = player.play();"
+         "    if (playing && playing.catch) playing.catch(function () {});"
+         "  });"
+         "})();"
          "</script>"))
 
 (defn- runs-the-script?
@@ -461,10 +460,11 @@
     (lines "<footer>"
            (str "<p>Written by " (esc (:author site)) ".</p>")
            (when voice (str "<p>" (esc voice) "</p>"))
-           (if (= :post kind)
-             (str "<p><a href=\"" (att (str (:repository site) "/blob/main/" (:source post)))
-                  "\">The source of this post on GitHub</a></p>")
-             (str "<p><a href=\"" (att (:repository site)) "\">The source of the series on GitHub</a></p>"))
+           (when-let [repository (:repository site)]
+             (if (= :post kind)
+               (str "<p><a href=\"" (att (str repository "/blob/main/" (:source post)))
+                    "\">The source of this post on GitHub</a></p>")
+               (str "<p><a href=\"" (att repository) "\">The source of the series on GitHub</a></p>")))
            (when (= :post kind)
              (str "<p><a href=\"" (att (index-link page)) "\">Back to the index</a></p>"))
            "</footer>")))
@@ -517,7 +517,11 @@
         watched (keep #(get-in media [(:slug %) :mp4 :seconds]) posts)]
     (lines "<body>"
            "<header class=\"page-header\">"
-           (str "<p class=\"kicker\">" (esc (:name site)) "</p>")
+           (str "<p class=\"kicker\">"
+                (if-let [href (get-in site [:app :href])]
+                  (str "<a href=\"" (att href) "\">" (esc (:name site)) "</a>")
+                  (esc (:name site)))
+                "</p>")
            (str "<h1>" (esc (:series site)) "</h1>")
            (str "<p class=\"lede\">The " (esc (:series site)) " series, read, heard and watched: "
                 (counted (count posts) "post") " by " (esc (:author site)) ".</p>")
@@ -528,7 +532,8 @@
            "<h2>Three ways in</h2>"
            "<ul class=\"ways\">"
            "<li><strong>Read</strong> each post as an article on its own page.</li>"
-           (str "<li><strong>Listen</strong> to each post as narration, on its page or in a podcast app."
+           (str "<li><strong>Listen</strong> to each post as narration, on its page"
+                (when (:base-url site) " or in a podcast app") "."
                 (when (seq heard)
                   (str " " (counted (count heard) "narration") ", " (hours-and-minutes (reduce + heard)) " in all."))
                 "</li>")
@@ -539,13 +544,14 @@
            "</ul>"
            (str "<p><a class=\"button\" href=\"" (att (page-link page (:hub site))) "\">Start here</a></p>")
            "</section>"
-           "<section class=\"card\">"
-           "<h2>Feeds</h2>"
-           (str "<p>The article feed is <a href=\"" (att (kept-address page (common/public-rel :feed))) "\">"
-                (common/public-rel :feed) "</a> and the podcast feed is <a href=\""
-                (att (kept-address page (common/public-rel :podcast))) "\">" (common/public-rel :podcast)
-                "</a>. Give either address to a feed reader or a podcast app.</p>")
-           "</section>"
+           (when (:base-url site)
+             ["<section class=\"card\">"
+              "<h2>Feeds</h2>"
+              (str "<p>The article feed is <a href=\"" (att (file-address page (common/public-rel :feed))) "\">"
+                   (common/public-rel :feed) "</a> and the podcast feed is <a href=\""
+                   (att (file-address page (common/public-rel :podcast))) "\">" (common/public-rel :podcast)
+                   "</a>. Give either address to a feed reader or a podcast app.</p>")
+              "</section>"])
            (for [pillar pillars
                  :let   [in-pillar (filter #(= (:id pillar) (:pillar %)) posts)]
                  :when  (seq in-pillar)]
@@ -556,11 +562,12 @@
                     (map #(post-card page %) in-pillar)
                     "</ol>"
                     "</section>"))
-           "<section class=\"card\">"
-           "<h2>The Raid Lab</h2>"
-           "<p>Race your runs against the 6:50 and the 7:01 on one clock, loop every skip in this series and track your consistency.</p>"
-           (str "<p><a href=\"" (att (lab-link page)) "\">Open the Raid Lab</a></p>")
-           "</section>"
+           (when-let [{:keys [title words link href]} (:app site)]
+             ["<section class=\"card\">"
+              (str "<h2>" (esc title) "</h2>")
+              (str "<p>" (esc words) "</p>")
+              (str "<p><a href=\"" (att href) "\">" (esc link) "</a></p>")
+              "</section>"])
            "</main>"
            (footer page)
            "</body>"
@@ -582,11 +589,10 @@
   "What every page of one run has."
   [manifest opts]
   (let [opts (settled opts)]
-    {:site       (:site manifest)
-     :media-base (:media-base opts)
-     :theme      (:theme opts)
-     :voice      (:voice opts)
-     :total      (count (:posts manifest))}))
+    {:site  (:site manifest)
+     :theme (:theme opts)
+     :voice (:voice opts)
+     :total (count (:posts manifest))}))
 
 (defn page-of-index
   "Everything the index is made from, as the one map head and the body read."
@@ -602,7 +608,7 @@
             :headline    (str (:series site) ", the Dragonwilds raid speedrunning guide")
             :description (:description site)
             :address     (:base-url site)
-            :image       (when (fs/exists? (common/public-path (common/public-rel :cover)))
+            :image       (when (and (:base-url site) (fs/exists? (common/public-path (common/public-rel :cover))))
                            (common/address site (common/public-rel :cover)))})))
 
 (defn page-of-post
@@ -631,8 +637,8 @@
             :title           (str (:meta-title post) " | " (:name site))
             :headline        (:title post)
             :description     (:meta-description post)
-            :address         (common/page-address site slug)
-            :image           (when-let [poster (get-in entry [:poster :path])]
+            :address         (when (:base-url site) (common/page-address site slug))
+            :image           (when-let [poster (and (:base-url site) (get-in entry [:poster :path]))]
                                (common/address site poster))})))
 
 (defn page-text
@@ -643,14 +649,6 @@
 
 ;; ---------------------------------------------------------------------------------------
 ;; The stage
-
-(defn- memory
-  "The name under which a run remembers what it wrote: pages for the guide's own folder, and
-  for another folder pages with a short hash of that folder after it."
-  [out]
-  (if (= out (str (fs/normalize (fs/absolutize common/*public-dir*))))
-    :pages
-    (keyword (str "pages-" (subs (common/hash-of out) 0 12)))))
 
 (def ^:private made-here
   "The line by which a page says that this stage made it."
@@ -667,31 +665,31 @@
 (defn- stop-at-a-page-of-another-hand
   "Ends the run before anything is written when a file lies where a page goes and this stage
   never wrote it: nothing is remembered for it and it does not say bb guide:pages made it.
-  A folder named with --out is then the folder of something else, such as the first page of
-  another site."
-  [out stage pages]
+  The :public-files of the edition is then the folder of something else, such as the first
+  page of another site."
+  [out pages]
   (doseq [page pages
           :let [{:keys [rel k]} (place-of page)
                 file            (str (fs/path out rel))]]
     (when (and (fs/exists? file)
-               (common/unchanged? stage k nil)
+               (common/unchanged? :pages k nil)
                (not (str/includes? (str (common/read-text file)) made-here)))
       (stop (str file " is there and bb guide:pages did not write it. The pages of the guide go to a folder of their own.")))))
 
 (defn- write-page!
   "Writes one page, or leaves it alone when what it is made from has the hash of the last
   run and the file still has the bytes that run wrote."
-  [out stage code page]
+  [out code page]
   (let [{:keys [rel k slug]} (place-of page)
         file  (str (fs/path out rel))
         top   (head page)
         read  (common/hash-of [code page top])
         facts {:file rel :slug slug :audio (boolean (get-in page [:media :mp3])) :video (boolean (get-in page [:media :mp4]))
                :transcript (when (seq (:transcript page)) (:transcript-from page))}]
-    (if (common/unchanged? stage k {:read read :wrote (common/file-hash file)})
+    (if (common/unchanged? :pages k {:read read :wrote (common/file-hash file)})
       (assoc facts :did :kept :bytes (fs/size file))
       (let [wrote (common/write-text! file (page-text page))]
-        (common/remember! stage k {:read read :wrote (common/file-hash file)})
+        (common/remember! :pages k {:read read :wrote (common/file-hash file)})
         (assoc facts :did (if wrote :written :same) :bytes (fs/size file))))))
 
 (defn- write-styles!
@@ -699,7 +697,7 @@
   (let [brand (or (common/read-text common/brand-css)
                   (stop "publish/brand/brand.css is not there, and every page links its copy."))
         guide (or (common/read-text guide-css)
-                  (stop "v1ct0r10u5/guide.css is not there, and every page links it."))]
+                  (stop "publish/guide.css is not there, and every page links its copy."))]
     {(common/public-rel :brand-css) (common/write-text! (str (fs/path out (common/public-rel :brand-css))) brand)
      (common/public-rel :guide-css) (common/write-text! (str (fs/path out (common/public-rel :guide-css))) guide)}))
 
@@ -721,9 +719,8 @@
 
 (defn make!
   "The stage. Writes the index, the page of each post and the two style files, each only
-  when it changed, and returns what it did. opts may have :out, the folder to write to in
-  place of the public folder, :media-base, the full address the media stays at, and for a
-  test :manifest, :media and :voice in place of what the files have."
+  when it changed, and returns what it did. For a test opts may have :manifest, :media and
+  :voice in place of what the files have."
   ([] (make! {}))
   ([opts]
    (let [manifest (or (:manifest opts)
@@ -731,15 +728,14 @@
                            (catch clojure.lang.ExceptionInfo e (stop (ex-message e)))))
          media    (or (:media opts) (common/media))
          opts     (settled opts)
-         out      (str (fs/normalize (fs/absolutize (or (:out opts) common/*public-dir*))))
-         stage    (memory out)
+         out      (str (fs/normalize (fs/absolutize common/*public-dir*)))
          code     (common/hash-of (mapv common/read-text own-files))
          pages    (cons (page-of-index manifest media opts)
                         (map #(page-of-post manifest media opts %) (:posts manifest)))
-         _        (stop-at-a-page-of-another-hand out stage pages)
+         _        (stop-at-a-page-of-another-hand out pages)
          _        (fs/create-dirs out)
          styles   (write-styles! out)
-         done     (mapv #(write-page! out stage code %) pages)]
+         done     (mapv #(write-page! out code %) pages)]
      {:out     out
       :pages   done
       :styles  styles
@@ -782,39 +778,11 @@
       (println (str "pages of posts that are gone, taken away: " (str/join ", " removed))))
     (println (str "folder " (place out)))))
 
-(defn options
-  "The words after bb guide:pages as the options of make!. --out FOLDER and --media-base
-  ADDRESS, each also written with = between the two."
-  [words]
-  (loop [words (seq words), found {}]
-    (if-let [word (first words)]
-      (let [[_ option value] (re-matches #"--(out|media-base)(?:=(.*))?" word)]
-        (cond
-          (nil? option)
-          (stop (str "bb guide:pages takes --out FOLDER and --media-base ADDRESS, and was given " word "."))
-
-          (some? value)
-          (recur (next words) (assoc found (keyword option) value))
-
-          (next words)
-          (recur (nnext words) (assoc found (keyword option) (second words)))
-
-          :else
-          (stop (str "--" option " has nothing after it."))))
-      (let [{:keys [out media-base]} found]
-        (when (and (contains? found :out) (str/blank? out))
-          (stop "--out names no folder."))
-        (when (and (contains? found :media-base) (not (re-matches #"https?://[^\s/]+(/\S*)?" (str media-base))))
-          (stop (str "--media-base is " (pr-str media-base) ", which is no full web address such as https://example.org/guide/.")))
-        (cond-> {}
-          out        (assoc :out (str (fs/normalize (fs/absolutize out))))
-          media-base (assoc :media-base (if (str/ends-with? media-base "/") media-base (str media-base "/"))))))))
-
 (defn -main
   "bb guide:pages."
-  [& words]
+  [& _]
   (try
-    (report (make! (options words)))
+    (report (make!))
     (catch clojure.lang.ExceptionInfo e
       (if (:stop (ex-data e))
         (do (binding [*out* *err*] (println (ex-message e)))

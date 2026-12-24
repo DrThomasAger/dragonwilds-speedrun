@@ -29,17 +29,13 @@
                   :task (stage "pages")}
   guide:feeds    {:doc "Guide 7: write the feeds, the sitemap and the cover"
                   :task (stage "feeds")}
-  guide:place    {:doc "Guide 8: put the guide on the Raid Lab site and into the V1CT0R10U5 site"
-                  :task (stage "place")}
-  guide:check    {:doc "Guide 9: check every file and every page"
+  guide:check    {:doc "Guide 8: check every file and every page"
                   :task (stage "check")}
-  guide:uploads  {:doc "Guide 10: write the upload plan of each video"
-                  :task (stage "uploads")}
   guide:test     {:doc "Guide: run every test namespace, or the ones named after the task"
                   :task (stage "common")}
   guide          {:doc "Guide: make all of it again from the posts, from manifest to check"
                   :task (doseq [stage-name ["manifest" "script" "speech" "captions" "video"
-                                            "feeds" "pages" "place" "check"]]
+                                            "feeds" "pages" "check"]]
                           (println (str "bb guide:" stage-name))
                           (let [bb   (.orElse (.command (.info (java.lang.ProcessHandle/current))) "bb")
                                 exit (:exit (apply shell {:continue true} bb (str "guide:" stage-name)

@@ -2,7 +2,7 @@
   "Feature 1 of the public guide, the Guide Manifest.
 
   Reads the posts of content/blog/posts into publish/build/manifest.edn, which every later
-  stage reads, and writes v1ct0r10u5/manifest.json, the public form without the blocks.
+  stage reads, and writes speedrunning-guide/manifest.json, the public form without the blocks.
 
   The front matter is read with clj-yaml. The Markdown is read by the small reader below,
   written for exactly the constructs the posts use. These are the constructs it knows.
@@ -40,18 +40,17 @@
 
   From the front matter the manifest takes title, slug, excerpt, tags, meta_title,
   meta_description, pillar, series_order, prev and next, and the author for the site.
-  feature_image_alt, canonical and status belong to the Ghost import and stay there."
+  feature_image_alt, canonical and status belong to the Ghost import and stay there, and the
+  posts of an edition of its own need not have them."
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
             [clj-yaml.core :as yaml]
             [clojure.string :as str]
             [guide.common :as common]))
 
-(def site-name "V1CT0R10U5")
+(def site-name (:name common/edition))
 (def series "Beat 6:50")
 (def language "en-GB")
-(def default-base-url "https://drthomasager.github.io/dragonwilds-speedrun/v1ct0r10u5/")
-(def repository "https://github.com/DrThomasAger/dragonwilds-speedrun")
 
 (def ^:private reader-files
   "The two files whose text decides how a post is read. A post is read again when it or
@@ -65,9 +64,12 @@
                   (assoc where :stop true))))
 
 (defn- relative
-  "A file as its location inside the repository, with forward slashes."
+  "A file as its location inside the repository, with forward slashes. A post is named by the
+  file it is in content/blog/posts, also where an edition has a posts folder of its own."
   [file]
-  (str (fs/unixify (fs/relativize common/root (fs/absolutize file)))))
+  (if (fs/starts-with? (fs/absolutize file) common/posts-dir)
+    (str "content/blog/posts/" (fs/file-name file))
+    (str (fs/unixify (fs/relativize common/root (fs/absolutize file))))))
 
 ;; ---------------------------------------------------------------------------------------
 ;; The marks inside one line
@@ -483,8 +485,12 @@
   (reduce + (map (comp count-words :text) (remove #(or (:nav %) (:waiting %)) blocks))))
 
 (def ^:private front-matter-keys
-  #{:title :slug :excerpt :tags :author :meta_title :meta_description :feature_image_alt
-    :canonical :pillar :series_order :prev :next :status})
+  "What the front matter of every post has."
+  #{:title :slug :excerpt :tags :author :meta_title :meta_description :pillar :series_order :prev :next})
+
+(def ^:private front-matter-of-the-blog
+  "What a post may have besides, for the Ghost import alone."
+  #{:feature_image_alt :canonical :status})
 
 (defn- slug-of
   "A neighbour named in the front matter, /slug/, as its slug, and nil for none."
@@ -500,7 +506,7 @@
                      (stop where (str "front matter that is not YAML: " (first (str/split-lines (str (ex-message e))))))))
         _     (when-not (map? given) (stop where "front matter that is not a list of keys and values"))
         given (into {} given)
-        extra (remove front-matter-keys (keys given))
+        extra (remove (into front-matter-of-the-blog front-matter-keys) (keys given))
         gone  (remove (set (keys given)) front-matter-keys)]
     (when (seq extra)
       (stop where (str "front matter with a key this reader does not know: " (str/join ", " (map name extra)))))
@@ -517,6 +523,16 @@
       (stop where (str "the front matter's series_order is " (pr-str (:series_order given)) " where it is a whole number")))
     given))
 
+(defn without
+  "A line of a post without the sentences the edition leaves out, which are the ones that offer
+  what its site does not have."
+  ([line] (without line (:without common/edition)))
+  ([line sentences]
+   (reduce (fn [line sentence]
+             (-> line (str/replace (str " " sentence) "") (str/replace sentence "")))
+           line
+           sentences)))
+
 (defn read-post
   "One post file as the manifest holds it, with its blocks. Its :source is the file's place
   inside the repository."
@@ -530,7 +546,7 @@
         _      (when-not (and (= "---" (first lines)) close)
                  (stop where "a post opens with front matter between two lines of three hyphens"))
         given  (front-matter where (str/join "\n" (subvec lines 1 close)))
-        blocks (read-blocks source (map-indexed (fn [i line] [(+ close 2 i) line]) (subvec lines (inc close))))]
+        blocks (read-blocks source (map-indexed (fn [i line] [(+ close 2 i) (without line)]) (subvec lines (inc close))))]
     {:n                (parse-long number)
      :slug             (:slug given)
      :title            (:title given)
@@ -614,13 +630,14 @@
 ;; The whole series
 
 (defn base-url
-  "The base address of the public guide, always ending with a slash. It is the address the
-  contract gives unless the environment variable GUIDE_BASE_URL gives another."
+  "The base address of the public guide, always ending with a slash, or nil while the site
+  has no address. It is the one the edition gives unless the environment variable
+  GUIDE_BASE_URL gives another."
   ([] (base-url (System/getenv "GUIDE_BASE_URL")))
   ([given]
-   (let [url (if (str/blank? given) default-base-url (str/trim given))]
+   (when-let [url (if (str/blank? given) (:base-url common/edition) (str/trim given))]
      (when-not (re-matches #"https?://[^\s/]+(/\S*)?" url)
-       (stop nil (str "The environment variable GUIDE_BASE_URL holds " (pr-str given) ", which is no full web address such as " default-base-url)))
+       (stop nil (str "The base address is " (pr-str url) ", which is no full web address such as https://example.org/guide/")))
      (if (str/ends-with? url "/") url (str url "/")))))
 
 (defn- links
@@ -675,14 +692,16 @@
     (when (empty? posts)
       (stop {:file "content/blog/posts"} "no post was found"))
     (check-series posts pillars index)
-    {:site    {:name        site-name
-               :series      series
-               :base-url    base
-               :author      (:author (first posts))
-               :language    language
-               :description (:excerpt (first posts))
-               :hub         (:slug (first posts))
-               :repository  repository}
+    {:site    (into {} (remove (comp nil? val))
+                    {:name        site-name
+                     :series      series
+                     :base-url    base
+                     :author      (:author (first posts))
+                     :language    language
+                     :description (:excerpt (first posts))
+                     :hub         (:slug (first posts))
+                     :repository  (:repository common/edition)
+                     :app         (:app common/edition)})
      :pillars pillars
      :posts   (mapv #(dissoc % :author) posts)}))
 
@@ -700,14 +719,15 @@
             (base-url)))
 
 (defn public-form
-  "The manifest as the public sees it in v1ct0r10u5/manifest.json: the site, the pillars and
+  "The manifest as the public sees it in speedrunning-guide/manifest.json: the site, the pillars and
   for each post its number, slug, title, excerpt, pillar and words, without the blocks."
   [manifest]
   (let [{:keys [site pillars posts]} manifest]
     (array-map
-     "site"    (array-map "name" (:name site) "series" (:series site) "baseUrl" (:base-url site)
-                          "author" (:author site) "language" (:language site)
-                          "description" (:description site) "hub" (:hub site) "repository" (:repository site))
+     "site"    (into (array-map) (remove (comp nil? val))
+                     (array-map "name" (:name site) "series" (:series site) "baseUrl" (:base-url site)
+                                "author" (:author site) "language" (:language site)
+                                "description" (:description site) "hub" (:hub site) "repository" (:repository site)))
      "pillars" (mapv #(array-map "id" (:id %) "title" (:title %) "description" (:description %)) pillars)
      "posts"   (mapv #(array-map "n" (:n %) "slug" (:slug %) "title" (:title %) "excerpt" (:excerpt %)
                                  "pillar" (:pillar %) "words" (:words %))
@@ -748,10 +768,10 @@
 
 (defn make!
   "The stage. Reads the posts, each one afresh only when it or the reader has changed since
-  the last run, writes publish/build/manifest.edn and v1ct0r10u5/manifest.json, and returns
+  the last run, writes publish/build/manifest.edn and speedrunning-guide/manifest.json, and returns
   the manifest with what it did."
   []
-  (let [code     (common/hash-of (mapv common/read-text reader-files))
+  (let [code     (common/hash-of [(mapv common/read-text reader-files) (:without common/edition)])
         before   (try (common/read-edn (common/manifest-file)) (catch Exception _ nil))
         held     (into {} (map (juxt :source identity)) (:posts before))
         author   (get-in before [:site :author])
@@ -790,7 +810,7 @@
     (println (str "block kinds: " (str/join ", " (map (fn [[kind n]] (str (name kind) " " n)) kinds))))
     (println (str "inside them: list items " items ", table rows " rows ", bold " (:bold marks) ", italic " (:italic marks)
                   ", links " (:links marks) ", code " (:code marks)))
-    (println (str "base address " (get-in manifest [:site :base-url])))
+    (println (str "base address " (or (get-in manifest [:site :base-url]) "none yet")))
     (println (said (common/manifest-file) (:edn wrote)))
     (println (said (common/public-path (common/public-rel :manifest)) (:json wrote)))))
 

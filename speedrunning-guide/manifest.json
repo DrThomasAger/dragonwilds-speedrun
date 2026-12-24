@@ -1,0 +1,323 @@
+{
+  "site": {
+    "name": "Raid Lab",
+    "series": "Beat 6:50",
+    "baseUrl": "https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/",
+    "author": "Dr. Thomas Ager",
+    "language": "en-GB",
+    "description": "How do you beat the 6:50 Scorned Wilderness record? Get the movement kit, learn the 1.0.1.2 route split by split, and fly the Sanctum. This series teaches every step.",
+    "hub": "how-to-beat-the-6-50-scorned-wilderness-world-record",
+    "repository": "https://github.com/DrThomasAger/dragonwilds-speedrun"
+  },
+  "pillars": [
+    {
+      "id": "beat-650",
+      "title": "Start Here (series hub)",
+      "description": "How do I beat the 6:50 world record?"
+    },
+    {
+      "id": "get-raid-ready",
+      "title": "Get Raid-Ready",
+      "description": "What levels, spells, items and quests do I need, and how do I get each one? Every requirement the route uses, with the level, the cost and how to get it."
+    },
+    {
+      "id": "the-route",
+      "title": "The Route, Split By Split",
+      "description": "What do I do in each of the five splits? The 1.0.1.2 route in the order you play it, one post per skip group, every skip credited to its finder."
+    },
+    {
+      "id": "movement-tech",
+      "title": "Movement Tech",
+      "description": "How do zoops, dive cancels and flight actually work? Each movement primitive defined wiki-style, with the inputs, the finder and the clip."
+    },
+    {
+      "id": "practice",
+      "title": "Practice & Consistency",
+      "description": "How do I make the run happen every attempt? A practice loop that turns a skip you landed once into a skip you land every time."
+    },
+    {
+      "id": "data-and-the-record",
+      "title": "Data & The Record",
+      "description": "Where is the 6:50 won, and what pace do I need? Where every second of the record goes, measured frame by frame, and the pace that beats it."
+    },
+    {
+      "id": "patch-watch",
+      "title": "Patch Watch",
+      "description": "What still works on today's patch, and what are the rules? What each patch did to the route, quoted from Jagex, and the speedrun.com rules that decide what counts."
+    }
+  ],
+  "posts": [
+    {
+      "n": 0,
+      "slug": "how-to-beat-the-6-50-scorned-wilderness-world-record",
+      "title": "How do you beat the 6:50 Scorned Wilderness world record? A route you can run with",
+      "excerpt": "How do you beat the 6:50 Scorned Wilderness record? Get the movement kit, learn the 1.0.1.2 route split by split, and fly the Sanctum. This series teaches every step.",
+      "pillar": "beat-650",
+      "words": 962
+    },
+    {
+      "n": 1,
+      "slug": "what-do-you-need-to-speedrun-the-scorned-wilderness-raid",
+      "title": "What do you need to speedrun the Scorned Wilderness raid?",
+      "excerpt": "What do you need to speedrun the Scorned Wilderness raid? Agility 44, Surge, the Jump Attack perk, a targeted AoE spell, a Fleet-footed Infusion and the Regicide quest gate.",
+      "pillar": "get-raid-ready",
+      "words": 961
+    },
+    {
+      "n": 2,
+      "slug": "how-to-unlock-the-scorned-wilderness-raid",
+      "title": "How do you unlock the Scorned Wilderness raid?",
+      "excerpt": "How do you unlock the Scorned Wilderness raid? Complete Icthlarin's Little Helper, start Regicide, then enter from the north-western Fractured Plains in Ghornfell.",
+      "pillar": "get-raid-ready",
+      "words": 627
+    },
+    {
+      "n": 3,
+      "slug": "agility-unlocks-for-raid-speedruns",
+      "title": "Which Agility levels do you need for raid skips?",
+      "excerpt": "Which Agility levels do you need for raid skips? Agility 44 covers Windstep, Double Jump, Air Dash and Phase Dash; Agility 70 adds Reactive Recall for practice.",
+      "pillar": "get-raid-ready",
+      "words": 965
+    },
+    {
+      "n": 4,
+      "slug": "spells-and-perks-for-raid-skips",
+      "title": "Which spells and perks do raid skips use?",
+      "excerpt": "Which spells and perks do raid skips use? Surge at Magic 11, the Death From Above! Jump Attack at Attack 25 and Magical Mending as the cancel spell, plus Tempest Shield and Enfeeble.",
+      "pillar": "get-raid-ready",
+      "words": 1200
+    },
+    {
+      "n": 5,
+      "slug": "raid-speedrun-gear-and-consumables",
+      "title": "What gear and consumables should you bring to a raid speedrun?",
+      "excerpt": "What gear should you bring to a Scorned Wilderness speedrun? A Fleet-footed Infusion, Strong Tea, your best mace, a 2H mage staff and your best mage armour.",
+      "pillar": "get-raid-ready",
+      "words": 1065
+    },
+    {
+      "n": 6,
+      "slug": "raid-speedrun-setup-checklist",
+      "title": "What should you set up before every raid attempt?",
+      "excerpt": "What should you set up before a raid attempt? Full rest, full hydration, a bed at Rasthin's Rest, ring keybinds, a respawned Air Thane, tested settings and the five-split timer.",
+      "pillar": "get-raid-ready",
+      "words": 1325
+    },
+    {
+      "n": 7,
+      "slug": "scorned-wilderness-speedrun-route",
+      "title": "What is the fastest Scorned Wilderness speedrun route?",
+      "excerpt": "What is the fastest Scorned Wilderness route? It is Nanobit's 7:01 skeleton with Dotxy's Sanctum flight: five splits, every skip credited, timed against the 6:50.",
+      "pillar": "the-route",
+      "words": 1256
+    },
+    {
+      "n": 8,
+      "slug": "dragontail-vines-split-route",
+      "title": "How do you run Dragontail Vines in the Kuldra raid speedrun?",
+      "excerpt": "How do you run Dragontail Vines? Windstep to the first air anima, skip the soulscourge, skip the black dragon, and save every dash the 7:01 leaves on the table.",
+      "pillar": "the-route",
+      "words": 1010
+    },
+    {
+      "n": 9,
+      "slug": "skip-to-fragments-of-ghornfell",
+      "title": "How do you skip to Fragments of Ghornfell?",
+      "excerpt": "How do you skip to Fragments of Ghornfell? Zoop off the rock at the end of Dragontail Vines and skip the whole necromancer area, the skip SectorTSWG found and Sir_Rebral spread.",
+      "pillar": "the-route",
+      "words": 1029
+    },
+    {
+      "n": 10,
+      "slug": "fragments-of-ghornfell-poison-and-abyssal-demon-skip",
+      "title": "How do you skip the poison area and the Abyssal Demon?",
+      "excerpt": "How do you skip the poison area and the Abyssal Demon? Skip the whole poison area with SamFPlays' line, then Surge and Phase Dash past the demon from Nanobit's exact spot.",
+      "pillar": "the-route",
+      "words": 933
+    },
+    {
+      "n": 11,
+      "slug": "shattered-stronghold-garou-thane-skip",
+      "title": "How do you skip the Garou Thane in the Shattered Stronghold?",
+      "excerpt": "How do you skip the Garou Thane? Test FastTipsGaming's no-kill launch over the island first, and keep Sir_Rebral's Thane kill through the gate as the proven fallback.",
+      "pillar": "the-route",
+      "words": 1271
+    },
+    {
+      "n": 12,
+      "slug": "cataclysm-keep-hole-elemental-puzzle-skip",
+      "title": "How do you skip the Cataclysm Keep elemental puzzle?",
+      "excerpt": "How do you skip the Cataclysm Keep puzzle? Drop through the hole in the Keep that IINo1goodII and notmusty1 found, and solve Air, Water, Earth, Fire fast as your backup.",
+      "pillar": "the-route",
+      "words": 1085
+    },
+    {
+      "n": 13,
+      "slug": "kuldras-sanctum-flight-and-fight-skip",
+      "title": "How do you fly through Kuldra's Sanctum and skip the fight?",
+      "excerpt": "How do you get through Kuldra's Sanctum on 1.0.1.2? Fly with Dotxy's chained jump-attack cancels, take the fight skip, and clip through at the ribs. The record's biggest open save.",
+      "pillar": "the-route",
+      "words": 1358
+    },
+    {
+      "n": 14,
+      "slug": "kuldras-heart-where-to-stand",
+      "title": "Where do you stand to kill Kuldra's Heart fast?",
+      "excerpt": "Where do you stand at Kuldra's Heart? Jump straight into the melee safespot the records use, about 45 seconds faster than a mage staff from range, then escape before the cut to black.",
+      "pillar": "the-route",
+      "words": 904
+    },
+    {
+      "n": 15,
+      "slug": "dragonwilds-movement-tech-explained",
+      "title": "What movement tech do you need for the Dragonwilds raid?",
+      "excerpt": "What movement tech do you need for the Scorned Wilderness raid? Five primitives: the zoop, the dive cancel, infinite double jump, Surge plus Phase Dash and the windjump.",
+      "pillar": "movement-tech",
+      "words": 630
+    },
+    {
+      "n": 16,
+      "slug": "what-is-a-zoop",
+      "title": "What is a zoop in the Dragonwilds raid?",
+      "excerpt": "What is a zoop? A zoop is the long launch off an edge that carries you between Scorned Wilderness islands, timed to the single frame where the rock drops away.",
+      "pillar": "movement-tech",
+      "words": 908
+    },
+    {
+      "n": 17,
+      "slug": "dive-cancel-jump-attack-cancel",
+      "title": "How do you cancel a Jump Attack in Dragonwilds?",
+      "excerpt": "How do you cancel a Jump Attack? Cast any targeted AoE spell during the plunge, then cancel the cast. Dotxy's dive cancel gives you full control instantly.",
+      "pillar": "movement-tech",
+      "words": 715
+    },
+    {
+      "n": 18,
+      "slug": "infinite-double-jump-sanctum-flight",
+      "title": "What is the infinite double jump in Dragonwilds?",
+      "excerpt": "What is the infinite double jump? It is Dotxy's flight loop: Windstep once, then Jump Attack, spell ring, AoE spell, Escape, Jump, repeated.",
+      "pillar": "movement-tech",
+      "words": 804
+    },
+    {
+      "n": 19,
+      "slug": "surge-and-phase-dash-combo",
+      "title": "How does the Surge and Phase Dash combo work?",
+      "excerpt": "How does the Surge and Phase Dash combo work? Cast Surge for three long, stamina-free dodges, then chain Phase Dash in the air for extra distance.",
+      "pillar": "movement-tech",
+      "words": 682
+    },
+    {
+      "n": 20,
+      "slug": "windjump-and-rib-clip",
+      "title": "What are the windjump and the rib clip in the Kuldra raid?",
+      "excerpt": "What are the windjump and the rib clip? The windjump is a Windstep jump onto a ledge; the rib clip uses it to drop through the ground at Kuldra's checkpoint.",
+      "pillar": "movement-tech",
+      "words": 745
+    },
+    {
+      "n": 21,
+      "slug": "how-to-practice-the-scorned-wilderness-speedrun",
+      "title": "How do you practise the Scorned Wilderness speedrun?",
+      "excerpt": "How do you practise the Scorned Wilderness speedrun? Drill each skip in isolation, log every make and miss, reset with a full night's sleep, then link skips into full runs.",
+      "pillar": "practice",
+      "words": 865
+    },
+    {
+      "n": 22,
+      "slug": "segment-practice-drills",
+      "title": "Which drills make every raid skip consistent?",
+      "excerpt": "Which drills make every raid skip consistent? One drill per skip, in split order, each looped against its reference clip and logged as made or missed.",
+      "pillar": "practice",
+      "words": 1155
+    },
+    {
+      "n": 23,
+      "slug": "reset-discipline-back-to-back-attempts",
+      "title": "How do you reset cleanly between raid attempts?",
+      "excerpt": "How do you reset cleanly between raid attempts? Sleep through a night so the air Garou Thane respawns, refill rest and infusions, and watch for the Commander teleport drop.",
+      "pillar": "practice",
+      "words": 1025
+    },
+    {
+      "n": 24,
+      "slug": "console-inputs-for-raid-tech",
+      "title": "Which inputs work on console for raid tech?",
+      "excerpt": "Which inputs work on console for raid tech? Put only Windstep and Magical Mending on one spell radial, map them to Triangle plus L1 and L2, slam with R1 and jump with X.",
+      "pillar": "practice",
+      "words": 1053
+    },
+    {
+      "n": 25,
+      "slug": "scorned-wilderness-world-record-data",
+      "title": "Where is the Scorned Wilderness world record won?",
+      "excerpt": "Where is the Scorned Wilderness record won? TexasPete's 6:50 wins the first three splits; Nanobit's 7:01 wins Cataclysm Keep and Kuldra's Sanctum.",
+      "pillar": "data-and-the-record",
+      "words": 698
+    },
+    {
+      "n": 26,
+      "slug": "texaspete-650-vs-nanobit-701-split-by-split",
+      "title": "Where does TexasPete's 6:50 beat Nanobit's 7:01?",
+      "excerpt": "Where does TexasPete's 6:50 beat Nanobit's 7:01? In Vines, Fragments and the Stronghold, by 23.7 seconds. Nanobit wins the Keep and the Sanctum by 11.73.",
+      "pillar": "data-and-the-record",
+      "words": 677
+    },
+    {
+      "n": 27,
+      "slug": "community-sum-of-best-and-target-pace",
+      "title": "What is the community sum of best for the Scorned Wilderness raid?",
+      "excerpt": "What is the community sum of best for the Scorned Wilderness raid? 6:38.27 at split level, built partly on patched strats. The pace that beats 6:50 today is 6:48.10.",
+      "pillar": "data-and-the-record",
+      "words": 758
+    },
+    {
+      "n": 28,
+      "slug": "nanobit-701-time-saves",
+      "title": "What are Nanobit's 27 time saves in the 7:01?",
+      "excerpt": "What are Nanobit's 27 time saves in the 7:01? His pinned comment lists every lost second with a timestamp, worth about 29 seconds in total, led by the heart safespot and the rib clip.",
+      "pillar": "data-and-the-record",
+      "words": 1126
+    },
+    {
+      "n": 29,
+      "slug": "skip-level-optimal-path",
+      "title": "What is the fastest skip-by-skip path through the raid?",
+      "excerpt": "What is the fastest skip-by-skip path through the Scorned Wilderness raid? A 6:52.80 composite of 13 pieces that all still work on 1.0.1.2, and a 6:48.10 pace built on it.",
+      "pillar": "data-and-the-record",
+      "words": 1164
+    },
+    {
+      "n": 30,
+      "slug": "scorned-wilderness-route-simulations",
+      "title": "How fast can the Scorned Wilderness raid be run?",
+      "excerpt": "How fast can the Scorned Wilderness raid be run? 20,000 simulated runs per profile say the safe 1.0.1.2 route lands near 7:21; the record needs the unverified pieces.",
+      "pillar": "data-and-the-record",
+      "words": 878
+    },
+    {
+      "n": 31,
+      "slug": "scorned-wilderness-patch-history",
+      "title": "What did each patch do to the Scorned Wilderness speedrun route?",
+      "excerpt": "What did each patch do to the raid route? Six patches in five weeks closed the old skips, and patch 1.0.1 added the Jump Attack that powers today's flight.",
+      "pillar": "patch-watch",
+      "words": 942
+    },
+    {
+      "n": 32,
+      "slug": "what-patch-1-0-1-2-changed-for-raid-speedruns",
+      "title": "What did patch 1.0.1.2 change for raid speedruns?",
+      "excerpt": "What did patch 1.0.1.2 change for raid speedruns? It closed the Windstep climb to Kuldra and TexasPete's rock, and Dotxy's flight replaced both the same day.",
+      "pillar": "patch-watch",
+      "words": 1008
+    },
+    {
+      "n": 33,
+      "slug": "speedrun-com-raid-rules-explained",
+      "title": "What are the speedrun.com Raid rules for the Scorned Wilderness?",
+      "excerpt": "What are the speedrun.com Raid rules? The timer runs from the first frame the loading icon disappears to the cut to black after Get out now!, with full video and audible game audio.",
+      "pillar": "patch-watch",
+      "words": 857
+    }
+  ]
+}
