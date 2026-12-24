@@ -134,7 +134,8 @@
 (defn- kb-event [line]
   (when-let [m (jline line)]
     (when (and (map? m) (not= "progress" (:kind m)))
-      {:source "kb" :type (str (:source m) "/" (:kind m)) :id (:id m) :text (:title m)})))
+      {:source "kb" :type (str/join "/" (remove nil? [(:source m) (or (:kind m) (:type m))])) :id (:id m)
+       :text (or (:title m) (:text m) (:message m))})))
 
 (defn- twitch-event [file line]
   (when-let [m (jline line)]
@@ -316,6 +317,7 @@ Use the live context below to answer questions about the game, splits and practi
 (defn every [ms f] (future (loop [] (try (f) (catch Exception e (binding [*out* *err*] (println "poll error:" (.getMessage e))))) (Thread/sleep ms) (recur))))
 
 (defn -main []
+  (poll-tails!)   ; mark where every followed file ends before the server answers, so a line written after start is never skipped
   (http/run-server #'handler {:port port :ip "127.0.0.1"})
   (nrepl-server/start-server! {:host "127.0.0.1" :port 1667})
   (reset! mtimes (scan-files))
