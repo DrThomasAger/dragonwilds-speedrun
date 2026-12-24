@@ -53,5 +53,20 @@ Files the bridge already follows are read from their end, so history is never re
 
 ## Open
 
-- The bridge's live tails were run end to end on 2026-12-24 with Babashka in a cloud session. `/api/status` showed `tails`, a line appended to `data/kb/raw/ingest-log.jsonl` reached `GET /api/feed` within a second, `POST /api/feed` reached the feed and `live/feed.jsonl`, `progress` lines stayed out, and `/api/events` opened with its hello message. Two things were changed in `scripts/bridge.clj` from that run. A kb line now takes its text from `title`, `text` or `message` and its type from `kind` or `type`. The bridge now marks where every followed file ends before the server answers, so a line written the moment it starts is delivered. Running it on Hanjo's PC with a real game client and Twitch chat is the step after this.
-- On GitHub's runners YouTube now asks "confirm you're not a bot" on every hourly run, so the CI YouTube step stops after two videos (`last-run.json` of 2026-12-03: 804 tracked, 0 new, 2 bot-blocked). New YouTube transcripts and comments come only from a local run: `node scripts/ingest/run-all.mjs --only=youtube` on the PC.
+- The bridge's live tails were run end to end on 2026-12-24, twice and at the same time, by two cloud sessions with Babashka (one from nixpkgs, `nix build nixpkgs#babashka`). These passed:
+  - `/api/status` listed `tails`.
+  - The kb, twitch, osrs and log sources all delivered lines.
+  - Globs worked in `LAB_OSRS_EVENTS` and `LAB_GAME_FILE`, with `;` between paths.
+  - Files that appeared later were picked up, and a truncated file was read again from its start.
+  - `POST /api/feed` reached the feed and `live/feed.jsonl`.
+  - `progress` lines stayed out.
+  - `/api/events` opened with its hello message.
+  - The Twitch monitor joined the runners' channels over wss.
+
+  Three things were changed in `scripts/bridge.clj` from those runs:
+  - A kb line takes its text from `title`, `text` or `message`, and its type from `kind` or `type`.
+  - The bridge marks where every followed file ends before the server answers.
+  - A half-written last line waits for its newline.
+
+  Not yet run on Hanjo's Windows PC: Claude in the panel (`cmd /c claude`) and the OSRS snapshot from a live game client.
+- On GitHub's runners YouTube blocks the address on every hourly run, with "confirm you're not a bot" or "This content isn't available". The CI YouTube step backs off and stops after two videos, so new transcripts and comments come from a local run: `node scripts/ingest/run-all.mjs --only=youtube` on the PC. Until 2026-12-24 the second message marked 235 live videos unavailable for good. They are retried now (see `scripts/ingest/README.md`).
