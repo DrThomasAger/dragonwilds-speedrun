@@ -1,0 +1,42 @@
+;; The lexicon of the public guide: a written word, and how a voice says it.
+;;
+;; guide.script reads this file. A word is matched whole, with its capitals as written, in
+;; every post. What it is said as holds letters, spaces, hyphens and apostrophes alone, and
+;; goes into :say untouched. :show keeps the word as the post wrote it.
+;;
+;; A word comes in here only when a test shows a voice gets it wrong. Add it on a line of
+;; its own and run bb guide:script, which makes the scripts again.
+;;
+;; Beside each word below is what the test heard without it. The test put the word, as the
+;; rules of guide.script leave it, inside a sentence, gave the sentence to the espeak-ng
+;; phonemizer that every piper voice speaks through (piper-tts 1.9.2, British English) and
+;; read the sounds that came back.
+{"V1CT0R10U5"  "Victorious"     ; the name of the site, which the rules can only spell: V one CT zero R ten U five
+ "IINo1goodII" "No one good"    ; eeno one good Roman two
+ "Jagex"       "Jaggex"         ; jay-jex, where the studio says jag-ex
+ "AoE"         "A-O-E"          ; ow ee
+ "aoe"         "A-O-E"          ; ay-o
+ "Esc"         "Escape"         ; esk, for the key
+ "Est."        "Estimated"      ; E S T, in the heading of a column of estimated seconds
+ "cum"         "cumulative"     ; read as a word, in the heading Time (cum)
+ "OUT"         "out"            ; O U T, in GET OUT NOW!
+ "NEW"         "new"            ; N E W
+ "LOT"         "lot"            ; L O T, in A LOT
+ "END"         "end"            ; E N D
+ "parkour"     "par-koor"       ; parker
+ "Parkour"     "Par-koor"       ; parker
+ "soulscourge" "soul scourge"   ; soul-scow-erj
+ "Soulscourge" "Soul scourge"   ; soul-scow-erj
+ "iframed"     "eye-framed"     ; if-raimd
+ ;; The words below came in when the narration was made. A recogniser, faster-whisper
+ ;; small.en, heard the piper voice en_GB-cori-medium say them, and the phonemizer showed why.
+ "Dragonwilds" "Dragon wilds"                ; dragon-willds, with the i of will, written down as Dragon World's and Dragon and welds
+ "wes7918"     "wess seven nine one eight"   ; wez, written down as where's and wares
+ "ChiefWes"    "Chief Wess"                  ; chief wez, written down as Chief Wares and Sheaf Wears
+ "Sir_Rebral"  "Sir Rebbral"                 ; sir ri-BRAL, written down as every brow and Surabral
+ "zyneater"    "zin eater"                   ; zy-neater, written down as Signee to, where the name is read as zyn and eater
+ "Icthlarin"   "Ikthlarin"                   ; eye-k-thlarin, written down as Iclarin's and Eichfloren's
+ "Regicide"    "Redgicide"                   ; ri-JISS-ide, written down as Rigicide
+ "Fellhollow"  "Fell hollow"                 ; fell-huh-low, written down as Fel-Hello
+ "Skele"       "Skelly"                      ; skeel, written down as Skeel and skill, where the note means a skeleton
+ "Wildnerness" "Wilderness"}                 ; wild-ner-ness, written down as wildness, a slip of the keys in the patch notes

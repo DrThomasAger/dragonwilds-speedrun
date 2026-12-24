@@ -30,7 +30,17 @@
   A page is written again when anything it is made from has changed: this file,
   guide.common, its post, its neighbours, its media, its transcript, the voice, the options
   and its head. A page whose bytes on disk are no longer the bytes this stage wrote is
-  written again too."
+  written again too. The page of a post the manifest no longer has is taken away. A file
+  that lies where a page goes and that this stage never wrote stops the run before
+  anything is written, so a folder named by mistake keeps its own first page.
+
+  The transcript is the script of the post, grouped by block, with the start of each
+  utterance from the timing. guide.captions gives these groups once it is written, under
+  the name transcript; until then they are made here from the two files the contract
+  describes, publish/build/script/SLUG.edn and publish/build/timing/SLUG.edn.
+
+  The contract is publish/Contract.smile and the prompt of this feature is
+  publish/prompts/06 Article Pages.smile."
   (:require [babashka.fs :as fs]
             [clojure.string :as str]
             [guide.common :as common]))
@@ -279,6 +289,8 @@
      (named "description" description)
      (named "author" (:author site))
      (named "generator" generator)
+     ;; The brand has no picture for the tab of a browser. Told so, a browser asks for no favicon.ico.
+     "<link rel=\"icon\" href=\"data:,\">"
      (str "<link rel=\"canonical\" href=\"" (att address) "\">")
      (str "<meta name=\"theme-color\" media=\"(prefers-color-scheme: light)\" content=\"" (att (:light theme)) "\">")
      (str "<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"" (att (:dark theme)) "\">")
@@ -351,7 +363,7 @@
              (str "<p class=\"player-note\">"
                   (when seconds (str (esc (length-of seconds)) " of narration. "))
                   "<a href=\"" address "\" download>Download the MP3</a>"
-                  (when bytes (str ", " (megabytes bytes)))
+                  (when bytes (str " (" (str/replace (megabytes bytes) " " "&nbsp;") ")"))
                   ".</p>")
              "</section>"))))
 
@@ -557,14 +569,23 @@
 ;; ---------------------------------------------------------------------------------------
 ;; A page, from what it is made of to its text
 
+(defn- settled
+  "The options with the theme colour and the credit line of the voice read once, so one run
+  reads the brand file and the voice file once and every page of it has the same."
+  [opts]
+  (assoc opts
+         :theme (or (:theme opts) (theme-colours))
+         :voice (if (contains? opts :voice) (:voice opts) (voice-credit))))
+
 (defn- shared
   "What every page of one run has."
   [manifest opts]
-  {:site       (:site manifest)
-   :media-base (:media-base opts)
-   :theme      (theme-colours)
-   :voice      (if (contains? opts :voice) (:voice opts) (voice-credit))
-   :total      (count (:posts manifest))})
+  (let [opts (settled opts)]
+    {:site       (:site manifest)
+     :media-base (:media-base opts)
+     :theme      (:theme opts)
+     :voice      (:voice opts)
+     :total      (count (:posts manifest))}))
 
 (defn page-of-index
   "Everything the index is made from, as the one map head and the body read."
@@ -630,19 +651,42 @@
     :pages
     (keyword (str "pages-" (subs (common/hash-of out) 0 12)))))
 
+(def ^:private made-here
+  "The line by which a page says that this stage made it."
+  (str "<meta name=\"generator\" content=\"" generator "\">"))
+
+(defn- place-of
+  "Where a page lies in the folder, :rel, and the key it is remembered under, :k."
+  [page]
+  (if (= :index (:kind page))
+    {:rel (common/public-rel :index) :k :index}
+    (let [slug (get-in page [:post :slug])]
+      {:rel (common/public-rel :page slug) :k slug :slug slug})))
+
+(defn- stop-at-a-page-of-another-hand
+  "Ends the run before anything is written when a file lies where a page goes and this stage
+  never wrote it: nothing is remembered for it and it does not say bb guide:pages made it.
+  A folder named with --out is then the folder of something else, such as the first page of
+  another site."
+  [out stage pages]
+  (doseq [page pages
+          :let [{:keys [rel k]} (place-of page)
+                file            (str (fs/path out rel))]]
+    (when (and (fs/exists? file)
+               (common/unchanged? stage k nil)
+               (not (str/includes? (str (common/read-text file)) made-here)))
+      (stop (str file " is there and bb guide:pages did not write it. The pages of the guide go to a folder of their own.")))))
+
 (defn- write-page!
   "Writes one page, or leaves it alone when what it is made from has the hash of the last
   run and the file still has the bytes that run wrote."
   [out stage code page]
-  (let [index? (= :index (:kind page))
-        slug   (get-in page [:post :slug])
-        rel    (if index? (common/public-rel :index) (common/public-rel :page slug))
-        file   (str (fs/path out rel))
-        k      (if index? :index slug)
-        top    (head page)
-        read   (common/hash-of [code page top])
-        facts  {:file rel :slug slug :audio (boolean (get-in page [:media :mp3])) :video (boolean (get-in page [:media :mp4]))
-                :transcript (when (seq (:transcript page)) (:transcript-from page))}]
+  (let [{:keys [rel k slug]} (place-of page)
+        file  (str (fs/path out rel))
+        top   (head page)
+        read  (common/hash-of [code page top])
+        facts {:file rel :slug slug :audio (boolean (get-in page [:media :mp3])) :video (boolean (get-in page [:media :mp4]))
+               :transcript (when (seq (:transcript page)) (:transcript-from page))}]
     (if (common/unchanged? stage k {:read read :wrote (common/file-hash file)})
       (assoc facts :did :kept :bytes (fs/size file))
       (let [wrote (common/write-text! file (page-text page))]
@@ -668,7 +712,7 @@
              :when  (and (fs/directory? folder)
                          (not (contains? slugs slug))
                          (fs/regular-file? page)
-                         (str/includes? (common/read-text page) (str "<meta name=\"generator\" content=\"" generator "\">")))]
+                         (str/includes? (common/read-text page) made-here))]
          (do (fs/delete page)
              (when (empty? (fs/list-dir folder))
                (fs/delete folder))
@@ -685,13 +729,15 @@
                       (try (common/manifest)
                            (catch clojure.lang.ExceptionInfo e (stop (ex-message e)))))
          media    (or (:media opts) (common/media))
+         opts     (settled opts)
          out      (str (fs/normalize (fs/absolutize (or (:out opts) common/*public-dir*))))
          stage    (memory out)
          code     (common/hash-of (mapv common/read-text own-files))
-         _        (fs/create-dirs out)
-         styles   (write-styles! out)
          pages    (cons (page-of-index manifest media opts)
                         (map #(page-of-post manifest media opts %) (:posts manifest)))
+         _        (stop-at-a-page-of-another-hand out stage pages)
+         _        (fs/create-dirs out)
+         styles   (write-styles! out)
          done     (mapv #(write-page! out stage code %) pages)]
      {:out     out
       :pages   done
