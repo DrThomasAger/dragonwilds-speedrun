@@ -1,0 +1,85 @@
+;; The voice of the narration of the public guide.
+;;
+;; guide.speech reads this file when piper speaks, which is every run without GUIDE_TTS_URL.
+;; It fetches the two files under :files into the scratch folder when they are missing and
+;; checks their bytes and their SHA-256. The pages show :credit-line wherever the narration is
+;; offered, and every MP3 and MP4 has it as the comment of its tags.
+;;
+;; The voice was chosen on 24 December 2026 among the British English voices of
+;; https://huggingface.co/rhasspy/piper-voices. A voice qualifies when the licence of its
+;; dataset, as its MODEL_CARD states it, allows the speech to be passed on in a public guide.
+;; :considered keeps each of them with the licence in the words of its card. Four were tried
+;; on the same twelve utterances of the guide, 280 words, and heard by the recogniser
+;; faster-whisper small.en. The number beside each is the words the recogniser wrote
+;; differently from the words said. Each count holds the same few spellings of numbers and
+;; names, such as 650 for six fifty, so only the difference between two voices counts.
+{:voice        "en_GB-cori-medium"
+ :engine       "piper"
+ :language     "en-GB"
+ :speaker      "Cori Samuel"
+ :fetched-from "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/cori/medium"
+ :files        [{:name    "en_GB-cori-medium.onnx"
+                 :address "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/medium/en_GB-cori-medium.onnx"
+                 :bytes   63221984
+                 :sha256  "2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995"}
+                {:name    "en_GB-cori-medium.onnx.json"
+                 :address "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/medium/en_GB-cori-medium.onnx.json"
+                 :bytes   6354
+                 :sha256  "7204f5ead17759278419129290e51ebb414f09f7ac6cd0e567532592956bbbac"}]
+
+ ;; The licence, exactly as the model card states it after the word License.
+ :model-card      "https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD"
+ :licence         "CC BY 4.0 (Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation)"
+ :licence-address "https://creativecommons.org/licenses/by/4.0/"
+ :dataset         "https://www.openslr.org/109/"
+ :about           "The voice of Cori Samuel, a volunteer reader for LibriVox (https://librivox.org), whose public-domain audiobook recordings Hi-Fi TTS is built from (reader 92)."
+
+ ;; The sentence the site shows wherever the narration is offered.
+ :credit-line  "The narration is synthetic speech from the Piper voice en_GB-cori-medium, trained on LibriVox recordings by the volunteer reader Cori Samuel from the Hi-Fi Multi-Speaker English TTS Dataset of NVIDIA Corporation, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). She did not read or endorse this guide."
+
+ ;; What piper is given beside the model. --no-normalize keeps the level the model gives each
+ ;; sentence, where piper would otherwise bring every sentence to full scale by its one
+ ;; highest sample. guide.speech brings the whole post to its loudness afterwards.
+ :options      ["--no-normalize"]
+
+ ;; Words this voice is given in another spelling, matched whole and with their capitals as
+ ;; written. The phonemizer of this voice, espeak-ng en-gb-x-rp, gives each of them the long
+ ;; a of barn, where British English has the short a of bank, and each spelling below gives
+ ;; the short a. Eight takes of each word alone were measured by the level between 1600 and
+ ;; 2000 Hz, where the short a has its second formant. passive lay between pass and passage,
+ ;; phantom lay beside plant, and pasiv and fanntom lay with passage and fan. Sanctum already
+ ;; lay near bank, since the voice learned that word from its reader, and its spelling asks
+ ;; for the sounds it was already making. The scripts keep the words as the posts wrote
+ ;; them, since another voice reads them rightly.
+ :spellings    {"Sanctum"   "Sanktum"    ; phonemized sahnk-tum
+                "phantom"   "fanntom"    ; phonemized fahn-tom
+                "passive"   "pasiv"      ; phonemized pah-siv
+                "passively" "pasivly"}   ; phonemized pah-siv-ly
+
+ :considered   [{:voice "en_GB-cori-medium" :licence "CC BY 4.0 (Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation)"
+                 :qualifies true :words-heard-differently 26 :words-a-minute 171
+                 :note "Chosen. The fewest words heard differently, and one hour of speech takes about six minutes to make."}
+                {:voice "en_GB-alba-medium" :licence "https://creativecommons.org/licenses/by/4.0/"
+                 :qualifies true :words-heard-differently 35 :words-a-minute 167
+                 :note "A Scottish voice. Read further was heard as Wait further."}
+                {:voice "en_GB-cori-high" :licence "public domain"
+                 :qualifies true :words-heard-differently 41 :words-a-minute 168
+                 :note "The same reader in an older model. Four times slower to make, and Nanobit and Surge were heard wrongly."}
+                {:voice "en_GB-northern_english_male-medium" :licence "CC-BY-SA 4.0 International"
+                 :qualifies true :words-heard-differently 42 :words-a-minute 208
+                 :note "Too fast for a guide a runner follows along with."}
+                {:voice "en_GB-southern_english_female-low" :licence "CC-BY-SA 4.0 International"
+                 :qualifies true :note "Not tried. 16000 Hz, below the 22050 Hz of the MP3."}
+                {:voice "en_GB-southern_english_female-medium" :licence "CC-BY-SA 4.0 International"
+                 :qualifies true :note "Not tried. 28 speakers in one model."}
+                {:voice "en_GB-aru-medium" :licence "https://creativecommons.org/licenses/by/4.0/"
+                 :qualifies true :note "Not tried. 12 speakers in one model."}
+                {:voice "en_GB-vctk-medium" :licence "https://creativecommons.org/licenses/by/4.0/"
+                 :qualifies true :note "Not tried. 109 speakers in one model."}
+                {:voice "en_GB-alan-low and en_GB-alan-medium"
+                 :licence "All rights reserved (\"Copyright 2022 Mycroft AI, All Rights Reserved\" in the voice's LICENSE file). **Not licensed for commercial use.**"
+                 :qualifies false :note "Not used."}
+                {:voice "en_GB-jenny_dioco-medium" :licence "See URL"
+                 :qualifies false :note "The card states no licence in its own words."}
+                {:voice "en_GB-semaine-medium" :licence "http://creativecommons.org/licenses/by-nc-sa/4.0/"
+                 :qualifies false :note "A licence for non-commercial use only."}]}

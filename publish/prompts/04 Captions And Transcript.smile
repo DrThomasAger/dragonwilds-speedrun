@@ -1,0 +1,33 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: Captions And Transcript (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc
+    :) End Original Prompt :) thank you
+
+    (: Task (:
+        Write the captions of each post from its script and its timing, so every video carries the words being read and every page can show them with their times.
+        You write publish/src/guide/captions.clj and publish/test/guide/captions_test.clj. Running bb guide:captions writes speedrunning-guide/video/SLUG.vtt and the :vtt entry of publish/build/media.edn for each post. You write no other file.
+    :) End Task :) Many blessings
+
+    (: Required Reading (:
+        publish/Contract.smile in full, publish/src/guide/common.clj, publish/src/guide/script.clj and publish/src/guide/speech.clj in full, and one script with its timing file in full.
+    :) End Required Reading :) Warm thanks
+
+    (: Requirements (:
+        A captions file is WebVTT. It opens with the line WEBVTT, and each cue has the identifier of its utterance, a start and an end written as hours, minutes, seconds and thousandths, and the :show words of the utterance, the words as the post wrote them.
+        An utterance longer than 84 characters is given as several cues, split at spaces into parts of at most two lines of 42 characters, each part given a share of the utterance's time in proportion to its characters. A cue never starts before the one before it ends.
+        captions.clj also gives a function that returns, for one post, its utterances with their start times grouped by block, which the pages use for the transcript.
+    :) End Requirements :) Thank you kindly
+
+    (: Verification (:
+        bb guide:captions prints the number of files and cues.
+        A test proves, for all 34 posts, that the file opens with WEBVTT, that every time is well formed, that the cues rise without overlap, that the last cue ends no later than the audio does, that no cue line passes 42 characters, and that the words of the cues joined together equal the :show words of the script joined together.
+        One captions file is loaded as the track of a video element in Chromium with a short test page, and the number of cues the browser reports equals the number written.
+    :) End Verification :) With gratitude
+
+    (: Reply (:
+        The reply names each file written with its number of lines, gives the numbers bb guide:captions printed, and gives each test with pass or fail and its numbers.
+    :) End Reply :) thank you
+
+:-) End Captions And Transcript :-) So much gratitude

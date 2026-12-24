@@ -1,0 +1,14 @@
+;; The look of the guide on the Raid Lab site for what is drawn as a picture, the slides of the
+;; videos and the cover. The colours are the dark scheme of brand.css beside this file, which are
+;; the Raid Lab's own in css/app.css.
+{:brand   "Raid Lab"
+ :scheme  "dark"
+ :colours {:ink      {:hex "#eee7d8" :use "the words"}
+           :ink-soft {:hex "#b3aa97" :use "the words around them"}
+           :paper    {:hex "#0d0c0b" :use "what is behind the words"}
+           :card     {:hex "#1a1815" :use "the row being read"}
+           :accent   {:hex "#e8813a" :use "links, the one button of a page and the line that grows"}
+           :mark     {:hex "#e2bb4f" :use "one emphasis on a slide"}
+           :line     {:hex "#3d372e" :use "rules between things"}}
+ :type    {:family-display "Georgia, 'Times New Roman', serif"
+           :family-text    "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"}}

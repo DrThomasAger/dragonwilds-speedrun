@@ -12,3 +12,4 @@ live/
 data/kb/agents/
 bash.exe.stackdump
 *.stackdump
+publish/build/

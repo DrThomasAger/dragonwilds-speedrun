@@ -8,6 +8,16 @@ Scorned Wilderness raid speedrun lab for RuneScape: Dragonwilds, built to take t
 |---|---|---|
 | ![](docs/screens/phone/run-live.png) | ![](docs/screens/fold/route.png) | ![](docs/screens/desktop/hq.png) |
 
+## The public guide, to read, hear and watch
+
+The 34 posts of the Beat 6:50 series are public as articles, narration and read-along videos at https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/
+
+```bash
+bb guide        # makes all of it again from content/blog/posts
+```
+
+`publish/README.smile` says what each stage reads and writes and how to change the voice.
+
 ## The Raid Lab Guide, for Gemini
 
 `guide/Raid Lab Guide.smile` is the whole app, and the way into the raid, written as a Smile prompt. Paste it into the Gemini app as the instructions of a Gem, or as the first message of a chat, pick any model in the model picker, and Gemini answers any question about using the app. ➊ Start here has a ✦ Copy the guide button that copies it in one tap.
