@@ -134,7 +134,8 @@
 (defn- kb-event [line]
   (when-let [m (jline line)]
     (when (and (map? m) (not= "progress" (:kind m)))
-      {:source "kb" :type (str (:source m) "/" (:kind m)) :id (:id m) :text (:title m)})))
+      {:source "kb" :type (str/join "/" (remove nil? [(:source m) (or (:kind m) (:type m))])) :id (:id m)
+       :text (or (:title m) (:text m) (:message m))})))
 
 (defn- twitch-event [file line]
   (when-let [m (jline line)]
@@ -165,8 +166,12 @@
       (.readFully r buf)
       (let [text (String. buf "UTF-8")
             cut (inc (or (str/last-index-of text "\n") -1))
-            ;; keep a half-written last line for the next poll, unless the chunk holds no newline at all
-            complete (if (or (str/ends-with? text "\n") (zero? cut)) text (subs text 0 cut))]
+            ;; a half-written last line waits for the next poll; only a full chunk with no newline
+            ;; at all (one line over 200 kB) is taken whole, so the offset still moves on
+            complete (cond (str/ends-with? text "\n") text
+                           (pos? cut) (subs text 0 cut)
+                           (= (alength buf) 200000) text
+                           :else "")]
         [(+ from (alength (.getBytes ^String complete "UTF-8"))) (str/split-lines complete)]))))
 
 (defn poll-tails! []
@@ -316,6 +321,7 @@ Use the live context below to answer questions about the game, splits and practi
 (defn every [ms f] (future (loop [] (try (f) (catch Exception e (binding [*out* *err*] (println "poll error:" (.getMessage e))))) (Thread/sleep ms) (recur))))
 
 (defn -main []
+  (poll-tails!)   ; mark where every followed file ends before the server answers, so a line written after start is never skipped
   (http/run-server #'handler {:port port :ip "127.0.0.1"})
   (nrepl-server/start-server! {:host "127.0.0.1" :port 1667})
   (reset! mtimes (scan-files))

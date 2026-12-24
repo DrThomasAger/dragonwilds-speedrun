@@ -14,6 +14,10 @@ test('bot check is recognised (curly and straight apostrophe), other errors are 
   assert.ok(isBotBlock(BOT));
   assert.ok(isBotBlock("ERROR: [youtube] x: Sign in to confirm you're not a bot"));
   assert.ok(!isBotBlock('ERROR: [youtube] x: Video unavailable'));
+  // YouTube's answer to a datacenter address for a live video (235 videos marked unavailable by it, 2026-12)
+  assert.ok(isBotBlock('ERROR: [youtube] 6WEIHo7AUf0: Video unavailable. This content isn’t available.'));
+  assert.ok(isBotBlock("This content isn't available"));
+  assert.ok(!isBotBlock('ERROR: [youtube] x: Video unavailable. This video has been removed by the uploader'));
   assert.ok(!isBotBlock('HTTP Error 429: Too Many Requests'));
   assert.ok(!isBotBlock(undefined));
 });

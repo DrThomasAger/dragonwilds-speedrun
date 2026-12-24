@@ -1,60 +1,60 @@
 {
- "at": "2026-12-23T14:19:58.134Z",
+ "at": "2026-12-24T14:21:09.822Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-23T14:19:45.691Z",
+   "at": "2026-12-24T14:20:56.735Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-23T14:19:46.524Z",
+   "at": "2026-12-24T14:20:57.682Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-23T14:19:47.450Z",
+   "at": "2026-12-24T14:20:58.857Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-23T14:19:48.442Z",
+   "at": "2026-12-24T14:20:59.791Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-23T14:19:49.365Z",
+   "at": "2026-12-24T14:21:00.756Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-23T14:19:50.291Z",
+   "at": "2026-12-24T14:21:01.680Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-23T14:19:51.261Z",
+   "at": "2026-12-24T14:21:02.719Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-23T14:19:52.456Z",
+   "at": "2026-12-24T14:21:03.815Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-23T14:19:53.386Z",
+   "at": "2026-12-24T14:21:04.743Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-23T14:19:54.359Z",
+   "at": "2026-12-24T14:21:05.723Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-23T14:19:55.280Z",
+   "at": "2026-12-24T14:21:06.782Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-23T14:19:56.180Z",
+   "at": "2026-12-24T14:21:07.989Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-23T14:19:57.160Z",
+   "at": "2026-12-24T14:21:08.932Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-23T14:19:58.134Z",
+   "at": "2026-12-24T14:21:09.822Z",
    "n": 20
   }
  },
@@ -184,7 +184,8 @@
     "scorned wilderness solo",
     "dragonwilds raid speedrun",
     "scorned wilderness raid",
-    "kuldra speedrun"
+    "kuldra speedrun",
+    "scorned wilderness walkthrough"
    ],
    "title": "RS Dragonwilds: Scorned Wilderness Raid Speedrun in 3:57 (Former WR) (Patched)",
    "duration": 272,
@@ -1597,7 +1598,8 @@
    "firstSeen": "2026-11-04T14:52:11.309Z",
    "queries": [
     "scorned wilderness solo",
-    "scorned wilderness full run"
+    "scorned wilderness full run",
+    "scorned wilderness walkthrough"
    ],
    "title": "Runescape: Dragonwilds - How to Get to the Scorned Wilderness (Reaching Commander Zilyana)",
    "duration": 532,
@@ -2294,7 +2296,8 @@
    "firstSeen": "2026-11-12T15:35:47.447Z",
    "queries": [
     "dragonwilds raid full run",
-    "scorned wilderness full run"
+    "scorned wilderness full run",
+    "scorned wilderness walkthrough"
    ],
    "title": "RuneScape Dragonwilds: Scorned wilderness raid + Final boss under 36 minutes!",
    "duration": 2189,

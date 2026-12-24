@@ -95,7 +95,9 @@ export function run(cmd, args, { timeout = 15 * 60 * 1000, maxBuffer = 512 * 102
 // YouTube's "Sign in to confirm you're not a bot" blocks this IP for a while, not one video.
 // Back off and retry later (45 min, 1.5 h, 3 h ... capped at 24 h; the first back-off is under an
 // hour so the next hourly run retries) instead of marking the video failed.
-export const isBotBlock = s => /confirm you.?re not a bot|sign in to confirm/i.test(String(s || ''));
+// "This content isn't available" (straight or curly apostrophe) is the same IP block in another
+// form: YouTube says it for live videos from datacenter addresses. It is not a removed video.
+export const isBotBlock = s => /confirm you.?re not a bot|sign in to confirm|content isn.?t available/i.test(String(s || ''));
 export const BOT_BACKOFF_MS = 45 * 60 * 1000, BOT_BACKOFF_MAX_MS = 24 * 60 * 60 * 1000;
 export const backoffUntil = (blocks, from = Date.now()) => new Date(from + Math.min(BOT_BACKOFF_MAX_MS, BOT_BACKOFF_MS * 2 ** Math.max(0, (blocks || 1) - 1))).toISOString();
 export const backedOff = (s, at = Date.now()) => !!s?.retryAfter && Date.parse(s.retryAfter) > at;
