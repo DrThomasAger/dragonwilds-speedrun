@@ -1,0 +1,392 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:03.276
+Where is the Scorned
+Wilderness world record won?
+
+u001-2
+00:00:03.276 --> 00:00:06.351
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.701 --> 00:00:11.797
+The Scorned Wilderness world record is
+TexasPete's 6:50.000, and it is won in
+
+u002-2
+00:00:11.797 --> 00:00:17.158
+the first three splits: he reaches the
+Keep 23.7 seconds ahead of Nanobit's 7:01,
+
+u002-3
+00:00:17.158 --> 00:00:21.724
+then gives back 11.73 seconds in
+Cataclysm Keep and Kuldra's Sanctum.
+
+u003
+00:00:22.074 --> 00:00:24.251
+This pillar measures every second of that,
+
+u003-2
+00:00:24.251 --> 00:00:26.428
+and turns it into a pace you can run with.
+
+u004
+00:00:26.778 --> 00:00:29.412
+Every number here is
+measured frame by frame,
+
+u004-2
+00:00:29.412 --> 00:00:32.455
+on one shared trigger,
+so the runs compare directly.
+
+u005
+00:00:32.805 --> 00:00:34.314
+How were the splits measured?
+
+u006
+00:00:35.114 --> 00:00:38.817
+One trigger, every run. Splits 1
+to 4 sit on the first frame the
+
+u006-2
+00:00:38.817 --> 00:00:42.463
+"EXTRACTION POINT UNLOCKED" banner
+shows. Split 5 is the cut to
+
+u006-3
+00:00:42.463 --> 00:00:45.993
+black after "GET OUT NOW!",
+which is speedrun.com's end rule.
+
+u007
+00:00:46.343 --> 00:00:48.572
+Step · What it means
+
+u008
+00:00:48.922 --> 00:00:56.213
+Banner detection · Template matching
+at 10 fps, then checked frame by frame
+
+u009
+00:00:56.563 --> 00:01:02.478
+Timer offset · The video second
+where the run timer reads 0,
+
+u009-2
+00:01:02.478 --> 00:01:08.591
+read from the on-screen timer
+at 3+ frames (agreement ±0.02 s)
+
+u010
+00:01:08.941 --> 00:01:14.932
+Precision · ±0.1 s per split mark
+
+u011
+00:01:15.281 --> 00:01:18.700
+Corrections · Any mark
+can be adjusted in the
+
+u011-2
+00:01:18.700 --> 00:01:22.422
+Raid Lab (Race the WR,
+Adjust marks) and exported
+
+u012
+00:01:22.772 --> 00:01:24.618
+What does the leaderboard look like?
+
+u013
+00:01:25.418 --> 00:01:29.179
+# · Runner · Time · Date · Video
+
+u014
+00:01:29.529 --> 00:01:39.305
+1 · TexasPete · 6:50.000 ·
+2026-10-14 · watch
+
+u015
+00:01:39.655 --> 00:01:48.908
+2 · Nanobit · 7:01 · 2026-10-17 · watch
+
+u016
+00:01:49.258 --> 00:01:58.859
+3 · Nimblesk · 8:28 · 2026-10-09 · watch
+
+u017
+00:01:59.209 --> 00:02:09.136
+4 · ChiefWes · 9:43 · 2026-10-09 · watch
+
+u018
+00:02:09.486 --> 00:02:19.401
+5 · KawaiiXO · 26:12 · 2026-10-07 · watch
+
+u019
+00:02:19.751 --> 00:02:24.781
+Zero runs await verification in the
+Raid category as of 3 November 2026.
+
+u019-2
+00:02:24.781 --> 00:02:27.924
+The last Raid submission
+was the 6:50 itself.
+
+u020
+00:02:28.274 --> 00:02:29.981
+What are the posts in this pillar?
+
+u021
+00:02:30.781 --> 00:02:34.528
+1. Where does TexasPete's
+6:50 beat Nanobit's 7:01?:
+
+u021-2
+00:02:34.528 --> 00:02:36.690
+the split-by-split comparison.
+
+u022
+00:02:37.040 --> 00:02:42.296
+2. What is the community sum of best
+for the Scorned Wilderness raid?:
+
+u022-2
+00:02:42.296 --> 00:02:46.050
+the 6:38.27 composite and
+the 6:48.10 target pace.
+
+u023
+00:02:46.400 --> 00:02:50.401
+3. What are Nanobit's 27
+time saves in the 7:01?:
+
+u023-2
+00:02:50.401 --> 00:02:53.586
+every timestamped save, split by split.
+
+u024
+00:02:53.936 --> 00:02:58.952
+4. What is the fastest skip-by-skip path
+through the raid?: the skip-level route.
+
+u025
+00:02:59.302 --> 00:03:04.561
+5. How fast can the Scorned Wilderness
+raid be run?: the models and the ceiling.
+
+u026
+00:03:04.911 --> 00:03:07.070
+Is there a faster run
+the board has yet to see?
+
+u027
+00:03:07.870 --> 00:03:11.874
+There is one unverified lead.
+IINo1goodII posted "Kuldra skipped in
+
+u027-2
+00:03:11.874 --> 00:03:15.938
+4 mins 40 seconds" on 28 October
+and writes "Sub 4 mins is possible.
+
+u027-3
+00:03:15.938 --> 00:03:20.061
+I'm confident someone could do it
+in around 3 minutes flat." (video).
+
+u028
+00:03:20.411 --> 00:03:25.299
+He keeps the method private: "Not showing
+full clip or methods used.. sorry guys."
+
+u029
+00:03:25.649 --> 00:03:29.284
+His comment names three pieces:
+"I launched myself skipping the 3rd
+
+u029-2
+00:03:29.284 --> 00:03:33.352
+checkpoint and some of the parkour area.
+Used the plunge mech to bypass the
+
+u029-3
+00:03:33.352 --> 00:03:37.421
+rocks on the fight itself since they
+are patched. Surge dashed the bridge."
+
+u030
+00:03:37.771 --> 00:03:42.239
+The run sits outside speedrun.com and
+its timing method is unpublished. Ask
+
+u030-2
+00:03:42.239 --> 00:03:46.827
+in the RSDW Speedrunning Discord (invite),
+the hub Nanobit points runners to.
+
+u031
+00:03:47.177 --> 00:03:48.907
+What this means when you run
+
+u032
+00:03:49.707 --> 00:03:55.047
+Bank time early: the record is built
+in Vines, Fragments and the Stronghold.
+
+u033
+00:03:55.397 --> 00:03:59.066
+Race your splits against both records
+on the same trigger in the Raid Lab.
+
+u034
+00:03:59.416 --> 00:04:03.538
+Chase the 4:40 lead in the Discord
+and test each of its three pieces.
+
+u035
+00:04:03.888 --> 00:04:04.979
+Read further
+
+u036
+00:04:05.779 --> 00:04:09.529
+Where does TexasPete's
+6:50 beat Nanobit's 7:01?
+
+u037
+00:04:09.879 --> 00:04:13.246
+What is the community sum of best
+for the Scorned Wilderness raid?
+
+u038
+00:04:13.596 --> 00:04:17.323
+What are Nanobit's 27
+time saves in the 7:01?
+
+u039
+00:04:17.673 --> 00:04:21.457
+How to beat the 6:50 Scorned
+Wilderness world record
+
+u040
+00:04:21.807 --> 00:04:22.585
+Sources
+
+u041
+00:04:23.385 --> 00:04:27.769
+speedrun.com Raid board, 1.0.0.6+ bracket,
+
+u041-2
+00:04:27.769 --> 00:04:33.614
+read 3 November 2026:
+speedrun.com/Runescape_Dragonwilds
+
+u042
+00:04:33.964 --> 00:04:37.973
+speedrun.com rules: "Timer ends on
+the frame the screen goes black after
+
+u042-2
+00:04:37.973 --> 00:04:41.870
+the "Get out now!" timer ends after
+defeating Kuldra's Heart." (rules)
+
+u043
+00:04:42.220 --> 00:04:44.454
+IINo1goodII: "Sub 4 mins is possible.
+
+u043-2
+00:04:44.454 --> 00:04:48.559
+I'm confident someone could do it
+in around 3 minutes flat." (video)
+
+u044
+00:04:48.909 --> 00:04:51.661
+IINo1goodII: "Used the plunge
+mech to bypass the rocks
+
+u044-2
+00:04:51.661 --> 00:04:54.412
+on the fight itself since
+they are patched." (comment)
+
+u045
+00:04:54.762 --> 00:04:57.312
+Nanobit: "Consider joining
+the RSDW Speedrunning
+
+u045-2
+00:04:57.312 --> 00:04:59.278
+Discord for more!" (7:01 description)
+
+u046
+00:04:59.628 --> 00:05:07.361
+Split measurement: Raid Lab,
+js/data/raid.js, measured 2 November 2026
+
+u047
+00:05:07.711 --> 00:05:10.608
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u047-2
+00:05:10.608 --> 00:05:14.516
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u047-3
+00:05:14.516 --> 00:05:19.704
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u048
+00:05:20.054 --> 00:05:21.099
+Key takeaways
+
+u049
+00:05:21.899 --> 00:05:26.423
+TexasPete's 6:50 leads
+Nanobit's 7:01 by 23.7 seconds
+
+u049-2
+00:05:26.423 --> 00:05:30.861
+after three splits and
+finishes 11.97 seconds ahead.
+
+u050
+00:05:31.211 --> 00:05:34.196
+Every split in this series is measured on
+
+u050-2
+00:05:34.196 --> 00:05:37.400
+the same banner frame
+with ±0.1 s precision.
+
+u051
+00:05:37.750 --> 00:05:40.864
+IINo1goodII's unverified
+4:40 is the strongest
+
+u051-2
+00:05:40.864 --> 00:05:44.181
+public sign that the 6:50
+falls on today's patch.
+
+u052
+00:05:44.531 --> 00:05:45.960
+Dr. Thomas Ager
+
+u053
+00:05:46.309 --> 00:05:48.364
+May this writing benefit all beings.
+
+u054
+00:05:48.714 --> 00:05:53.120
+Next in the series: Where does
+TexasPete's 6:50 beat Nanobit's 7:01?
+
+u054-2
+00:05:53.120 --> 00:05:57.526
+The whole guide can be read, heard
+and watched on the Raid Lab site.
