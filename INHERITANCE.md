@@ -36,6 +36,11 @@
         The finishing check that flags unverified commits reads every clone in the container, including read-only copies of his other repositories. A read-only copy is set level with its origin with git reset --hard origin/main, and his history on GitHub stays as he made it.
     :) End reaching what lives on his PC :) Many blessings
 
+    (: The live feed and the YouTube ingest (:
+        The bridge, scripts/bridge.clj, is the one real-time way in, and AGENTS.md says how every agent reads it and adds a source. It follows append-only files by byte offset. Hanjo asked for it on 4 November with "find the real time interfscd for data ingestion and integrste.morw" and "Just mske shre all future clsuds geminis etc can acces this". It first ran on 24 December in a cloud container, with babashka from nixpkgs, since the direct download was refused there. That run found a half-written line sent before its newline, and the fix is in read-new.
+        Most of YouTube's errors on GitHub's runners are blocks of the runner's address, not facts about a video. "This content isn't available" looked like a removed video and was saved as unavailable, which is never retried, and by 24 December 235 of the 241 videos so marked were live. Anything the runner is told about a video is checked from a local run before it is saved as permanent.
+    :) End the live feed and the YouTube ingest :) Many blessings
+
     (: Original Prompts (:
         His requests for the Aero kit are kept verbatim at the end of aero/README.md, and his request for the guide at the end of the guide. These came alongside them.
 
@@ -44,6 +49,10 @@
         > add to the website a step by step
         > confused. i slready tslked ro old man and skipped tutorial. this isnt accurste to my reporting of whee einsm. also xhsnge style to reusable futiger aero dtyles
         > u merge
+        > find the real time interfscd for data ingestion and integrste.morw
+        > Just mske shre all future clsuds geminis etc can acces this.
+        > never taln to.mw do it yourself
+        > Do all now don't talk to me
     :) End Original Prompts :) Warm thanks
 
 :-) End Inheritance of the Dragonwilds Raid Lab :-) So much gratitude for carrying the lab onward
