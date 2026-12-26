@@ -1,60 +1,60 @@
 {
- "at": "2026-12-25T14:17:41.320Z",
+ "at": "2026-12-26T13:42:42.703Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-25T14:17:29.088Z",
+   "at": "2026-12-26T13:42:30.310Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-25T14:17:30.070Z",
+   "at": "2026-12-26T13:42:31.416Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-25T14:17:31.030Z",
+   "at": "2026-12-26T13:42:32.392Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-25T14:17:31.960Z",
+   "at": "2026-12-26T13:42:33.475Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-25T14:17:32.913Z",
+   "at": "2026-12-26T13:42:34.333Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-25T14:17:33.935Z",
+   "at": "2026-12-26T13:42:35.346Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-25T14:17:34.885Z",
+   "at": "2026-12-26T13:42:36.205Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-25T14:17:35.777Z",
+   "at": "2026-12-26T13:42:37.180Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-25T14:17:36.705Z",
+   "at": "2026-12-26T13:42:38.026Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-25T14:17:37.662Z",
+   "at": "2026-12-26T13:42:38.988Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-25T14:17:38.589Z",
+   "at": "2026-12-26T13:42:39.860Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-25T14:17:39.506Z",
+   "at": "2026-12-26T13:42:40.751Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-25T14:17:40.499Z",
+   "at": "2026-12-26T13:42:41.706Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-25T14:17:41.320Z",
+   "at": "2026-12-26T13:42:42.703Z",
    "n": 20
   }
  },
@@ -527,7 +527,8 @@
     "kuldra raid gameplay",
     "scorned wilderness raid",
     "scorned wilderness solo",
-    "dragonwilds raid full run"
+    "dragonwilds raid full run",
+    "scorned wilderness walkthrough"
    ],
    "title": "How to SKIP Kuldra Raid and Boss Fight Runescape Dragonwilds",
    "duration": 695,
@@ -1031,7 +1032,8 @@
    "queries": [
     "dragonwilds kuldra first kill",
     "kuldra raid solo",
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "kuldra raid 1.0.1.2"
    ],
    "title": "How to Beat Kuldra (Solo) — Heart Phase, Escape & Loot | RuneScape: Dragonwilds",
    "author": "GamingFilmLLC and 2 more",
@@ -2128,7 +2130,8 @@
     "kuldra raid solo",
     "dragonwilds kuldra skip",
     "kuldra raid 1.0.1.2",
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "dragonwilds raid speedrun"
    ],
    "title": "RuneScape Dragonwilds: Solo Kuldra Speedrun [7:15]",
    "duration": 466,
@@ -2256,7 +2259,8 @@
     "kuldra raid gameplay",
     "kuldra raid 1.0.1.2",
     "kuldra raid full run",
-    "dragonwilds raid full run"
+    "dragonwilds raid full run",
+    "dragonwilds raid speedrun"
    ],
    "title": "New (Alternate) FULL Kuldra Raid SKIP 1.0.2 (Unedited)",
    "duration": 525,
@@ -3107,7 +3111,8 @@
    "id": "Tm_kv0VT2F4",
    "firstSeen": "2026-12-16T02:38:50.277Z",
    "queries": [
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "dragonwilds raid speedrun"
    ],
    "title": "Pacifism vs Kuldra's Raid (Speed Test) | RuneScape DragonWilds",
    "author": "Gol D RS",
@@ -3169,7 +3174,8 @@
    "firstSeen": "2026-12-20T12:51:38.720Z",
    "queries": [
     "dragonwilds kuldra skip",
-    "kuldra speedrun"
+    "kuldra speedrun",
+    "dragonwilds raid speedrun"
    ],
    "title": "Stop Relying on Skips – Easy Kuldra Raid Walkthrough | Dragonwilds",
    "author": "Stats Don't Matter",
@@ -3179,7 +3185,8 @@
    "id": "-05WqpyyB4s",
    "firstSeen": "2026-12-20T12:51:38.720Z",
    "queries": [
-    "dragonwilds kuldra skip"
+    "dragonwilds kuldra skip",
+    "dragonwilds raid speedrun"
    ],
    "title": "RuneScape Dragonwilds: Just DOUBLED Its Endgame Grind",
    "author": "Primitive Nomad",
