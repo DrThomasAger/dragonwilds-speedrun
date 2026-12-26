@@ -1123,21 +1123,26 @@ function copiedFromAnotherProgram(dir) {
 }
 
 function ingestOthers() {
-  // Antigravity IDE + Antigravity CLI brain transcripts
+  // Antigravity IDE + Antigravity CLI brain transcripts (live + backed-up snapshot on D:)
   const agBrainDirs = [
     { dir: path.join(HOME, '.gemini', 'antigravity', 'brain'), surface: 'antigravity' },
     { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
+    { dir: 'D:\\Work\\Antigravity Local Backup\\snapshot\\dot-gemini-antigravity\\brain', surface: 'antigravity' },
+    { dir: 'D:\\Work\\Antigravity Local Backup\\snapshot\\dot-gemini-antigravity-cli\\brain', surface: 'antigravity-cli' },
   ];
+  const agSeenIds = new Set();
   let agCount = 0;
   let agNamed = 0, agReplies = 0, agTasks = 0;
   for (const { dir, surface } of agBrainDirs) {
     const workspaces = readWorkspaces(path.dirname(dir));
     for (const d of ls(dir)) {
-      if (!d.isDirectory() || copiedFromAnotherProgram(path.join(dir, d.name))) continue;
+      const seenKey = `${surface}:${d.name}`;
+      if (!d.isDirectory() || agSeenIds.has(seenKey) || copiedFromAnotherProgram(path.join(dir, d.name))) continue;
       const tf = path.join(dir, d.name, '.system_generated', 'logs', 'transcript_full.jsonl');
       const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
       const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
       if (!useFile) continue;
+      agSeenIds.add(seenKey);
       const conv = parseAntigravityTranscript(useFile, d.name, surface, workspaces.get(d.name), path.join(path.dirname(dir), 'conversations', `${d.name}.db`));
       agReplies += conv?.extra.fromDatabase || 0; if (conv?.extra.parent) agTasks++;
       if (conv) { index.push(saveConversation(conv)); agCount++; if (conv.extra.workspace) agNamed++; }

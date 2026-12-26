@@ -236,17 +236,21 @@ function getLocalAntigravityConversations(existingIds) {
   const agBrainDirs = [
     { dir: path.join(HOME, '.gemini', 'antigravity', 'brain'), surface: 'antigravity' },
     { dir: path.join(HOME, '.gemini', 'antigravity-cli', 'brain'), surface: 'antigravity-cli' },
+    { dir: 'D:\\Work\\Antigravity Local Backup\\snapshot\\dot-gemini-antigravity\\brain', surface: 'antigravity' },
+    { dir: 'D:\\Work\\Antigravity Local Backup\\snapshot\\dot-gemini-antigravity-cli\\brain', surface: 'antigravity-cli' },
   ];
+  const seenAgy = new Set();
   for (const { dir, surface } of agBrainDirs) {
     if (!exists(dir)) continue;
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
     for (const d of entries) {
-      if (!d.isDirectory() || existingIds.has(d.name)) continue;
+      if (!d.isDirectory() || existingIds.has(d.name) || seenAgy.has(d.name)) continue;
       const tf = path.join(dir, d.name, '.system_generated', 'logs', 'transcript_full.jsonl');
       const tc = path.join(dir, d.name, '.system_generated', 'logs', 'transcript.jsonl');
       const useFile = exists(tf) ? tf : exists(tc) ? tc : null;
       if (!useFile) continue;
+      seenAgy.add(d.name);
       const c = localTranscript(useFile, () => parseLocalAntigravityTranscript(useFile, d.name, surface));
       if (c) found.push(c);
     }
