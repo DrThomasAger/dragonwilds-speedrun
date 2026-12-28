@@ -1,0 +1,11 @@
+{
+ "id": "nJv6CTlftlk",
+ "url": "https://www.youtube.com/watch?v=nJv6CTlftlk",
+ "reviewedAt": "2026-12-28T17:18:06.896Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "error",
+ "error": "ERROR: [youtube] nJv6CTlftlk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
+ "title": "Scorned Wilderness Speedrun Version 1.0 | RuneScape Dragonwilds (FINAL BOSS SPOILERS)"
+}

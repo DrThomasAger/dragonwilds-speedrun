@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-27T13:58:07.089Z",
- "count": 248,
+ "generatedAt": "2026-12-28T17:23:22.647Z",
+ "count": 264,
  "ok": 97,
  "complete": 24,
  "rows": [
@@ -884,7 +884,7 @@
    "id": "15yQboVdyR0",
    "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -896,8 +896,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-27T13:58:03.711Z",
-   "error": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:04.694Z",
+   "error": "ERROR: [youtube] 15yQboVdyR0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "1EmTyHx3UME",
@@ -990,6 +990,25 @@
    "commentary": 0,
    "reviewedAt": "2026-11-26T17:19:09.960Z",
    "error": "ERROR: [youtube] 1QXIJMi5vis: This content isn’t available."
+  },
+  {
+   "id": "1SNXhrg8rHA",
+   "title": "Dragonwilds Developer Discusses Quests, Speedrunning, and the Raid | Dragons Gone Wild Podcast #2",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:21:21.582Z",
+   "error": "ERROR: [youtube] 1SNXhrg8rHA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "2A3-KabPLxU",
@@ -1109,7 +1128,7 @@
    "id": "3Tut7hgfPNI",
    "title": "RuneScape Dragonwilds - Solo Kuldra Grind",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -1121,8 +1140,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-27T13:58:03.711Z",
-   "error": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:04.694Z",
+   "error": "ERROR: [youtube] 3Tut7hgfPNI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "3dBpsTAttVk",
@@ -1148,7 +1167,7 @@
    "id": "45256p4Dnt8",
    "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -1160,8 +1179,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-27T13:58:05.338Z",
-   "error": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:18.563Z",
+   "error": "ERROR: [youtube] 45256p4Dnt8: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "4C-7swCHEes",
@@ -1282,7 +1301,7 @@
    "id": "5u3CQ034wSY",
    "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -1294,8 +1313,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-27T13:58:05.404Z",
-   "error": "ERROR: [youtube] 5u3CQ034wSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:21.163Z",
+   "error": "ERROR: [youtube] 5u3CQ034wSY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "5u87_yT7zGA",
@@ -1472,7 +1491,7 @@
    "id": "7_htSZ7NtLA",
    "title": "RuneScape: Dragonwilds_Kuldra Solo",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -1484,8 +1503,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-25T14:17:41.340Z",
-   "error": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:36.458Z",
+   "error": "ERROR: [youtube] 7_htSZ7NtLA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "7drO4EDaJTo",
@@ -1503,8 +1522,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:47.657Z",
-   "error": "ERROR: [youtube] 7drO4EDaJTo: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:21:23.393Z",
+   "error": "ERROR: [youtube] 7drO4EDaJTo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "7epqOFwDgGU",
@@ -1623,7 +1642,7 @@
    "id": "9_Y197bPwA4",
    "title": "RuneScape: Dragonwilds - Agility Update (Gold Medal Run, All Course Locations, & Scorned Wilderness)",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -1635,14 +1654,14 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-25T14:17:41.340Z",
-   "error": "ERROR: [youtube] 9_Y197bPwA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:40.260Z",
+   "error": "ERROR: [youtube] 9_Y197bPwA4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "A6q-3eHUPtI",
    "title": "Kuldra Speed Run Runescape Dragonwilds",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -1654,8 +1673,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-25T14:17:42.821Z",
-   "error": "ERROR: [youtube] A6q-3eHUPtI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:50.271Z",
+   "error": "ERROR: [youtube] A6q-3eHUPtI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "APwjC7fgnpg",
@@ -1673,8 +1692,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:42.448Z",
-   "error": "ERROR: [youtube] APwjC7fgnpg: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:20:19.308Z",
+   "error": "ERROR: [youtube] APwjC7fgnpg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "AbC4uyQRzcM",
@@ -1711,8 +1730,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:40.010Z",
-   "error": "ERROR: [youtube] Adf65cHhKwk: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:20:10.745Z",
+   "error": "ERROR: [youtube] Adf65cHhKwk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "B4t1Vrgt6I8",
@@ -1749,8 +1768,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:10.669Z",
-   "error": "ERROR: [youtube] BLE256IHblE: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:16:11.463Z",
+   "error": "ERROR: [youtube] BLE256IHblE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "BNrLFCloSfw",
@@ -1827,8 +1846,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:12.761Z",
-   "error": "ERROR: [youtube] EC48J7Tx6J4: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:16:23.396Z",
+   "error": "ERROR: [youtube] EC48J7Tx6J4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "EFFiwe6rrlI",
@@ -1846,8 +1865,27 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:13.036Z",
-   "error": "ERROR: [youtube] EFFiwe6rrlI: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:16:30.133Z",
+   "error": "ERROR: [youtube] EFFiwe6rrlI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
+   "id": "EcREmH-iD9Y",
+   "title": "RuneScape Dragonwilds | Cataclysm Keep & Kuldra's Sanctum – Part 3 Raid Guide",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:22:11.429Z",
+   "error": "ERROR: [youtube] EcREmH-iD9Y: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "ErDIfiEPyVo",
@@ -1996,8 +2034,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:15.543Z",
-   "error": "ERROR: [youtube] FxnQ39Xzdhw: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:16:54.744Z",
+   "error": "ERROR: [youtube] FxnQ39Xzdhw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "GVTbtwm0cws",
@@ -2051,8 +2089,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:39.987Z",
-   "error": "ERROR: [youtube] GzTp4J7E8b4: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:20:02.301Z",
+   "error": "ERROR: [youtube] GzTp4J7E8b4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "H1f_gXNdv3Y",
@@ -2148,6 +2186,25 @@
    "commentary": 0,
    "reviewedAt": "2026-11-03T21:48:33.028Z",
    "error": "ERROR: [youtube] ImAiebsF_48: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
+  },
+  {
+   "id": "JAxr_xO3iPk",
+   "title": "How To Actually Slay Kuldra: Boss Guide (No Skips) ",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:22:28.859Z",
+   "error": "ERROR: [youtube] JAxr_xO3iPk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "JQhIMOAlPEo",
@@ -2300,6 +2357,25 @@
    "error": "ERROR: [youtube] L-dTDXJyFq0: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
   },
   {
+   "id": "L1JVCxanvGw",
+   "title": "HOW TO GET TO KULDRA - Puzzles + Path. | RuneScape DragonWilds",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:22:29.885Z",
+   "error": "ERROR: [youtube] L1JVCxanvGw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "LGCddmk_TnM",
    "title": "Runescape Dragonwilds - 1.0.1 Update New Movement Tech - Dive Cancel",
    "author": null,
@@ -2353,8 +2429,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:18.026Z",
-   "error": "ERROR: [youtube] LqWukJK43TA: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:17:10.457Z",
+   "error": "ERROR: [youtube] LqWukJK43TA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "M2agf-VB6vg",
@@ -2372,8 +2448,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:20.207Z",
-   "error": "ERROR: [youtube] M2agf-VB6vg: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:17:26.194Z",
+   "error": "ERROR: [youtube] M2agf-VB6vg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "M2jvQVA2cbM",
@@ -2430,8 +2506,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:44.820Z",
-   "error": "ERROR: [youtube] McETm8CJbWg: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:20:47.464Z",
+   "error": "ERROR: [youtube] McETm8CJbWg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "MnZ3zQdMlhc",
@@ -2523,8 +2599,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:25.014Z",
-   "error": "ERROR: [youtube] PU8woWC6fos: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:18:24.871Z",
+   "error": "ERROR: [youtube] PU8woWC6fos: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "Qhc-9tFrs88",
@@ -2583,8 +2659,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:47.593Z",
-   "error": "ERROR: [youtube] RfeJqHBpk9w: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:21:06.619Z",
+   "error": "ERROR: [youtube] RfeJqHBpk9w: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "Rkwq5WUQUHU",
@@ -2602,8 +2678,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:52.379Z",
-   "error": "ERROR: [youtube] Rkwq5WUQUHU: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:22:44.645Z",
+   "error": "ERROR: [youtube] Rkwq5WUQUHU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "RzKDGz5YquQ",
@@ -2721,6 +2797,25 @@
    "error": "ERROR: [youtube] TLJOpo8frns: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
   },
   {
+   "id": "TN9Q0kQJt-Y",
+   "title": "24 min 49 second pr kuldra speed run on xbox",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:18:56.049Z",
+   "error": "ERROR: [youtube] TN9Q0kQJt-Y: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "TkqrNQy8_CQ",
    "title": "RuneScape Dragonwilds Kuldra Raid FULL RUN | With Time stamps",
    "author": "J4Y2G00D",
@@ -2740,7 +2835,7 @@
   },
   {
    "id": "TpWwN2E1IwE",
-   "title": "How to Actually Full Clear Kuldra Raid Guide (No Skips) ",
+   "title": "How to Actually Full Clear Kuldra Raid Guide (No Skips) | RuneScape DragonWilds ",
    "author": null,
    "status": "error",
    "runStatus": null,
@@ -2754,8 +2849,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:52.538Z",
-   "error": "ERROR: [youtube] TpWwN2E1IwE: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:23:01.832Z",
+   "error": "ERROR: [youtube] TpWwN2E1IwE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "U0_KPXu28qw",
@@ -2925,8 +3020,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:54.958Z",
-   "error": "ERROR: [youtube] WYqKsXTuqEc: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:23:05.128Z",
+   "error": "ERROR: [youtube] WYqKsXTuqEc: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "WszLkzU2K4U",
@@ -2944,8 +3039,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:30.089Z",
-   "error": "ERROR: [youtube] WszLkzU2K4U: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:19:13.586Z",
+   "error": "ERROR: [youtube] WszLkzU2K4U: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "WvXjQC9tB50",
@@ -2982,8 +3077,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:32.514Z",
-   "error": "ERROR: [youtube] XnNOK74eDiY: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:19:17.584Z",
+   "error": "ERROR: [youtube] XnNOK74eDiY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "YNyqVxxeTtM",
@@ -3193,6 +3288,25 @@
    "error": "ERROR: [youtube] a7iUnju_Vfk: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
   },
   {
+   "id": "aX7Xq_DFdqk",
+   "title": "RuneScape Dragonwilds  Kuldra Prep Guide & A Reel",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:21:38.182Z",
+   "error": "ERROR: [youtube] aX7Xq_DFdqk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "acNmZe953vs",
    "title": "RuneScape Dragonwilds: How to DESTROY Kuldra Easy/Fast - Full walkthrough guide",
    "author": null,
@@ -3215,7 +3329,7 @@
    "id": "ah2uk4q1KVw",
    "title": "RuneScape: Dragonwilds kuldra solo",
    "author": null,
-   "status": "deferred",
+   "status": "error",
    "runStatus": null,
    "rank": null,
    "level": "light",
@@ -3227,8 +3341,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-12-25T14:17:42.954Z",
-   "error": "ERROR: [youtube] ah2uk4q1KVw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+   "reviewedAt": "2026-12-28T17:15:55.144Z",
+   "error": "ERROR: [youtube] ah2uk4q1KVw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "aoh5tsGbApk",
@@ -3246,8 +3360,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:50.003Z",
-   "error": "ERROR: [youtube] aoh5tsGbApk: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:21:36.402Z",
+   "error": "ERROR: [youtube] aoh5tsGbApk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "aySOue59SHI",
@@ -3267,6 +3381,25 @@
    "commentary": 0,
    "reviewedAt": "2026-11-03T21:46:43.208Z",
    "error": "ERROR: [youtube] aySOue59SHI: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
+  },
+  {
+   "id": "ayb3jkm_sHY",
+   "title": "Ch. 31 Runescape: DragonWilds Kuldra Labyrinth and Boss GUIDE!",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:21:54.520Z",
+   "error": "ERROR: [youtube] ayb3jkm_sHY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "b97w7z05QnA",
@@ -3302,8 +3435,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:50.013Z",
-   "error": "ERROR: [youtube] bFOWvp4ZkPA: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:21:55.619Z",
+   "error": "ERROR: [youtube] bFOWvp4ZkPA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "bJQqgsf2ikk",
@@ -3358,8 +3491,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:10.223Z",
-   "error": "ERROR: [youtube] bdI9-orUvEY: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:16:07.697Z",
+   "error": "ERROR: [youtube] bdI9-orUvEY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "bhLWdxo8SsA",
@@ -3455,6 +3588,25 @@
    "reviewedAt": "2026-11-03T18:40:40.522Z"
   },
   {
+   "id": "eM9YQRKMb-E",
+   "title": "RuneScape: Dragonwilds Kuldra sub 30! SOLO",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:16:36.815Z",
+   "error": "ERROR: [youtube] eM9YQRKMb-E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "eo9CkrlBNIw",
    "title": "RuneScape Dragonwilds: Solo Kuldra Speedrun [6:45]",
    "author": null,
@@ -3470,8 +3622,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:15.179Z",
-   "error": "ERROR: [youtube] eo9CkrlBNIw: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:16:43.758Z",
+   "error": "ERROR: [youtube] eo9CkrlBNIw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "ewgak1mPu7A",
@@ -3528,6 +3680,25 @@
    "commentary": 0,
    "reviewedAt": "2026-11-03T21:48:01.174Z",
    "error": "ERROR: [youtube] fO5YJeWqudE: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
+  },
+  {
+   "id": "fPcqmBz37eQ",
+   "title": "RuneScape Dragonwilds – How to Defeat Kuldra | Complete Boss Guide & Regicide Quest",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:22:12.354Z",
+   "error": "ERROR: [youtube] fPcqmBz37eQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "faQnPcZPaZ8",
@@ -3601,8 +3772,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:42.729Z",
-   "error": "ERROR: [youtube] gdHgiFT6Izs: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:20:26.401Z",
+   "error": "ERROR: [youtube] gdHgiFT6Izs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "goKfbT19nkk",
@@ -3657,8 +3828,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:17.735Z",
-   "error": "ERROR: [youtube] hDWArOambLY: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:20:32.212Z",
+   "error": "ERROR: [youtube] hDWArOambLY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "hll53QjnvsI",
@@ -3700,6 +3871,25 @@
    "candidates": 1,
    "commentary": 0,
    "reviewedAt": "2026-11-03T18:50:20.497Z"
+  },
+  {
+   "id": "huG4GOjBZUg",
+   "title": "RuneScape: Dragonwilds Kuldra. Not the best run but I’m still proud of it ",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:17:02.845Z",
+   "error": "ERROR: [youtube] huG4GOjBZUg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "jAVO0M4eVXQ",
@@ -3755,6 +3945,25 @@
    "candidates": 0,
    "commentary": 0,
    "reviewedAt": "2026-11-03T16:33:35.187Z"
+  },
+  {
+   "id": "kHTwIHWNdk0",
+   "title": "Runescape: Dragonwilds - PS5 Solo Kuldra Raid No Skips",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:20:45.322Z",
+   "error": "ERROR: [youtube] kHTwIHWNdk0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "kIFZmk5P6CQ",
@@ -3832,6 +4041,44 @@
    "error": "ERROR: [youtube] lTG0EuXuqDs: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
   },
   {
+   "id": "lZMLlup2OIo",
+   "title": "Defeating Kuldra Solo on Runescape Dragonwilds",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:17:19.057Z",
+   "error": "ERROR: [youtube] lZMLlup2OIo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
+   "id": "m6qOS_6w8hM",
+   "title": "RuneScape: Dragonwilds Kuldra run",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:17:34.976Z",
+   "error": "ERROR: [youtube] m6qOS_6w8hM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "mdwDaRj889w",
    "title": "RuneScape: Dragonwilds kuldra solo first attempt",
    "author": null,
@@ -3847,8 +4094,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:20.354Z",
-   "error": "ERROR: [youtube] mdwDaRj889w: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:17:41.720Z",
+   "error": "ERROR: [youtube] mdwDaRj889w: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "mtSM06FEliU",
@@ -3866,8 +4113,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:22.571Z",
-   "error": "ERROR: [youtube] mtSM06FEliU: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:17:53.600Z",
+   "error": "ERROR: [youtube] mtSM06FEliU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "n5unPmnfP6A",
@@ -3887,6 +4134,25 @@
    "commentary": 0,
    "reviewedAt": "2026-11-03T21:49:19.621Z",
    "error": "ERROR: [youtube] n5unPmnfP6A: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
+  },
+  {
+   "id": "nJv6CTlftlk",
+   "title": "Scorned Wilderness Speedrun Version 1.0 | RuneScape Dragonwilds (FINAL BOSS SPOILERS)",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:18:06.896Z",
+   "error": "ERROR: [youtube] nJv6CTlftlk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "neLGN1LJlsc",
@@ -3922,8 +4188,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:22.819Z",
-   "error": "ERROR: [youtube] nh3DQ2ODfsE: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:17:55.554Z",
+   "error": "ERROR: [youtube] nh3DQ2ODfsE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "nhTtRoKPE1E",
@@ -4135,8 +4401,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:24.994Z",
-   "error": "ERROR: [youtube] pOhcjk1BAhM: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:18:10.986Z",
+   "error": "ERROR: [youtube] pOhcjk1BAhM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "pfnpOpK8j4I",
@@ -4154,8 +4420,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:45.183Z",
-   "error": "ERROR: [youtube] pfnpOpK8j4I: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:21:02.771Z",
+   "error": "ERROR: [youtube] pfnpOpK8j4I: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "pshWjGU1gG4",
@@ -4192,8 +4458,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:27.560Z",
-   "error": "ERROR: [youtube] q1mvFUqCW34: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:18:25.031Z",
+   "error": "ERROR: [youtube] q1mvFUqCW34: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "q2swnvvkbTs",
@@ -4211,8 +4477,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:27.630Z",
-   "error": "ERROR: [youtube] q2swnvvkbTs: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:18:39.068Z",
+   "error": "ERROR: [youtube] q2swnvvkbTs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "qxVf21XQxsw",
@@ -4230,8 +4496,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:29.974Z",
-   "error": "ERROR: [youtube] qxVf21XQxsw: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:18:44.386Z",
+   "error": "ERROR: [youtube] qxVf21XQxsw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "r1nrG2NlW-g",
@@ -4406,6 +4672,25 @@
    "reviewedAt": "2026-11-03T17:46:12.854Z"
   },
   {
+   "id": "sitvfoNPei0",
+   "title": "RuneScape Dragonwilds | Already OP at Checkpoint 1! Scorned Wilderness Raid Guide",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:22:48.109Z",
+   "error": "ERROR: [youtube] sitvfoNPei0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "tR8yKZqnqqQ",
    "title": "Kuldra's Wrath Wand is OP — 9,999 to 11,499 Orb Damage! | RuneScape: Dragonwilds",
    "author": "GamingFilmLLC",
@@ -4575,6 +4860,25 @@
    "error": "ERROR: [youtube] wOF8HgyWj4Q: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))"
   },
   {
+   "id": "wgRtHLhe3nQ",
+   "title": "Speed running KULDRA, help me pass the time!",
+   "author": null,
+   "status": "error",
+   "runStatus": null,
+   "rank": null,
+   "level": "light",
+   "duration": null,
+   "statedTime": null,
+   "splits": [],
+   "complete": false,
+   "transcript": null,
+   "anomalies": 0,
+   "candidates": 0,
+   "commentary": 0,
+   "reviewedAt": "2026-12-28T17:19:00.873Z",
+   "error": "ERROR: [youtube] wgRtHLhe3nQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+  },
+  {
    "id": "wvmXHt_gcws",
    "title": "RuneScape: Dragonwilds Kuldra Solo",
    "author": "anthony soto",
@@ -4683,8 +4987,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:34.897Z",
-   "error": "ERROR: [youtube] xv55VjOI9ws: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:19:28.190Z",
+   "error": "ERROR: [youtube] xv55VjOI9ws: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "xx0vKHteU8o",
@@ -4702,8 +5006,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:35.133Z",
-   "error": "ERROR: [youtube] xx0vKHteU8o: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:19:34.302Z",
+   "error": "ERROR: [youtube] xx0vKHteU8o: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "y4kwQBC0sMg",
@@ -4721,8 +5025,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:37.319Z",
-   "error": "ERROR: [youtube] y4kwQBC0sMg: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:19:47.836Z",
+   "error": "ERROR: [youtube] y4kwQBC0sMg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "ynjeXmaFyVU",
@@ -4816,8 +5120,8 @@
    "anomalies": 0,
    "candidates": 0,
    "commentary": 0,
-   "reviewedAt": "2026-11-26T17:18:37.628Z",
-   "error": "ERROR: [youtube] zblPBXFES0E: This content isn’t available."
+   "reviewedAt": "2026-12-28T17:19:53.253Z",
+   "error": "ERROR: [youtube] zblPBXFES0E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
   },
   {
    "id": "zl7R_N-vByw",

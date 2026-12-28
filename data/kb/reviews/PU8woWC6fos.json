@@ -1,11 +1,11 @@
 {
  "id": "PU8woWC6fos",
  "url": "https://www.youtube.com/watch?v=PU8woWC6fos",
- "reviewedAt": "2026-11-26T17:18:25.014Z",
+ "reviewedAt": "2026-12-28T17:18:24.871Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] PU8woWC6fos: This content isn’t available.",
+ "error": "ERROR: [youtube] PU8woWC6fos: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "Kuldra speed run, no skips"
 }

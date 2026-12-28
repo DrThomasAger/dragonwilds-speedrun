@@ -1,0 +1,11 @@
+{
+ "id": "kHTwIHWNdk0",
+ "url": "https://www.youtube.com/watch?v=kHTwIHWNdk0",
+ "reviewedAt": "2026-12-28T17:20:45.322Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "error",
+ "error": "ERROR: [youtube] kHTwIHWNdk0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
+ "title": "Runescape: Dragonwilds - PS5 Solo Kuldra Raid No Skips"
+}

@@ -1,11 +1,11 @@
 {
  "id": "Adf65cHhKwk",
  "url": "https://www.youtube.com/watch?v=Adf65cHhKwk",
- "reviewedAt": "2026-11-26T17:18:40.010Z",
+ "reviewedAt": "2026-12-28T17:20:10.745Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] Adf65cHhKwk: This content isn’t available.",
+ "error": "ERROR: [youtube] Adf65cHhKwk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "RuneScape DRAGONWILDS  / FULL SCORNED WILDERNESS RUN / DRAGON PLATEBODY SOON??"
 }

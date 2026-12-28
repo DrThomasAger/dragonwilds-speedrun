@@ -1,12 +1,11 @@
 {
  "id": "7_htSZ7NtLA",
  "url": "https://www.youtube.com/watch?v=7_htSZ7NtLA",
- "reviewedAt": "2026-12-25T14:17:41.340Z",
+ "reviewedAt": "2026-12-28T17:15:36.458Z",
  "pipelineVersion": 1,
  "level": "light",
- "status": "deferred",
- "error": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
- "rateLimited": true,
- "botBlock": true,
+ "status": "error",
+ "error": "ERROR: [youtube] 7_htSZ7NtLA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
  "title": "RuneScape: Dragonwilds_Kuldra Solo"
 }

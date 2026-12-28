@@ -1,0 +1,11 @@
+{
+ "id": "1SNXhrg8rHA",
+ "url": "https://www.youtube.com/watch?v=1SNXhrg8rHA",
+ "reviewedAt": "2026-12-28T17:21:21.582Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "error",
+ "error": "ERROR: [youtube] 1SNXhrg8rHA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
+ "title": "Dragonwilds Developer Discusses Quests, Speedrunning, and the Raid | Dragons Gone Wild Podcast #2"
+}

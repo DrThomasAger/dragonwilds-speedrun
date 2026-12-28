@@ -1,11 +1,11 @@
 {
  "id": "q2swnvvkbTs",
  "url": "https://www.youtube.com/watch?v=q2swnvvkbTs",
- "reviewedAt": "2026-11-26T17:18:27.630Z",
+ "reviewedAt": "2026-12-28T17:18:39.068Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] q2swnvvkbTs: This content isn’t available.",
+ "error": "ERROR: [youtube] q2swnvvkbTs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "KULDRA SOLO IN UNDER 3 MINUTES Runescape Dragonwilds 1.0"
 }

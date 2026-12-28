@@ -1,0 +1,11 @@
+{
+ "id": "lZMLlup2OIo",
+ "url": "https://www.youtube.com/watch?v=lZMLlup2OIo",
+ "reviewedAt": "2026-12-28T17:17:19.057Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "error",
+ "error": "ERROR: [youtube] lZMLlup2OIo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
+ "title": "Defeating Kuldra Solo on Runescape Dragonwilds"
+}

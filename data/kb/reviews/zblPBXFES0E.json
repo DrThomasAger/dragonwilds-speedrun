@@ -1,11 +1,11 @@
 {
  "id": "zblPBXFES0E",
  "url": "https://www.youtube.com/watch?v=zblPBXFES0E",
- "reviewedAt": "2026-11-26T17:18:37.628Z",
+ "reviewedAt": "2026-12-28T17:19:53.253Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] zblPBXFES0E: This content isn’t available.",
+ "error": "ERROR: [youtube] zblPBXFES0E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "Speed running KULDRA"
 }
