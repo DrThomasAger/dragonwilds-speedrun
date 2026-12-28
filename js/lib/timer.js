@@ -29,6 +29,7 @@ export class SplitTimer {
   pause() {
     if (this.phase === 'running') { this.phase = 'paused'; this.pausedAt = performance.now(); }
     else if (this.phase === 'paused') { this.pausedTotal += performance.now() - this.pausedAt; this.phase = 'running'; }
+    else return;
     this.emit('pause');
   }
   emit(type) { this.onChange && this.onChange(type, this); }
@@ -51,7 +52,7 @@ export function recordAttempt(rec, splits, { done, at = Date.now() }) {
     if (rec.best[k] == null || s < rec.best[k]) { rec.best[k] = s; golds.push(k); }
   });
   const time = done ? splits[splits.length - 1] : null;
-  const isPB = done && (!rec.pb || time < rec.pb.time);
+  const isPB = done && time != null && time > 0 && (!rec.pb || time < rec.pb.time);
   if (isPB) rec.pb = { splits: splits.slice(), time, at };
   rec.attempts.push({ at, splits: splits.slice(), time, done });
   if (done) rec.runs = (rec.runs || 0) + 1; else rec.resets = (rec.resets || 0) + 1;

@@ -6,9 +6,12 @@
 const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 
 export function toLssTime(s) {
-  if (s == null || !isFinite(s)) return null;
-  const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s - hh * 3600 - mm * 60;
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${ss.toFixed(7).padStart(10, '0')}`;
+  if (s == null || !isFinite(s) || s < 0) return null;
+  const ticks = Math.round(s * 1e7);
+  const totalSec = Math.floor(ticks / 1e7);
+  const frac = ticks - totalSec * 1e7;
+  const hh = Math.floor(totalSec / 3600), mm = Math.floor((totalSec % 3600) / 60), ss = totalSec % 60;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(frac).padStart(7, '0')}`;
 }
 export function fromLssTime(str) {
   if (!str) return null;
@@ -80,7 +83,7 @@ export function importLss(xml) {
   if (doc.querySelector('parsererror') || !doc.querySelector('Run > Segments')) throw new Error('Not a LiveSplit .lss file');
   const realTime = el => (el ? fromLssTime((el.querySelector('RealTime') || {}).textContent) : null);
   const segs = [...doc.querySelectorAll('Run > Segments > Segment')];
-  const names = segs.map(s => s.querySelector('Name').textContent.trim());
+  const names = segs.map(s => (s.querySelector('Name')?.textContent || '').trim());
   const comparisons = {};
   const pbSplits = segs.map(s => realTime([...s.querySelectorAll('SplitTimes > SplitTime')].find(x => x.getAttribute('name') === 'Personal Best')));
   segs.forEach((s, k) => s.querySelectorAll('SplitTimes > SplitTime').forEach(x => {
@@ -103,6 +106,6 @@ export function importLss(xml) {
     const time = realTime(a);
     return { at: parseDate(a.getAttribute('started')), splits, time, done: time != null };
   });
-  const complete = pbSplits.every(x => x != null);
+  const complete = pbSplits.length > 0 && pbSplits.every(x => x != null);
   return { names, pb: complete ? { splits: pbSplits, time: pbSplits[pbSplits.length - 1] } : null, best, attempts, comparisons, game: (doc.querySelector('Run > GameName') || {}).textContent, category: (doc.querySelector('Run > CategoryName') || {}).textContent };
 }

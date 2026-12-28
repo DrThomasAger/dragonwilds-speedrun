@@ -4,7 +4,7 @@
 //   PORT=8080 npm start  -> custom port
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -13,7 +13,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.md': 'text/markdown; charset=utf-8',
-  '.lss': 'application/xml; charset=utf-8',
+  '.lss': 'application/xml; charset=utf-8', '.smile': 'text/plain; charset=utf-8',
   // the public guide in speedrunning-guide: narration, video, captions and feeds
   '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
@@ -22,8 +22,8 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     let p = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
-    let file = join(ROOT, p);
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let file = resolve(ROOT, p);
+    if (file !== ROOT && !file.startsWith(ROOT + sep)) { res.writeHead(403).end(); return; }
     const s = await stat(file).catch(() => null);
     if (s && s.isDirectory()) file = join(file, 'index.html');
     const body = await readFile(file);
