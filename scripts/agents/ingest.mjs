@@ -23,6 +23,7 @@ import { typedQueue, withoutPasteTags } from './typed-queue.mjs';
 import { THROUGH_A_PROGRAM, throughAProgram, isSummary } from './through-a-program.mjs';
 import { nameCopies } from './one-session.mjs';
 import { besideItsTurn } from './thinking.mjs';
+import { missingRows } from './rows-from-files.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -1290,6 +1291,10 @@ const ranSources = new Set(sources.map(s => s.source));
 const ranConvSources = new Set(index.map(c => c.source));
 const newFiles = new Set(index.map(c => c.file));
 const finalIndex = [...prevIndex.filter(c => !newFiles.has(c.file)), ...index];
+// A conversation in the store with no row, as after an index that was lost, is given its row from its own file.
+const fromFiles = missingRows(CONV_DIR, finalIndex);
+if (fromFiles.rows.length) { finalIndex.push(...fromFiles.rows); RUN.rowsFromFiles = fromFiles.rows.length; log(fromFiles.rows.length, 'rows made from their files'); }
+if (fromFiles.unread.length) log(fromFiles.unread.length, 'files with no row could not be read', fromFiles.unread.slice(0, 5));
 const finalSources = [...prevSources.filter(s => !ranSources.has(s.source)), ...sources];
 finalIndex.sort((a, b) => String(a.started).localeCompare(String(b.started)));
 const copies = nameCopies(finalIndex);
