@@ -1,11 +1,12 @@
 {
  "id": "45256p4Dnt8",
  "url": "https://www.youtube.com/watch?v=45256p4Dnt8",
- "reviewedAt": "2026-12-28T17:15:18.563Z",
+ "reviewedAt": "2026-12-30T14:42:45.821Z",
  "pipelineVersion": 1,
  "level": "light",
- "status": "error",
- "error": "ERROR: [youtube] 45256p4Dnt8: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
- "rateLimited": false,
+ "status": "deferred",
+ "error": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
+ "rateLimited": true,
+ "botBlock": true,
  "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3"
 }

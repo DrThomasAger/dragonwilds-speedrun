@@ -1545,12 +1545,15 @@
    "title": "RuneScape Dragonwilds: Solo Kuldra Speedrun [6:45]"
   },
   "3Tut7hgfPNI": {
-   "status": "error",
+   "status": "deferred",
    "level": "light",
    "reviewedAt": "2026-12-28T17:15:04.694Z",
    "attempts": 1,
-   "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
-   "title": "RuneScape Dragonwilds - Solo Kuldra Grind"
+   "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "title": "RuneScape Dragonwilds - Solo Kuldra Grind",
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:45.816Z",
+   "deferredAt": "2026-12-30T14:42:45.816Z"
   },
   "A6q-3eHUPtI": {
    "status": "error",
@@ -1569,20 +1572,26 @@
    "title": "Speed running KULDRA, help me pass the time!"
   },
   "5u3CQ034wSY": {
-   "status": "error",
+   "status": "deferred",
    "level": "light",
    "reviewedAt": "2026-12-28T17:15:21.163Z",
    "attempts": 1,
-   "lastError": "ERROR: [youtube] 5u3CQ034wSY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
-   "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)"
+   "lastError": "ERROR: [youtube] 5u3CQ034wSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)",
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:47.442Z",
+   "deferredAt": "2026-12-30T14:42:47.442Z"
   },
   "45256p4Dnt8": {
-   "status": "error",
+   "status": "deferred",
    "level": "light",
    "reviewedAt": "2026-12-28T17:15:18.563Z",
    "attempts": 1,
-   "lastError": "ERROR: [youtube] 45256p4Dnt8: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
-   "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3"
+   "lastError": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3",
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:47.394Z",
+   "deferredAt": "2026-12-30T14:42:47.394Z"
   },
   "7_htSZ7NtLA": {
    "status": "error",
@@ -1889,12 +1898,15 @@
    "title": "RuneScape: Dragonwilds kuldra"
   },
   "15yQboVdyR0": {
-   "status": "error",
+   "status": "deferred",
    "level": "light",
    "reviewedAt": "2026-12-28T17:15:04.694Z",
    "attempts": 1,
-   "lastError": "ERROR: [youtube] 15yQboVdyR0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
-   "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles"
+   "lastError": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
+   "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles",
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:45.857Z",
+   "deferredAt": "2026-12-30T14:42:45.857Z"
   },
   "eM9YQRKMb-E": {
    "status": "error",

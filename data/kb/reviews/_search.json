@@ -1,60 +1,60 @@
 {
- "at": "2026-12-28T17:15:04.677Z",
+ "at": "2026-12-30T14:42:44.317Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-28T17:14:52.523Z",
+   "at": "2026-12-30T14:42:32.282Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-28T17:14:53.542Z",
+   "at": "2026-12-30T14:42:33.212Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-28T17:14:54.453Z",
+   "at": "2026-12-30T14:42:34.062Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-28T17:14:55.380Z",
+   "at": "2026-12-30T14:42:35.212Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-28T17:14:56.281Z",
+   "at": "2026-12-30T14:42:36.090Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-28T17:14:57.167Z",
+   "at": "2026-12-30T14:42:37.139Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-28T17:14:58.062Z",
+   "at": "2026-12-30T14:42:38.067Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-28T17:14:58.995Z",
+   "at": "2026-12-30T14:42:38.988Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-28T17:14:59.997Z",
+   "at": "2026-12-30T14:42:39.875Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-28T17:15:00.950Z",
+   "at": "2026-12-30T14:42:40.735Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-28T17:15:01.871Z",
+   "at": "2026-12-30T14:42:41.584Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-28T17:15:02.852Z",
+   "at": "2026-12-30T14:42:42.639Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-28T17:15:03.809Z",
+   "at": "2026-12-30T14:42:43.518Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-28T17:15:04.677Z",
+   "at": "2026-12-30T14:42:44.317Z",
    "n": 20
   }
  },
@@ -104,7 +104,7 @@
     "kuldra raid gameplay"
    ],
    "title": "Legacy World Record (9:37 ChiefWes) - Scorned Wilderness & Kuldra Speedrun | RS: Dragonwilds 1.0.0.6",
-   "author": "TigRS and wes",
+   "author": "RScaper and wes",
    "duration": 579
   },
   "SmA7HV-ZlZ0": {
@@ -650,7 +650,8 @@
     "dragonwilds raid full run",
     "kuldra raid gameplay",
     "dragonwilds kuldra skip",
-    "kuldra raid 1.0.1.2"
+    "kuldra raid 1.0.1.2",
+    "scorned wilderness full run"
    ],
    "title": "[23 min] RuneScape Dragonwilds Raid 1 Full Run patch 1.0.1 (Heart skip and Poison skip)",
    "duration": 1382,
@@ -1647,7 +1648,8 @@
    "id": "sNllJ4Qm6RY",
    "firstSeen": "2026-11-04T14:52:14.582Z",
    "queries": [
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "dragonwilds raid speedrun"
    ],
    "title": "Runescape Dragonwilds Kuldra Raid 4:14 Glitched Any%",
    "duration": 270,
@@ -3259,11 +3261,33 @@
    "id": "eM9YQRKMb-E",
    "firstSeen": "2026-12-27T13:57:55.331Z",
    "queries": [
-    "kuldra speedrun"
+    "kuldra speedrun",
+    "dragonwilds kuldra skip"
    ],
    "title": "RuneScape: Dragonwilds Kuldra sub 30! SOLO",
-   "author": "NemerusX",
+   "author": "Savy clips ",
    "duration": 1561
+  },
+  "UHZTVPbQaeM": {
+   "id": "UHZTVPbQaeM",
+   "firstSeen": "2026-12-30T14:42:32.282Z",
+   "queries": [
+    "scorned wilderness full run",
+    "scorned wilderness raid"
+   ],
+   "title": "Dragonwilds Scorned Wilderness Raid Speed Run 33m36s",
+   "author": "Nick N",
+   "duration": 2036
+  },
+  "GMAATUHedvg": {
+   "id": "GMAATUHedvg",
+   "firstSeen": "2026-12-30T14:42:38.067Z",
+   "queries": [
+    "dragonwilds kuldra first kill"
+   ],
+   "title": "RuneScape Dragonwilds: How Will the Blood Crystal Saga Begin?",
+   "author": "Primitive Nomad",
+   "duration": 898
   }
  }
 }
