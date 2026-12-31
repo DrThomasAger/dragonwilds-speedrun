@@ -23,10 +23,10 @@ function plant(change = () => {}) {
 }
 function go({ args = [], before = '' } = {}) {
   const pre = path.join(dir, 'before.mjs'); if (before) fs.writeFileSync(pre, before);
-  const r = spawnSync(process.execPath, [...(before ? ['--import', 'file:///' + pre.replace(/\\/g, '/')] : []), path.join(here, 'store-checks.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, SANGHA_STORE: dir, SANGHA_CHECKS_OUT: '', PLANTED: dir } });
+  const r = spawnSync(process.execPath, [...(before ? ['--import', 'file:///' + pre.replace(/\\/g, '/')] : []), path.join(here, 'store-checks.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, SANGHA_STORE: dir, SANGHA_CHECKS_OUT: '', SANGHA_TRANSCRIPTS: path.join(dir, 'projects'), PLANTED: dir } });
   let found = null; try { found = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {} return { code: r.status, out: r.stdout + r.stderr, found };
 }
-const run = change => { plant(change); return go(); }, N = 15;
+const run = change => { plant(change); return go(); }, N = 17;
 const e = run(); is('a store equal to its files passes each check', e.code === 0 && e.found?.checks.length === N && e.found.checks.every(c => c.equal && c.differ === 0), e.out);
 is('what it found has its time, the store it read and the rows', Date.parse(e.found?.at) > 0 && e.found.store === '2026-12-22T10:30:00.000Z' && e.found.rows === 3, JSON.stringify(e.found).slice(0, 300));
 is('no half written file stays', !fs.readdirSync(dir).some(f => /writing/.test(f)));
@@ -71,12 +71,29 @@ const third = `const c = path.join(d, 'conversations', 'claude-code-rose.json'),
 { plant(); const r = go({ before: reader.replace('STEP', third + `const i = path.join(d, 'index.json'), x = JSON.parse(was(i, 'utf8')); x.conversations[0].turns = 3; x.conversations[0].roles.assistant = 2; fs.writeFileSync(i, JSON.stringify(x));`) }); is('a store that was written meanwhile is read again, and is equal', r.code === 0 && r.found.checks.every(c => c.equal), r.out.slice(0, 700)); }
 { plant(p => { p.rows[0].turns = 3; p.lock = { pid: 999999999, started: new Date().toISOString() }; }); const r = go(); is('the lock of a run that has ended leaves a difference as it is', r.code === 1 && off(r).join() === 'the row counts the turns of its file 1', r.out.slice(0, 700)); }
 
+// the sessions on this PC beside the store, by the names of their files
+const ids = [1, 2, 3].map(n => `${String(n).repeat(8)}-2222-4333-8444-555555555555`), DAY = 86400000, told = r => r.found?.sessions || {}, today = new Date().toISOString().slice(0, 10);
+const put = (id, age = DAY, folder = 'pond') => { const f = path.join(dir, 'projects', folder, id + '.jsonl'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, 'a transcript that is not opened'); const t = new Date(Date.parse('2026-12-22T10:30:00.000Z') - age); fs.utimesSync(f, t, t); return f; };
+const stored = p => { p.rows.push({ source: 'claude-code', id: ids[0], title: 'A pond', started: T, ended: T, file: `claude-code-${ids[0]}.json`, turns: 1, roles: { user: 1 } }); p.turns[`claude-code-${ids[0]}.json`] = [say('user', 'look at the pond')]; };
+const seenAs = more => { const s = path.join(dir, 'transcripts-seen.json'), j = JSON.parse(fs.readFileSync(s, 'utf8')); fs.writeFileSync(s, JSON.stringify({ ...j, ...more })); }, way = (id, more = {}) => ({ id, reading: CLAUDE_READING, ...more });
+{ plant(stored); put(ids[0]); const r = go(); is('a session with its conversation is no difference', r.code === 0 && told(r)['on this PC'] === 1 && told(r)['read and without a conversation'] === 0, r.out.slice(0, 700)); }
+{ plant(stored); put(ids[0]); put(ids[1]); const r = go(); is('a session the reader has not met in two hours is found', r.code === 1 && off(r).join() === 'every session on this PC was read within two hours 1' && r.found.wrong['every session on this PC was read within two hours'][0] === ids[1], r.out.slice(0, 700)); }
+{ plant(stored); put(ids[0]); put(ids[1], 3600000); const r = go(); is('one that was written in the last two hours is left to the next run', r.code === 0, r.out.slice(0, 700)); }
+{ plant(stored); put(ids[0]); seenAs({ [put(ids[1])]: way(ids[1], { nothing: true }) }); const r = go(); is('one the reader found nothing to keep in is counted as such', r.code === 0 && told(r)['with nothing to keep'] === 1 && told(r)['read and without a conversation'] === 0, r.out.slice(0, 700)); }
+{ plant(stored); put(ids[0]); const a = put(ids[1]); seenAs({ [a]: way(ids[1]) }); let r = go(); is('one that was missing when the check began is counted and is no difference', r.code === 0 && told(r)['first missing on']['when this check began'] === 1, r.out.slice(0, 700));
+  const b = put(ids[2]); seenAs({ [b]: way(ids[2]) }); r = go(); is('one that is missing since is told of on its day', r.code === 1 && off(r).join() === 'every session the store has read has its conversation 1' && told(r)['first missing on'][today] === 1, r.out.slice(0, 700));
+  r = go(); is('and again in each run of that day', r.code === 1 && told(r)['first missing on'][today] === 1, r.out.slice(0, 700));
+  const f = JSON.parse(fs.readFileSync(out, 'utf8')); f.sessions['first missing on'] = { 'when this check began': 1, '2026-12-01': 1 }; fs.writeFileSync(out, JSON.stringify(f)); r = go(); is('the day after it stays written down and is no difference', r.code === 0 && told(r)['first missing on']['2026-12-01'] === 1 && told(r)['read and without a conversation'] === 2, r.out.slice(0, 700));
+  fs.rmSync(b); r = go(); is('one that is no longer missing is taken off its day', r.code === 0 && JSON.stringify(told(r)['first missing on']) === '{"when this check began":1}', r.out.slice(0, 700)); }
+{ plant(stored); put(ids[0]); const a = put(ids[1]), b = put(ids[1], DAY, 'meadow'); seenAs({ [a]: way(ids[1], { nothing: true }), [b]: way(ids[1]) }); const r = go(); is('a session of two transcripts has nothing to keep only when both have', told(r)['on this PC'] === 2 && told(r)['with nothing to keep'] === 0 && told(r)['read and without a conversation'] === 1, r.out.slice(0, 700)); }
+{ plant(stored); const r = go(); is('a PC with no transcripts is no difference', r.code === 0 && told(r)['on this PC'] === 0, r.out.slice(0, 700)); }
+
 // two checks at one time, and a program that has the result open
 { plant(p => { p.last = { at: '2026-12-21T07:20:00.000Z', checks: [] }; }); const h = fs.openSync(out, 'r'); const r = go(); fs.closeSync(h); is('the result is put in place while a program has the earlier one open', r.code === 0 && r.found.checks?.length === N && !fs.readdirSync(dir).some(f => /writing/.test(f)), r.out.slice(0, 700)); }
 { plant(); const r = go({ before: `import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; const was = fs.renameSync; let once = false; fs.renameSync = (a, b) => { if (!once && !process.env.SECOND) { once = true; const r = spawnSync(process.execPath, [${JSON.stringify(path.join(here, 'store-checks.mjs'))}], { env: { ...process.env, SECOND: '1', NODE_OPTIONS: '' } }); console.log('second ' + r.status); } return was(a, b); };` }); is('two checks at one time both end, and the result is whole', r.code === 0 && /second 0/.test(r.out) && r.found?.checks.length === N, r.out.slice(0, 700)); }
 
 // when a run is due
-const NOW = new Date().toISOString(), last = (at, checks = e.found.checks) => ({ at, checks }), due = (what, l, want) => { plant(p => { p.last = l; }); const r = go({ args: ['when-due'] }), ran = / of 15 pass/.test(r.out); is(what, r.code === 0 && ran === want, r.out.slice(0, 400)); };
+const NOW = new Date().toISOString(), last = (at, checks = e.found.checks) => ({ at, checks }), due = (what, l, want) => { plant(p => { p.last = l; }); const r = go({ args: ['when-due'] }), ran = / of 17 pass/.test(r.out); is(what, r.code === 0 && ran === want, r.out.slice(0, 400)); };
 due('the first run of a day is due', last(new Date(Date.now() - 26 * 3600000).toISOString()), true); due('a second run of a day is not', last(NOW), false); due('it is due with no result', null, true); due('it is due with half a result', '{"at":"2026', true); due('it is due with a result without a time', { checks: e.found.checks }, true);
 due('it is due when the last time is still to come', last(new Date(Date.now() + 26 * 3600000).toISOString()), true); due('it is due while a check differs', last(NOW, e.found.checks.map((c, i) => i ? c : { ...c, equal: false, differ: 1 })), true); due('it is due when the checks are others', last(NOW, e.found.checks.slice(1)), true);
 fs.rmSync(dir, { recursive: true, force: true }); console.log(`${good} of ${all} pass`); process.exitCode = good === all ? 0 : 1;

@@ -7,14 +7,17 @@
 // Instances view of Smile Client and for a later run to be set beside this one. The hourly task runs it with when-due.
 // Exit code 0 when all are equal or nothing is due, 1 when a check differs, 2 when the store was being written meanwhile.
 import fs from 'node:fs'; import path from 'node:path';
-import { putInPlace, CLAUDE_READING } from './lib.mjs';
+import { putInPlace, CLAUDE_READING, HOME } from './lib.mjs';
 const STORE = process.env.SANGHA_STORE || process.env.SANGHA_KB_OUT || 'D:/Work/Sangha History/vault/agents', CONV = path.join(STORE, 'conversations'), INDEX = path.join(STORE, 'index.json');
 const OUT = process.env.SANGHA_CHECKS_OUT || path.join(STORE, 'store-checks.json');
+// The folder Claude Code keeps its transcripts in, one folder of it for each project.
+const TRANSCRIPTS = process.env.SANGHA_TRANSCRIPTS || path.join(HOME, '.claude', 'projects');
 const MARK = /…\[\+(\d+) chars\]$/, SPOKEN = new Set(['user', 'agent', 'assistant']), one = s => String(s).replace(/^\[CMD\] /, '').replace(MARK, '').replace(/\s+/g, '');
 // No name has a comma, since the Instances view writes the names of the checks that differ one after another with commas.
 const NAMES = ['every row has its file', 'every file has a row or its words are under one', 'one id once in a source', 'one file under one row', 'the index counts its rows',
   'the row has the source and id and title and times of its file', 'the row counts the turns of its file', 'the row counts each role of its file', 'a turn in part is shorter than its whole',
-  'a turn has words or thinking or a file', 'a copy names a session that is there', 'a copy names the session itself', 'a copy is of the session it names', 'a session and its copies name each other', 'every transcript was read the newest way'];
+  'a turn has words or thinking or a file', 'a copy names a session that is there', 'a copy names the session itself', 'a copy is of the session it names', 'a session and its copies name each other', 'every transcript was read the newest way',
+  'every session on this PC was read within two hours', 'every session the store has read has its conversation'];
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 // A conversation of the store, or an error that says what the file is instead.
 const read = f => { const c = json(path.join(CONV, f)); if (!c || !Array.isArray(c.turns)) throw new Error('no list of turns'); if (c.turns.some(t => !t || typeof t !== 'object')) throw new Error('a turn that is no turn'); return c; };
@@ -30,6 +33,28 @@ const day = t => new Date(t).toLocaleDateString('en-GB'), whyDue = (now = Date.n
   if (checks.map(c => c.name).join() !== NAMES.join()) return 'the checks are others than those of the last result'; if (off.length) return `${off.length} of the last result differ`;
   return '';
 };
+
+// The sessions of Claude Code on this PC beside the conversations of the store, by the names of their files. No transcript is
+// opened here. The reader marks a session it found nothing to keep in, and the others with no conversation are counted. Those
+// that were so when this check began are written down as such. More of them than before are told of on the day they are first
+// missing, and the count of each such day stays in the result, so a gap is seen when it comes and stays written down.
+const idOf = f => (/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.jsonl?$/.exec(f) || [])[1];
+function sessionsBeside(files, seen, generated, before) {
+  const has = new Set(files.map(idOf)), read = new Map(), here = new Map(), late = []; let nothing = 0, gone = 0;
+  for (const [f, v] of Object.entries(seen || {})) { const id = v?.agent ? null : idOf(f); if (id) read.set(id, (read.get(id) ?? true) && v.nothing === true); }
+  let folders = []; try { folders = fs.readdirSync(TRANSCRIPTS, { withFileTypes: true }).filter(d => d.isDirectory()); } catch {}
+  for (const d of folders) for (const f of fs.readdirSync(path.join(TRANSCRIPTS, d.name))) { const id = /^[0-9a-f-]{36}\.jsonl$/.test(f) && idOf(f); if (id) here.set(id, [...(here.get(id) || []), path.join(TRANSCRIPTS, d.name, f)]); }
+  for (const [id, at] of here) {
+    if (has.has(id)) continue;
+    if (read.has(id)) { if (read.get(id)) nothing++; else gone++; continue; }
+    if (at.every(f => { try { return fs.statSync(f).mtimeMs < Date.parse(generated) - 2 * 3600000; } catch { return false; } })) late.push(id);
+  }
+  const today = new Date().toISOString().slice(0, 10), days = before?.['first missing on'] ? { ...before['first missing on'] } : { 'when this check began': gone };
+  let more = gone - Object.values(days).reduce((a, b) => a + b, 0);
+  if (more > 0) days[today] = (days[today] || 0) + more;
+  for (const d of Object.keys(days).reverse()) { if (more >= 0) break; const less = Math.min(days[d], -more); days[d] -= less; more += less; if (!days[d] && d !== 'when this check began') delete days[d]; }
+  return { late, today: days[today] || 0, sessions: { 'on this PC': here.size, 'with nothing to keep': nothing, 'read and without a conversation': gone, 'first missing on': days } };
+}
 
 function check() {
   const t0 = Date.now(), before = stamp(), idx = json(INDEX), rows = idx.conversations, by = {}, wrong = {};
@@ -87,9 +112,13 @@ function check() {
   let seen = null; try { seen = json(path.join(STORE, 'transcripts-seen.json')); } catch {}
   const behind = Object.entries(seen || {}).filter(([f, v]) => (v?.reading || 0) < CLAUDE_READING), old = behind.filter(([f]) => fs.existsSync(f));
   for (const [f] of old) note('every transcript was read the newest way', f); if (!seen && by['claude-code']) note('every transcript was read the newest way', 'there is no transcripts-seen.json');
+  let before1 = null; try { before1 = json(OUT).sessions; } catch {}
+  const beside = sessionsBeside([...files, ...rowOf.keys()], seen, idx.generated, before1);
+  for (const id of beside.late) note('every session on this PC was read within two hours', id);
+  for (let i = 0; i < beside.today; i++) note('every session the store has read has its conversation', 'first missing today');
   const checks = NAMES.map(name => ({ name, equal: !wrong[name], differ: (wrong[name] || []).length }));
   return { moved: stamp() !== before, readMs, seen: seen ? Object.keys(seen).length : 0, wrong, result: { at: new Date().toISOString(), store: idx.generated, rows: rows.length, seconds: Math.round((Date.now() - t0) / 1000), checks,
-    copies: { all: copies.length, 'word for word': whole, 'spoken turns': spoken, 'in other words': elsewhere, 'prompts in other words': prompts }, 'files without a row': files.length, 'earlier files of an agent': earlier, by, wrong: Object.fromEntries(Object.entries(wrong).map(([k, v]) => [k, v.slice(0, 33)])) } };
+    copies: { all: copies.length, 'word for word': whole, 'spoken turns': spoken, 'in other words': elsewhere, 'prompts in other words': prompts }, sessions: beside.sessions, 'files without a row': files.length, 'earlier files of an agent': earlier, by, wrong: Object.fromEntries(Object.entries(wrong).map(([k, v]) => [k, v.slice(0, 33)])) } };
 }
 
 function run() {
@@ -100,6 +129,7 @@ function run() {
   const { result: r } = f, off = r.checks.filter(c => !c.equal);
   for (const c of r.checks) console.log(c.equal ? 'pass' : 'FAIL', c.name, c.equal ? '' : `${c.differ}, the first ${f.wrong[c.name].slice(0, 3).join(' | ')}`);
   console.log(`transcripts ${f.seen}, the newest way of reading ${CLAUDE_READING}, files without a row ${r['files without a row']}, of them earlier files of an agent ${r['earlier files of an agent']}`);
+  console.log('sessions', Object.entries(r.sessions).map(([k, n]) => `${k} ${typeof n === 'object' ? JSON.stringify(n) : n}`).join(', '));
   console.log('copies', Object.entries(r.copies).map(([k, n]) => `${k} ${n}`).join(', '));
   for (const [s, b] of Object.entries(r.by)) console.log(s.padEnd(22), Object.entries(b).filter(([k]) => k !== 'apart').map(([k, n]) => `${k} ${n.toLocaleString('en-GB')}`).join(', '));
   const tmp = path.join(path.dirname(OUT), `writing.checks.${process.pid}.tmp`);

@@ -23,7 +23,7 @@ import { typedQueue, withoutPasteTags } from './typed-queue.mjs';
 import { THROUGH_A_PROGRAM, throughAProgram, isSummary } from './through-a-program.mjs';
 import { nameCopies } from './one-session.mjs';
 import { besideItsTurn } from './thinking.mjs';
-import { missingRows } from './rows-from-files.mjs';
+import { missingRows, mendRows } from './rows-from-files.mjs';
 
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const want = s => !only.length || only.includes(s);
@@ -81,6 +81,9 @@ function writeWhole(p, obj, pretty = false) {
 
 const indexPath = path.join(OUT, 'index.json');
 const sourcesPath = path.join(OUT, 'sources.json');
+// The lists of what was read are written after the index. A run that ends before its index then reads the same files again
+// in the next run, where a list written first would tell that run to take the rows of the index before.
+const afterIndex = [];
 // When running a subset, keep the other sources' entries from the previous run.
 // The store only grows: every earlier entry stays unless this run writes the same file again,
 // so conversations ingested on another PC remain beside the ones found here.
@@ -91,7 +94,7 @@ const sources = [];
 const globalClaudeSessionIds = new Set();
 const log = (...a) => console.log('[ingest]', ...a);
 
-const CLAUDE_ROOTS = [
+const CLAUDE_ROOTS = process.env.SANGHA_CLAUDE_ROOTS ? process.env.SANGHA_CLAUDE_ROOTS.split(';') : [
   path.join(HOME, '.claude'),
   'D:\\projects\\dot-claude',
   'D:\\labyrinth\\Exports\\claude-code-projects',
@@ -358,7 +361,8 @@ function ingestClaude() {
           if (pastReadingTime()) { globalClaudeSessionIds.add(was ? was.id : path.basename(fp, '.jsonl')); carried++; continue; }
           if (same && anew.has(was.id)) { seenFiles[fp] = { ...was, reading: CLAUDE_READING }; globalClaudeSessionIds.add(was.id); continue; }
           const conv = parseClaudeFile(fp, { project, originRoot: root });
-          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, reading: CLAUDE_READING };
+          // one with nothing to keep is marked, so store-checks.mjs can tell it from a conversation that left the store
+          seenFiles[fp] = { size: st.size, mtime: st.mtimeMs, id: conv.id, reading: CLAUDE_READING, ...(conv.turns.length ? {} : { nothing: true }) };
           globalClaudeSessionIds.add(conv.id);
           // A shorter one can also have turns the longer one lacks, when a session began in one file and went on in another.
           // Those turns are joined to the store's copy, and the transcript is marked so that they are joined again whenever
@@ -410,7 +414,7 @@ function ingestClaude() {
       }
     }
   }
-  writeJSON(seenPath, seenFiles);
+  afterIndex.push(() => writeJSON(seenPath, seenFiles));
   for (const b of bestMain.values()) index.push(b.entry);
   for (const b of bestSub.values()) index.push(b.entry);
   sources.push({ source: 'claude-code', location: activeRoots.map(r => path.join(r, 'projects')).join(' | '), status: 'ingested', conversations: bestMain.size });
@@ -667,7 +671,7 @@ function ingestClaudeWeb() {
     note: n ? undefined : 'claude.ai web/desktop chats live on Anthropic servers until exported via claude.ai -> Settings -> Privacy -> Export data.',
   });
   // A set with a file that was not read is read again by the next run.
-  if (n && !unread) writeJSON(seenPath, { ...seen, claudeweb: asSeen(every, CLAUDE_WEB_READING) });
+  if (n && !unread) afterIndex.push(() => writeJSON(seenPath, { ...(exists(seenPath) ? readJSON(seenPath) : {}), claudeweb: asSeen(every, CLAUDE_WEB_READING) }));
   RUN.claudeWeb = { files: files.length, conversations: n, unread };
   log('claude-web', n, 'conversations of', files.length, 'files,', unread, 'of them not read');
 }
@@ -860,7 +864,7 @@ function ingestChatGPT() {
   sources.push({ source: 'chatgpt', location: places.join(' | '), status: 'ingested', conversations: n,
     files: files.length, uniqueFiles: byHash.size, perAccount,
     note: 'Deduplicated by conversation id, keeping the copy updated last. A conversation of an export no longer on this PC stays as it was read.' });
-  writeJSON(seenPath, { ...seen, chatgpt: asSeen(every, CHATGPT_READING) });
+  afterIndex.push(() => writeJSON(seenPath, { ...(exists(seenPath) ? readJSON(seenPath) : {}), chatgpt: asSeen(every, CHATGPT_READING) }));
   RUN.chatgpt = { files: files.length, conversations: n, fuller, filled, quiet };
   log('chatgpt', n, 'unique conversations', perAccount, fuller, 'fuller or newer in the store,', filled, 'of their turns written whole,', quiet, 'tool turns, instructions and earlier wordings from another copy');
 }
@@ -1294,6 +1298,9 @@ const finalIndex = [...prevIndex.filter(c => !newFiles.has(c.file)), ...index];
 // A conversation in the store with no row, as after an index that was lost, is given its row from its own file.
 const fromFiles = missingRows(CONV_DIR, finalIndex);
 if (fromFiles.rows.length) { finalIndex.push(...fromFiles.rows); RUN.rowsFromFiles = fromFiles.rows.length; log(fromFiles.rows.length, 'rows made from their files'); }
+let lastChecks = null; try { lastChecks = readJSON(path.join(OUT, 'store-checks.json')); } catch {}
+const mended = mendRows(CONV_DIR, finalIndex, lastChecks);
+if (mended.length) { RUN.rowsMended = mended.length; log(mended.length, 'rows made anew from their files, which the last check found unlike them'); }
 if (fromFiles.unread.length) log(fromFiles.unread.length, 'files with no row could not be read', fromFiles.unread.slice(0, 5));
 const finalSources = [...prevSources.filter(s => !ranSources.has(s.source)), ...sources];
 finalIndex.sort((a, b) => String(a.started).localeCompare(String(b.started)));
@@ -1302,6 +1309,7 @@ const bySource = {};
 for (const c of finalIndex) bySource[c.source] = (bySource[c.source] || 0) + 1;
 writeWhole(indexPath, { generated: new Date().toISOString(), total: finalIndex.length, copies, bySource, conversations: finalIndex });
 writeWhole(sourcesPath, { generated: new Date().toISOString(), sources: finalSources }, true);
+for (const write of afterIndex) write();
 log('index', finalIndex.length, bySource, copies, 'of them a second copy of another');
 // The text that a search of every turn reads is brought up to the store here, so a search has only to read it.
 let searchText; { const t0 = Date.now(); try { searchText = ensureTextStore(); } catch (e) { searchText = { error: String(e.message || e).slice(0, 200) }; } searchText.seconds = Math.round((Date.now() - t0) / 100) / 10; log('search text', searchText); }

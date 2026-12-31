@@ -18,6 +18,23 @@ export function rowOfFile(file, c) {
   };
 }
 
+// A row that is unlike its file. Until 2026-12-31 a run that ended after its list of read transcripts and before its index left
+// each conversation it had written with the row of the run before, and one run of 2026-12-29 left 23 so. The daily check names
+// such a row in store-checks.json, and here it is given the times and counts of its file, in its place in the list. What the
+// index alone knows of a conversation stays in the row. A row whose file has another source or id is left for a person to read.
+const ROW_CHECKS = ['the row has the source and id and title and times of its file', 'the row counts the turns of its file', 'the row counts each role of its file'];
+export function mendRows(dir, rows, last) {
+  const named = new Set(ROW_CHECKS.flatMap(k => last?.wrong?.[k] || []).map(x => (/^(\S+?\.json)(?:\s|$)/.exec(String(x)) || [])[1]).filter(Boolean)), mended = [];
+  if (named.size) rows.forEach((r, i) => {
+    if (!named.has(r.file)) return;
+    let row = null; try { row = rowOfFile(r.file, JSON.parse(fs.readFileSync(path.join(dir, r.file), 'utf8'))); } catch { return; }
+    if (!row || row.source !== r.source || String(row.id) !== String(r.id)) return;
+    const now = { ...r, ...row };
+    if (JSON.stringify(now) !== JSON.stringify(r)) { rows[i] = now; mended.push(r.file); }
+  });
+  return mended;
+}
+
 const agentOf = f => (/(agent-[A-Za-z0-9]+)\.json$/.exec(f) || [])[1], alone = f => /^claude-code-subagent-agent-[A-Za-z0-9]+\.json$/.test(f);
 export function missingRows(dir, rows) {
   const named = new Set(rows.map(r => r.file)), out = [], earlier = [], unread = [];
