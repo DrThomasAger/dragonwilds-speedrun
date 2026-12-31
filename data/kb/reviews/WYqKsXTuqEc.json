@@ -1,11 +1,11 @@
 {
  "id": "WYqKsXTuqEc",
  "url": "https://www.youtube.com/watch?v=WYqKsXTuqEc",
- "reviewedAt": "2026-11-26T17:18:54.958Z",
+ "reviewedAt": "2026-12-28T17:23:05.128Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] WYqKsXTuqEc: This content isn’t available.",
+ "error": "ERROR: [youtube] WYqKsXTuqEc: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "The ULTIMATE Scorned Wilderness Raid Guide | RuneScape: Dragonwilds 1.0! #runescapedragonwilds"
 }

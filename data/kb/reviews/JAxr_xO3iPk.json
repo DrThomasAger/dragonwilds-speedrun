@@ -1,0 +1,11 @@
+{
+ "id": "JAxr_xO3iPk",
+ "url": "https://www.youtube.com/watch?v=JAxr_xO3iPk",
+ "reviewedAt": "2026-12-28T17:22:28.859Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "error",
+ "error": "ERROR: [youtube] JAxr_xO3iPk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
+ "title": "How To Actually Slay Kuldra: Boss Guide (No Skips) "
+}

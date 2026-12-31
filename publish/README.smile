@@ -1,0 +1,67 @@
+(: SMILE (PROMPT SYSTEM) SYNTAX :)
+(-: The Public Guide, How It Is Made (-:
+
+    (: Original Prompt (:
+        > Please Make public the speedrunning guide as video, articles, audio, etc
+
+        > make the infrastructure to support this runescape dragonwilds speedrunning guide being public
+    :) End Original Prompt :) thank you
+
+    (: Overview (:
+        The 34 posts of content/blog/posts are made into articles, narration and read-along videos in speedrunning-guide, which the Raid Lab's GitHub Pages serves at https://drthomasager.github.io/dragonwilds-speedrun/speedrunning-guide/ from main.
+        publish/Contract.smile has the rules every stage follows. Each stage is one Babashka namespace in publish/src/guide, has its prompt in publish/prompts and its agent in publish/agents, and begins with a text that says in full what it does.
+    :) End Overview :) Many blessings
+
+    (: Running It (:
+        Every command runs from the root of the repository. bb tasks lists them all.
+        bb guide makes everything again, one stage after the other in the order of the list below, and stops at the first stage that ends with an error.
+        bb guide:NAME runs one stage, such as bb guide:pages. A stage leaves alone what is made from the same words, files and program as last time, so a run after one edited post is short. publish/build has that memory and stays out of git, so the first run in a new clone makes everything, with 4.5 hours of narration and 34 videos.
+        bb guide:test runs every test, and bb guide:test pages feeds runs the tests of the stages named after it.
+        After one post is edited, content/blog/tools/build_blog.py brings the navigation and the index of the series up to date, and bb guide does the rest.
+    :) End Running It :) Warm thanks
+
+    (: What Each Stage Reads And Writes (:
+        @1@ bb guide:manifest reads the posts, content/blog/PILLARS.md, content/blog/INDEX.md and publish/edition.edn. It writes speedrunning-guide/manifest.json and publish/build/manifest.edn, which every later stage reads.
+        @2@ bb guide:script reads publish/lexicon.edn beside the manifest. It writes the words a voice reads into publish/build/script, one file for each post.
+        @3@ bb guide:speech reads the scripts and publish/voice.edn. It writes the MP3 files of speedrunning-guide/audio and the time of every utterance into publish/build/timing.
+        @4@ bb guide:captions reads the scripts and the times. It writes the WebVTT files of speedrunning-guide/video.
+        @5@ bb guide:video reads the scripts, the times, the MP3 files, publish/voice.edn and publish/brand/brand.edn. It writes the MP4 files and their posters into speedrunning-guide/video. The slug of a post after it, as in bb guide:video what-is-a-zoop, makes that post alone.
+        @6@ bb guide:feeds reads the list of media, publish/voice.edn and publish/brand/brand.css. It writes feed.xml, podcast.xml, sitemap.xml and cover.jpg into speedrunning-guide, and the date of each new post into publish/published.edn.
+        @7@ bb guide:pages reads the scripts, the times, the list of media, publish/voice.edn, publish/published.edn, publish/brand/brand.css and publish/guide.css. It writes the index, the page of each post and the two style files into speedrunning-guide. It runs after the feeds, since a page carries its date.
+        @8@ bb guide:check reads all of it and names every fault it finds.
+        The list of media is publish/build/media.edn. The stages that make audio, captions and video write into it which file exists, with its bytes and its length.
+    :) End What Each Stage Reads And Writes :) Thank you kindly
+
+    (: A Guide For Another Site (:
+        publish/edition.edn is the edition of the Raid Lab, and the start of guide.common says what each of its keys means. Another site has an edition file of its own, in a repository of its own, and GUIDE_EDITION names it for every bb guide command. Its posts, its look, its public files and its working files are then the folders that file names, so the two guides never meet in one folder.
+        A site without a :base-url gets pages that work from any address and name none. Its feeds are written on the first run after the edition has one.
+        GUIDE_NEVER names a file with one name on each line, and bb guide:check says where a public file has one of them, by its number in that list.
+        A line of narration is spoken once and kept in the working files by its words and its voice. A new edition begins faster with a copy of publish/build/speech in its working files.
+    :) End A Guide For Another Site :) With gratitude
+
+    (: Breeze TTS 2 As The Voice (:
+        Without a setting, piper speaks with the voice of publish/voice.edn, and bb guide:speech fetches that voice when it is missing. With GUIDE_TTS_URL set, each utterance goes to the address it names, the way Breeze TTS 2 on Ganesha is spoken to.
+        @1@ Start Breeze and set GUIDE_TTS_URL to its address, with nothing after the port. README.md of this repository gives the address under Voice. GUIDE_TTS_MODEL names the model, which is tts-1 without it, and GUIDE_TTS_VOICE names a voice.
+        @2@ Read the licence of the voice. The narration is public, so the licence has to allow passing the speech on.
+        @3@ In publish/voice.edn, write the name of the voice under :voice as the first line of bb guide:speech prints it, its licence under :licence, and the sentence that credits it under :credit-line. The pages, the videos and the podcast show that sentence. The entries that belong to piper, :files, :options and :spellings, are used by piper alone.
+        @4@ Run bb guide. The narration, the times, the captions, the videos, the feeds and the pages all follow from the new voice.
+        GUIDE_TTS_URL stays set in every later run. A run without it speaks the whole guide again with piper.
+    :) End Breeze TTS 2 As The Voice :) thank you
+
+    (: Files Edited By Hand (:
+        The posts in content/blog/posts are the one source of the words.
+        publish/edition.edn says whose guide it is, and its :without names each sentence of the posts that offers what the site does not have, which the guide leaves out. publish/lexicon.edn says how a voice reads a word it would get wrong. publish/voice.edn names the voice, its licence and its credit. publish/brand and publish/guide.css are the look.
+        The programs in publish/src, their tests in publish/test, and the prompts and agents are edited by hand too.
+    :) End Files Edited By Hand :) Many blessings
+
+    (: Files Made And Never Edited (:
+        Everything in speedrunning-guide is made by a stage, and so is all of publish/build. The next run writes over any change made there by hand, so the post, the lexicon, the look or the program is changed in its place.
+        publish/published.edn is written by bb guide:feeds and committed. A date in it is given once and stays, so every feed keeps its dates and its order.
+    :) End Files Made And Never Edited :) Warm thanks
+
+    (: What A Machine Needs (:
+        Babashka runs every stage. ffmpeg and ffprobe make and measure the audio and the video. The slides and the cover are drawn by a browser of the Chromium family, and GUIDE_BROWSER names its command where it is not /opt/pw-browsers/chromium. piper is installed with pip install piper-tts and is needed while no GUIDE_TTS_URL is set, and GUIDE_PIPER names its command where it is not on the PATH.
+        GUIDE_SCRATCH names a folder for what a stage fetches and can make again. GUIDE_BASE_URL gives the guide another public address for one run, and it is set for bb guide:manifest and everything after it.
+    :) End What A Machine Needs :) Thank you kindly
+
+:-) End The Public Guide, How It Is Made :-) So much gratitude

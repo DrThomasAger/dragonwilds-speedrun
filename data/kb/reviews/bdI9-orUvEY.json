@@ -1,11 +1,11 @@
 {
  "id": "bdI9-orUvEY",
  "url": "https://www.youtube.com/watch?v=bdI9-orUvEY",
- "reviewedAt": "2026-11-26T17:18:10.223Z",
+ "reviewedAt": "2026-12-28T17:16:07.697Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] bdI9-orUvEY: This content isn’t available.",
+ "error": "ERROR: [youtube] bdI9-orUvEY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "Speed running KULDRA, help me pass the time!"
 }

@@ -1,6 +1,6 @@
 # Raid source reviews
 
-97 reviewed · 24 with all five splits measured · generated 2026-12-22T14:37:06.431Z
+97 reviewed · 24 with all five splits measured · generated 2026-12-30T14:42:47.498Z
 
 | Video | Author | Status | Measured | Splits | Anomalies | Candidates | Transcript |
 |---|---|---|---|---|---|---|---|
@@ -112,6 +112,7 @@
 - 15yQboVdyR0: deferred — ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
 - 1EmTyHx3UME: unavailable — ERROR: [youtube] 1EmTyHx3UME: Video unavailable. This video has been removed by the uploader
 - 1QXIJMi5vis: error — ERROR: [youtube] 1QXIJMi5vis: This content isn’t available.
+- 1SNXhrg8rHA: error — ERROR: [youtube] 1SNXhrg8rHA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - 2A3-KabPLxU: unavailable — ERROR: [youtube] 2A3-KabPLxU: Video unavailable. This video has been removed by the uploader
 - 2IldgfTNkGo: error — ERROR: [youtube] 2IldgfTNkGo: This content isn’t available.
 - 2LdTDDbEtWs: error — ERROR: [youtube] 2LdTDDbEtWs: This content isn’t available.
@@ -130,64 +131,68 @@
 - 6XoozVNLdlI: error — ERROR: [youtube] 6XoozVNLdlI: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 6Xta0SaH3-k: error — ERROR: [youtube] 6Xta0SaH3-k: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 7XYvLtw4TS0: error — ERROR: [youtube] 7XYvLtw4TS0: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- 7_htSZ7NtLA: deferred — ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
-- 7drO4EDaJTo: error — ERROR: [youtube] 7drO4EDaJTo: This content isn’t available.
+- 7_htSZ7NtLA: error — ERROR: [youtube] 7_htSZ7NtLA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- 7drO4EDaJTo: error — ERROR: [youtube] 7drO4EDaJTo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - 7s3fgHwlRYA: error — ERROR: [youtube] 7s3fgHwlRYA: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 7sVaG0JRlxc: error — ERROR: [youtube] 7sVaG0JRlxc: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 8NZUgtW6rkQ: unavailable — ERROR: [youtube] 8NZUgtW6rkQ: Video unavailable. This video has been removed by the uploader
 - 95xH_yTZX_w: error — ERROR: [youtube] 95xH_yTZX_w: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - 9CTj9LgZJ5A: error — ERROR: [youtube] 9CTj9LgZJ5A: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- 9_Y197bPwA4: deferred — ERROR: [youtube] 9_Y197bPwA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
-- A6q-3eHUPtI: deferred — ERROR: [youtube] A6q-3eHUPtI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
-- APwjC7fgnpg: error — ERROR: [youtube] APwjC7fgnpg: This content isn’t available.
+- 9_Y197bPwA4: error — ERROR: [youtube] 9_Y197bPwA4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- A6q-3eHUPtI: error — ERROR: [youtube] A6q-3eHUPtI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- APwjC7fgnpg: error — ERROR: [youtube] APwjC7fgnpg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - AbC4uyQRzcM: error — ERROR: [youtube] AbC4uyQRzcM: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- Adf65cHhKwk: error — ERROR: [youtube] Adf65cHhKwk: This content isn’t available.
+- Adf65cHhKwk: error — ERROR: [youtube] Adf65cHhKwk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - B4t1Vrgt6I8: error — ERROR: [youtube] B4t1Vrgt6I8: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- BLE256IHblE: error — ERROR: [youtube] BLE256IHblE: This content isn’t available.
+- BLE256IHblE: error — ERROR: [youtube] BLE256IHblE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - BvI39z_sW3o: error — ERROR: [youtube] BvI39z_sW3o: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- EC48J7Tx6J4: error — ERROR: [youtube] EC48J7Tx6J4: This content isn’t available.
-- EFFiwe6rrlI: error — ERROR: [youtube] EFFiwe6rrlI: This content isn’t available.
+- EC48J7Tx6J4: error — ERROR: [youtube] EC48J7Tx6J4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- EFFiwe6rrlI: error — ERROR: [youtube] EFFiwe6rrlI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- EcREmH-iD9Y: error — ERROR: [youtube] EcREmH-iD9Y: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - EvdQKZv4Cyo: error — ERROR: [youtube] EvdQKZv4Cyo: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - F3yv_tgJFJU: error — ERROR: [youtube] F3yv_tgJFJU: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - F4vUWayKWbQ: error — ERROR: [youtube] F4vUWayKWbQ: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - F8p60k1co3U: error — ERROR: [youtube] F8p60k1co3U: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - FZpsGhI6AWw: error — ERROR: [youtube] FZpsGhI6AWw: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- FxnQ39Xzdhw: error — ERROR: [youtube] FxnQ39Xzdhw: This content isn’t available.
-- GzTp4J7E8b4: error — ERROR: [youtube] GzTp4J7E8b4: This content isn’t available.
+- FxnQ39Xzdhw: error — ERROR: [youtube] FxnQ39Xzdhw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- GzTp4J7E8b4: error — ERROR: [youtube] GzTp4J7E8b4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - H1f_gXNdv3Y: error — ERROR: [youtube] H1f_gXNdv3Y: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - H2BWG4IrQIU: error — ERROR: [youtube] H2BWG4IrQIU: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - HaHFmb88830: error — ERROR: [youtube] HaHFmb88830: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - IFLcUHmblIg: error — ERROR: [youtube] IFLcUHmblIg: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - ImAiebsF_48: error — ERROR: [youtube] ImAiebsF_48: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- JAxr_xO3iPk: error — ERROR: [youtube] JAxr_xO3iPk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - JQhIMOAlPEo: error — ERROR: [youtube] JQhIMOAlPEo: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - JRpxlTZ_F2M: error — ERROR: [youtube] JRpxlTZ_F2M: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - JaITKqsSAjw: error — ERROR: [youtube] JaITKqsSAjw: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - JuuIF0BeGaE: error — ERROR: [youtube] JuuIF0BeGaE: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - KkxO_3dWhr4: error — ERROR: [youtube] KkxO_3dWhr4: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - L-dTDXJyFq0: error — ERROR: [youtube] L-dTDXJyFq0: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- L1JVCxanvGw: error — ERROR: [youtube] L1JVCxanvGw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - LGCddmk_TnM: error — ERROR: [youtube] LGCddmk_TnM: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - LeVPNQQ-5dY: error — ERROR: [youtube] LeVPNQQ-5dY: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- LqWukJK43TA: error — ERROR: [youtube] LqWukJK43TA: This content isn’t available.
-- M2agf-VB6vg: error — ERROR: [youtube] M2agf-VB6vg: This content isn’t available.
+- LqWukJK43TA: error — ERROR: [youtube] LqWukJK43TA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- M2agf-VB6vg: error — ERROR: [youtube] M2agf-VB6vg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - MUSMU0rpaLw: error — ERROR: [youtube] MUSMU0rpaLw: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- McETm8CJbWg: error — ERROR: [youtube] McETm8CJbWg: This content isn’t available.
+- McETm8CJbWg: error — ERROR: [youtube] McETm8CJbWg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - MnZ3zQdMlhc: error — ERROR: [youtube] MnZ3zQdMlhc: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - O_xZR5Nj97U: error — ERROR: [youtube] O_xZR5Nj97U: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- PU8woWC6fos: error — ERROR: [youtube] PU8woWC6fos: This content isn’t available.
+- PU8woWC6fos: error — ERROR: [youtube] PU8woWC6fos: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - Qhc-9tFrs88: error — ERROR: [youtube] Qhc-9tFrs88: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- RfeJqHBpk9w: error — ERROR: [youtube] RfeJqHBpk9w: This content isn’t available.
-- Rkwq5WUQUHU: error — ERROR: [youtube] Rkwq5WUQUHU: This content isn’t available.
+- RfeJqHBpk9w: error — ERROR: [youtube] RfeJqHBpk9w: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- Rkwq5WUQUHU: error — ERROR: [youtube] Rkwq5WUQUHU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - RzKDGz5YquQ: error — ERROR: [youtube] RzKDGz5YquQ: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - SrXo70-eOLg: error — ERROR: [youtube] SrXo70-eOLg: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - TLJOpo8frns: error — ERROR: [youtube] TLJOpo8frns: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- TpWwN2E1IwE: error — ERROR: [youtube] TpWwN2E1IwE: This content isn’t available.
+- TN9Q0kQJt-Y: error — ERROR: [youtube] TN9Q0kQJt-Y: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- TpWwN2E1IwE: error — ERROR: [youtube] TpWwN2E1IwE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - U0_KPXu28qw: error — ERROR: [youtube] U0_KPXu28qw: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - VlBhicHlfl4: error — ERROR: [youtube] VlBhicHlfl4: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - WDG9aD2oBIc: error — ERROR: [youtube] WDG9aD2oBIc: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- WYqKsXTuqEc: error — ERROR: [youtube] WYqKsXTuqEc: This content isn’t available.
-- WszLkzU2K4U: error — ERROR: [youtube] WszLkzU2K4U: This content isn’t available.
+- WYqKsXTuqEc: error — ERROR: [youtube] WYqKsXTuqEc: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- WszLkzU2K4U: error — ERROR: [youtube] WszLkzU2K4U: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - WvXjQC9tB50: error — ERROR: [youtube] WvXjQC9tB50: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- XnNOK74eDiY: error — ERROR: [youtube] XnNOK74eDiY: This content isn’t available.
+- XnNOK74eDiY: error — ERROR: [youtube] XnNOK74eDiY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - YNyqVxxeTtM: error — ERROR: [youtube] YNyqVxxeTtM: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - YYNO7WNXDcA: error — ERROR: [youtube] YYNO7WNXDcA: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - ZPFWG6gZnEY: error — ERROR: [youtube] ZPFWG6gZnEY: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
@@ -197,30 +202,39 @@
 - _HjxuyYWoHQ: error — ERROR: [youtube] _HjxuyYWoHQ: This content isn’t available.
 - _m9p6hKg0g0: error — ERROR: [youtube] _m9p6hKg0g0: This content isn’t available.
 - a7iUnju_Vfk: error — ERROR: [youtube] a7iUnju_Vfk: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- aX7Xq_DFdqk: error — ERROR: [youtube] aX7Xq_DFdqk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - acNmZe953vs: error — ERROR: [youtube] acNmZe953vs: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- ah2uk4q1KVw: deferred — ERROR: [youtube] ah2uk4q1KVw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git
-- aoh5tsGbApk: error — ERROR: [youtube] aoh5tsGbApk: This content isn’t available.
+- ah2uk4q1KVw: error — ERROR: [youtube] ah2uk4q1KVw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- aoh5tsGbApk: error — ERROR: [youtube] aoh5tsGbApk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - aySOue59SHI: error — ERROR: [youtube] aySOue59SHI: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- bFOWvp4ZkPA: error — ERROR: [youtube] bFOWvp4ZkPA: This content isn’t available.
+- ayb3jkm_sHY: error — ERROR: [youtube] ayb3jkm_sHY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- bFOWvp4ZkPA: error — ERROR: [youtube] bFOWvp4ZkPA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - bQ56l-8xTl8: unavailable — ERROR: [youtube] bQ56l-8xTl8: Requested format is not available. Use --list-formats for a list of available formats
-- bdI9-orUvEY: error — ERROR: [youtube] bdI9-orUvEY: This content isn’t available.
+- bdI9-orUvEY: error — ERROR: [youtube] bdI9-orUvEY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - cA6J1J5s9X0: error — ERROR: [youtube] cA6J1J5s9X0: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- eo9CkrlBNIw: error — ERROR: [youtube] eo9CkrlBNIw: This content isn’t available.
+- eM9YQRKMb-E: error — ERROR: [youtube] eM9YQRKMb-E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- eo9CkrlBNIw: error — ERROR: [youtube] eo9CkrlBNIw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - f6aTIAnHDwA: error — ERROR: [youtube] f6aTIAnHDwA: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - fO5YJeWqudE: error — ERROR: [youtube] fO5YJeWqudE: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- fPcqmBz37eQ: error — ERROR: [youtube] fPcqmBz37eQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - faQnPcZPaZ8: error — ERROR: [youtube] faQnPcZPaZ8: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - gZqT-p3e0uQ: error — ERROR: [youtube] gZqT-p3e0uQ: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- gdHgiFT6Izs: error — ERROR: [youtube] gdHgiFT6Izs: This content isn’t available.
+- gdHgiFT6Izs: error — ERROR: [youtube] gdHgiFT6Izs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - goKfbT19nkk: error — ERROR: [youtube] goKfbT19nkk: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- hDWArOambLY: error — ERROR: [youtube] hDWArOambLY: This content isn’t available.
+- hDWArOambLY: error — ERROR: [youtube] hDWArOambLY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- huG4GOjBZUg: error — ERROR: [youtube] huG4GOjBZUg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - jg_G6eAhM80: error — ERROR: [youtube] jg_G6eAhM80: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- kHTwIHWNdk0: error — ERROR: [youtube] kHTwIHWNdk0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - kIFZmk5P6CQ: error — ERROR: [youtube] kIFZmk5P6CQ: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - kyr7N_QVFdg: error — ERROR: [youtube] kyr7N_QVFdg: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - lTG0EuXuqDs: error — ERROR: [youtube] lTG0EuXuqDs: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- mdwDaRj889w: error — ERROR: [youtube] mdwDaRj889w: This content isn’t available.
-- mtSM06FEliU: error — ERROR: [youtube] mtSM06FEliU: This content isn’t available.
+- lZMLlup2OIo: error — ERROR: [youtube] lZMLlup2OIo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- m6qOS_6w8hM: error — ERROR: [youtube] m6qOS_6w8hM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- mdwDaRj889w: error — ERROR: [youtube] mdwDaRj889w: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- mtSM06FEliU: error — ERROR: [youtube] mtSM06FEliU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - n5unPmnfP6A: error — ERROR: [youtube] n5unPmnfP6A: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- nh3DQ2ODfsE: error — ERROR: [youtube] nh3DQ2ODfsE: This content isn’t available.
+- nJv6CTlftlk: error — ERROR: [youtube] nJv6CTlftlk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- nh3DQ2ODfsE: error — ERROR: [youtube] nh3DQ2ODfsE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - nhTtRoKPE1E: error — ERROR: [youtube] nhTtRoKPE1E: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - oK0_U_I40DY: error — ERROR: [youtube] oK0_U_I40DY: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - odV1jVa65mU: error — ERROR: [youtube] odV1jVa65mU: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
@@ -228,30 +242,32 @@
 - ou1gSrcvWGk: error — ERROR: [youtube] ou1gSrcvWGk: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - p-wFOJrQFRw: error — ERROR: [youtube] p-wFOJrQFRw: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - pNBJlwJOky8: unavailable — ERROR: [youtube] pNBJlwJOky8: This video is not available
-- pOhcjk1BAhM: error — ERROR: [youtube] pOhcjk1BAhM: This content isn’t available.
-- pfnpOpK8j4I: error — ERROR: [youtube] pfnpOpK8j4I: This content isn’t available.
+- pOhcjk1BAhM: error — ERROR: [youtube] pOhcjk1BAhM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- pfnpOpK8j4I: error — ERROR: [youtube] pfnpOpK8j4I: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - pshWjGU1gG4: error — ERROR: [youtube] pshWjGU1gG4: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- q1mvFUqCW34: error — ERROR: [youtube] q1mvFUqCW34: This content isn’t available.
-- q2swnvvkbTs: error — ERROR: [youtube] q2swnvvkbTs: This content isn’t available.
-- qxVf21XQxsw: error — ERROR: [youtube] qxVf21XQxsw: This content isn’t available.
+- q1mvFUqCW34: error — ERROR: [youtube] q1mvFUqCW34: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- q2swnvvkbTs: error — ERROR: [youtube] q2swnvvkbTs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- qxVf21XQxsw: error — ERROR: [youtube] qxVf21XQxsw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - r1nrG2NlW-g: error — ERROR: [youtube] r1nrG2NlW-g: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - rNDeEKsKGeA: error — ERROR: [youtube] rNDeEKsKGeA: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - rq18FeCFl-8: error — ERROR: [youtube] rq18FeCFl-8: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - rsvxp-hf_xQ: error — ERROR: [youtube] rsvxp-hf_xQ: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - sI1FxSDbncw: error — ERROR: [youtube] sI1FxSDbncw: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- sitvfoNPei0: error — ERROR: [youtube] sitvfoNPei0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - tuGoIqNwI2I: error — ERROR: [youtube] tuGoIqNwI2I: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - uD4Zzhm8wJc: error — ERROR: [youtube] uD4Zzhm8wJc: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - v08OscNsOEM: unavailable — ERROR: [youtube] v08OscNsOEM: Requested format is not available. Use --list-formats for a list of available formats
 - w4zztfeqroc: error — ERROR: [youtube] w4zztfeqroc: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - wOF8HgyWj4Q: error — ERROR: [youtube] wOF8HgyWj4Q: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
+- wgRtHLhe3nQ: error — ERROR: [youtube] wgRtHLhe3nQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - x908LHrcUtg: error — ERROR: [youtube] x908LHrcUtg: This content isn’t available.
 - xT0b-uO_5Mg: error — ERROR: [youtube] xT0b-uO_5Mg: This content isn’t available.
 - xU3_1KirfDc: error — ERROR: [youtube] xU3_1KirfDc: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- xv55VjOI9ws: error — ERROR: [youtube] xv55VjOI9ws: This content isn’t available.
-- xx0vKHteU8o: error — ERROR: [youtube] xx0vKHteU8o: This content isn’t available.
-- y4kwQBC0sMg: error — ERROR: [youtube] y4kwQBC0sMg: This content isn’t available.
+- xv55VjOI9ws: error — ERROR: [youtube] xv55VjOI9ws: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- xx0vKHteU8o: error — ERROR: [youtube] xx0vKHteU8o: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+- y4kwQBC0sMg: error — ERROR: [youtube] y4kwQBC0sMg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
 - ynjeXmaFyVU: error — ERROR: [youtube] ynjeXmaFyVU: This content isn’t available.
 - yqAg8RPDD3o: error — ERROR: [youtube] yqAg8RPDD3o: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - z8pDoP0_l9U: error — ERROR: [youtube] z8pDoP0_l9U: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
 - zNaUuRbbQPM: error — ERROR: [youtube] zNaUuRbbQPM: Unable to download API page: [Errno 11001] getaddrinfo failed (caused by TransportError('[Errno 11001] getaddrinfo failed'))
-- zblPBXFES0E: error — ERROR: [youtube] zblPBXFES0E: This content isn’t available.
+- zblPBXFES0E: error — ERROR: [youtube] zblPBXFES0E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U

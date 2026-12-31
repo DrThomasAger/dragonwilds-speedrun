@@ -49,6 +49,7 @@ function list(holder, { posts, pillars }) {
     h('div', { class: 'pagehead' }, h('div', {}, h('h1', {}, 'Beat 6:50'),
       h('p', {}, `The blog series by Dr. Thomas Ager on beating TexasPete's 6:50 Scorned Wilderness record: ${posts.length} posts in ${pillars.length} pillars, set in the Blog Template. The same posts are drafts on Ghost.`))),
     h('a', { class: 'callout st-cta', href: `#/blog/${hub.slug}` }, h('b', {}, 'Start with the hub: '), hub.title, ' ›'),
+    h('a', { class: 'callout st-cta', href: 'speedrunning-guide/index.html' }, h('b', {}, 'Read, hear and watch the series'), ' in the public guide ›'),
     h('div', { class: 'blog-list', style: { display: 'grid', gap: '14px' } }, pillars.map(t => h('section', { class: 'card' },
       h('h2', {}, t.name),
       t.description ? h('p', { class: 'note' }, t.description) : null,

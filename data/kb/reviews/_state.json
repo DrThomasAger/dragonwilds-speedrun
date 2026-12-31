@@ -442,9 +442,9 @@
   "7drO4EDaJTo": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:47.657Z",
-   "attempts": 3,
-   "lastError": "ERROR: [youtube] 7drO4EDaJTo: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:21:23.393Z",
+   "attempts": 4,
+   "lastError": "ERROR: [youtube] 7drO4EDaJTo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape Dragonwilds 1.0 - Kuldra Is EASY! Raid Boss Guide"
   },
   "7s3fgHwlRYA": {
@@ -474,9 +474,9 @@
   "bFOWvp4ZkPA": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:50.013Z",
-   "attempts": 3,
-   "lastError": "ERROR: [youtube] bFOWvp4ZkPA: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:21:55.619Z",
+   "attempts": 4,
+   "lastError": "ERROR: [youtube] bFOWvp4ZkPA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "How to Defeat Kuldra – Final Boss Guide | RuneScape: Dragonwilds"
   },
   "C_l5QfDmf6k": {
@@ -609,9 +609,9 @@
   "WYqKsXTuqEc": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:54.958Z",
-   "attempts": 3,
-   "lastError": "ERROR: [youtube] WYqKsXTuqEc: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:23:05.128Z",
+   "attempts": 4,
+   "lastError": "ERROR: [youtube] WYqKsXTuqEc: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "The ULTIMATE Scorned Wilderness Raid Guide | RuneScape: Dragonwilds 1.0! #runescapedragonwilds"
   },
   "x908LHrcUtg": {
@@ -1461,41 +1461,41 @@
   "pOhcjk1BAhM": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:24.994Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] pOhcjk1BAhM: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:18:10.986Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] pOhcjk1BAhM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Dragonwilds Raid Run! First Ever Attempt!"
   },
   "APwjC7fgnpg": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:42.448Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] APwjC7fgnpg: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:20:19.308Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] APwjC7fgnpg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Runescape Dragonwilds raid and Kuldra full run solo"
   },
   "xv55VjOI9ws": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:34.897Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] xv55VjOI9ws: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:19:28.190Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] xv55VjOI9ws: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "ISLAND HOPPING // BROKEN 6:58 UNPATCHED KULDRA SPEEDRUN"
   },
   "M2agf-VB6vg": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:20.207Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] M2agf-VB6vg: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:17:26.194Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] M2agf-VB6vg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "13min KULDRA SOLO RUN!"
   },
   "WszLkzU2K4U": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:30.089Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] WszLkzU2K4U: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:19:13.586Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] WszLkzU2K4U: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape: Dragonwilds 12:30 Kuldra Run"
   },
   "b97w7z05QnA": {
@@ -1515,17 +1515,17 @@
   "BLE256IHblE": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:10.669Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] BLE256IHblE: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:16:11.463Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] BLE256IHblE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "DRAGONWILDS - 13:30 KULDRA + SCORNED WILDERNESS (CASUAL RUN)"
   },
   "LqWukJK43TA": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:18.026Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] LqWukJK43TA: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:17:10.457Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] LqWukJK43TA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape: Dragonwilds Kuldra Solo Run"
   },
   "8NZUgtW6rkQ": {
@@ -1539,87 +1539,82 @@
   "eo9CkrlBNIw": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:15.179Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] eo9CkrlBNIw: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:16:43.758Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] eo9CkrlBNIw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape Dragonwilds: Solo Kuldra Speedrun [6:45]"
   },
   "3Tut7hgfPNI": {
    "status": "deferred",
    "level": "light",
-   "attempts": 0,
-   "deferredAt": "2026-12-21T16:11:55.922Z",
+   "reviewedAt": "2026-12-28T17:15:04.694Z",
+   "attempts": 1,
    "lastError": "ERROR: [youtube] 3Tut7hgfPNI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape Dragonwilds - Solo Kuldra Grind",
-   "botBlocks": 28,
-   "retryAfter": "2026-12-22T16:11:55.922Z"
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:45.816Z",
+   "deferredAt": "2026-12-30T14:42:45.816Z"
   },
   "A6q-3eHUPtI": {
-   "status": "deferred",
+   "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:07.903Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] A6q-3eHUPtI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
-   "title": "Kuldra Speed Run Runescape Dragonwilds",
-   "deferredAt": "2026-12-22T14:37:06.159Z",
-   "botBlocks": 7,
-   "retryAfter": "2026-12-23T14:37:06.159Z"
+   "reviewedAt": "2026-12-28T17:15:50.271Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] A6q-3eHUPtI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Kuldra Speed Run Runescape Dragonwilds"
   },
   "bdI9-orUvEY": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:10.223Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] bdI9-orUvEY: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:16:07.697Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] bdI9-orUvEY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Speed running KULDRA, help me pass the time!"
   },
   "5u3CQ034wSY": {
    "status": "deferred",
    "level": "light",
-   "attempts": 0,
-   "deferredAt": "2026-12-21T16:11:57.478Z",
+   "reviewedAt": "2026-12-28T17:15:21.163Z",
+   "attempts": 1,
    "lastError": "ERROR: [youtube] 5u3CQ034wSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Runescape DragonWilds Solo Kuldra Challange Kill w/T8 Wooden Training Sword (NO CHESTPLATE&LEGS)",
-   "botBlocks": 21,
-   "retryAfter": "2026-12-22T16:11:57.478Z"
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:47.442Z",
+   "deferredAt": "2026-12-30T14:42:47.442Z"
   },
   "45256p4Dnt8": {
    "status": "deferred",
    "level": "light",
-   "attempts": 0,
-   "deferredAt": "2026-12-21T16:11:57.249Z",
+   "reviewedAt": "2026-12-28T17:15:18.563Z",
+   "attempts": 1,
    "lastError": "ERROR: [youtube] 45256p4Dnt8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "Speed running Scorned Wilderness and Kuldra raid! Fight cave? #osrs #rs3",
-   "botBlocks": 27,
-   "retryAfter": "2026-12-22T16:11:57.249Z"
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:47.394Z",
+   "deferredAt": "2026-12-30T14:42:47.394Z"
   },
   "7_htSZ7NtLA": {
-   "status": "deferred",
+   "status": "error",
    "level": "light",
-   "attempts": 0,
-   "deferredAt": "2026-12-22T14:37:04.805Z",
-   "lastError": "ERROR: [youtube] 7_htSZ7NtLA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
-   "title": "RuneScape: Dragonwilds_Kuldra Solo",
-   "botBlocks": 16,
-   "retryAfter": "2026-12-23T14:37:04.805Z"
+   "reviewedAt": "2026-12-28T17:15:36.458Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] 7_htSZ7NtLA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape: Dragonwilds_Kuldra Solo"
   },
   "9_Y197bPwA4": {
-   "status": "deferred",
+   "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:05.649Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] 9_Y197bPwA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
-   "title": "RuneScape: Dragonwilds - Agility Update (Gold Medal Run, All Course Locations, & Scorned Wilderness)",
-   "deferredAt": "2026-12-22T14:37:04.879Z",
-   "botBlocks": 8,
-   "retryAfter": "2026-12-23T14:37:04.879Z"
+   "reviewedAt": "2026-12-28T17:15:40.260Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] 9_Y197bPwA4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape: Dragonwilds - Agility Update (Gold Medal Run, All Course Locations, & Scorned Wilderness)"
   },
   "Adf65cHhKwk": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:40.010Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] Adf65cHhKwk: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:20:10.745Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] Adf65cHhKwk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape DRAGONWILDS  / FULL SCORNED WILDERNESS RUN / DRAGON PLATEBODY SOON??"
   },
   "2A3-KabPLxU": {
@@ -1631,199 +1626,196 @@
    "title": "Runescape Dragonwilds Kuldra speed run 1"
   },
   "ah2uk4q1KVw": {
-   "status": "deferred",
+   "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:08.357Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] ah2uk4q1KVw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
-   "title": "RuneScape: Dragonwilds kuldra solo",
-   "botBlocks": 1,
-   "retryAfter": "2026-12-22T15:22:06.392Z",
-   "deferredAt": "2026-12-22T14:37:06.392Z"
+   "reviewedAt": "2026-12-28T17:15:55.144Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] ah2uk4q1KVw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape: Dragonwilds kuldra solo"
   },
   "EC48J7Tx6J4": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:12.761Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] EC48J7Tx6J4: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:16:23.396Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] EC48J7Tx6J4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Speed running KULDRA, help me pass the time!"
   },
   "EFFiwe6rrlI": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:13.036Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] EFFiwe6rrlI: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:16:30.133Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] EFFiwe6rrlI: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Speed running KULDRA"
   },
   "FxnQ39Xzdhw": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:15.543Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] FxnQ39Xzdhw: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:16:54.744Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] FxnQ39Xzdhw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape: Dragonwilds_sub 15 min full raid run"
   },
   "hDWArOambLY": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:17.735Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] hDWArOambLY: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:20:32.212Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] hDWArOambLY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Raid Rerun Speedrun | RuneScape: Dragonwilds #200"
   },
   "mdwDaRj889w": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:20.354Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] mdwDaRj889w: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:17:41.720Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] mdwDaRj889w: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape: Dragonwilds kuldra solo first attempt"
   },
   "mtSM06FEliU": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:22.571Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] mtSM06FEliU: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:17:53.600Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] mtSM06FEliU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Hard Difficulty Solo Kuldra / DragonWilds Review After"
   },
   "nh3DQ2ODfsE": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:22.819Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] nh3DQ2ODfsE: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:17:55.554Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] nh3DQ2ODfsE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape Dragonwilds: Solo Kuldra Speedrun [7:15]"
   },
   "PU8woWC6fos": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:25.014Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] PU8woWC6fos: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:18:24.871Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] PU8woWC6fos: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Kuldra speed run, no skips"
   },
   "q2swnvvkbTs": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:27.630Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] q2swnvvkbTs: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:18:39.068Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] q2swnvvkbTs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "KULDRA SOLO IN UNDER 3 MINUTES Runescape Dragonwilds 1.0"
   },
   "q1mvFUqCW34": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:27.560Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] q1mvFUqCW34: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:18:25.031Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] q1mvFUqCW34: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Can a Solo Player Survive the Scorned Wilderness Raid? Live Attempt 🌋"
   },
   "qxVf21XQxsw": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:29.974Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] qxVf21XQxsw: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:18:44.386Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] qxVf21XQxsw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "KULDRA RAID SUB 20! 19 MIN 24SEC"
   },
   "XnNOK74eDiY": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:32.514Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] XnNOK74eDiY: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:19:17.584Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] XnNOK74eDiY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape DRAGONWILDS / SHORT STREAM / SCORNED WILDERNESS RUN"
   },
   "xx0vKHteU8o": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:35.133Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] xx0vKHteU8o: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:19:34.302Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] xx0vKHteU8o: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape: Dragonwilds Kuldra Solo"
   },
   "zblPBXFES0E": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:37.628Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] zblPBXFES0E: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:19:53.253Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] zblPBXFES0E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Speed running KULDRA"
   },
   "y4kwQBC0sMg": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:37.319Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] y4kwQBC0sMg: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:19:47.836Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] y4kwQBC0sMg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Runescape Dragonwilds Kuldra raid Speed Run!!!"
   },
   "GzTp4J7E8b4": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:39.987Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] GzTp4J7E8b4: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:20:02.301Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] GzTp4J7E8b4: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Can a Solo Player Survive the Scorned Wilderness Raid? Live Attempt 🌋"
   },
   "gdHgiFT6Izs": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:42.729Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] gdHgiFT6Izs: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:20:26.401Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] gdHgiFT6Izs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Can a Solo Player Survive the Scorned Wilderness Raid? Live Attempt 🌋"
   },
   "McETm8CJbWg": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:44.820Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] McETm8CJbWg: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:20:47.464Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] McETm8CJbWg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape Dragonwilds - [Part 20] Solo Run (Entering The Scorned Wilderness In The 1.0 Release)"
   },
   "pfnpOpK8j4I": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:45.183Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] pfnpOpK8j4I: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:21:02.771Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] pfnpOpK8j4I: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "RuneScape DRAGONWILDS / SCORNED WILDERNESS RUN!"
   },
   "RfeJqHBpk9w": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:47.593Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] RfeJqHBpk9w: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:21:06.619Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] RfeJqHBpk9w: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Runescape: Dragonwilds - Can a Solo Player Survive the Scorned Wilderness Raid? Live Attempt 🌋"
   },
   "aoh5tsGbApk": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:50.003Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] aoh5tsGbApk: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:21:36.402Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] aoh5tsGbApk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Kuldra Guide"
   },
   "Rkwq5WUQUHU": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:52.379Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] Rkwq5WUQUHU: This content isn’t available.",
+   "reviewedAt": "2026-12-28T17:22:44.645Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] Rkwq5WUQUHU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
    "title": "Where To Go From Fragments Of Ghornfell - Quick Guide - Scorned Wilderness"
   },
   "TpWwN2E1IwE": {
    "status": "error",
    "level": "light",
-   "reviewedAt": "2026-11-26T17:18:52.538Z",
-   "attempts": 1,
-   "lastError": "ERROR: [youtube] TpWwN2E1IwE: This content isn’t available.",
-   "title": "How to Actually Full Clear Kuldra Raid Guide (No Skips) "
+   "reviewedAt": "2026-12-28T17:23:01.832Z",
+   "attempts": 2,
+   "lastError": "ERROR: [youtube] TpWwN2E1IwE: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "How to Actually Full Clear Kuldra Raid Guide (No Skips) | RuneScape DragonWilds "
   },
   "xT0b-uO_5Mg": {
    "status": "error",
@@ -1908,12 +1900,141 @@
   "15yQboVdyR0": {
    "status": "deferred",
    "level": "light",
-   "attempts": 0,
-   "deferredAt": "2026-12-21T16:11:55.698Z",
+   "reviewedAt": "2026-12-28T17:15:04.694Z",
+   "attempts": 1,
    "lastError": "ERROR: [youtube] 15yQboVdyR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-d",
    "title": "RuneScape DragonWilds Queen Kuldra 4K PC Solo With Subtitles",
-   "botBlocks": 15,
-   "retryAfter": "2026-12-22T16:11:55.698Z"
+   "botBlocks": 1,
+   "retryAfter": "2026-12-30T15:27:45.857Z",
+   "deferredAt": "2026-12-30T14:42:45.857Z"
+  },
+  "eM9YQRKMb-E": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:16:36.815Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] eM9YQRKMb-E: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape: Dragonwilds Kuldra sub 30! SOLO"
+  },
+  "huG4GOjBZUg": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:17:02.845Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] huG4GOjBZUg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape: Dragonwilds Kuldra. Not the best run but I’m still proud of it "
+  },
+  "lZMLlup2OIo": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:17:19.057Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] lZMLlup2OIo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Defeating Kuldra Solo on Runescape Dragonwilds"
+  },
+  "m6qOS_6w8hM": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:17:34.976Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] m6qOS_6w8hM: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape: Dragonwilds Kuldra run"
+  },
+  "nJv6CTlftlk": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:18:06.896Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] nJv6CTlftlk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Scorned Wilderness Speedrun Version 1.0 | RuneScape Dragonwilds (FINAL BOSS SPOILERS)"
+  },
+  "TN9Q0kQJt-Y": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:18:56.049Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] TN9Q0kQJt-Y: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "24 min 49 second pr kuldra speed run on xbox"
+  },
+  "wgRtHLhe3nQ": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:19:00.873Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] wgRtHLhe3nQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Speed running KULDRA, help me pass the time!"
+  },
+  "kHTwIHWNdk0": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:20:45.322Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] kHTwIHWNdk0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Runescape: Dragonwilds - PS5 Solo Kuldra Raid No Skips"
+  },
+  "1SNXhrg8rHA": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:21:21.582Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] 1SNXhrg8rHA: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Dragonwilds Developer Discusses Quests, Speedrunning, and the Raid | Dragons Gone Wild Podcast #2"
+  },
+  "aX7Xq_DFdqk": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:21:38.182Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] aX7Xq_DFdqk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape Dragonwilds  Kuldra Prep Guide & A Reel"
+  },
+  "ayb3jkm_sHY": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:21:54.520Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] ayb3jkm_sHY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "Ch. 31 Runescape: DragonWilds Kuldra Labyrinth and Boss GUIDE!"
+  },
+  "fPcqmBz37eQ": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:22:12.354Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] fPcqmBz37eQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape Dragonwilds – How to Defeat Kuldra | Complete Boss Guide & Regicide Quest"
+  },
+  "EcREmH-iD9Y": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:22:11.429Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] EcREmH-iD9Y: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape Dragonwilds | Cataclysm Keep & Kuldra's Sanctum – Part 3 Raid Guide"
+  },
+  "JAxr_xO3iPk": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:22:28.859Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] JAxr_xO3iPk: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "How To Actually Slay Kuldra: Boss Guide (No Skips) "
+  },
+  "L1JVCxanvGw": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:22:29.885Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] L1JVCxanvGw: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "HOW TO GET TO KULDRA - Puzzles + Path. | RuneScape DragonWilds"
+  },
+  "sitvfoNPei0": {
+   "status": "error",
+   "level": "light",
+   "reviewedAt": "2026-12-28T17:22:48.109Z",
+   "attempts": 1,
+   "lastError": "ERROR: [youtube] sitvfoNPei0: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you a",
+   "title": "RuneScape Dragonwilds | Already OP at Checkpoint 1! Scorned Wilderness Raid Guide"
   }
  }
 }

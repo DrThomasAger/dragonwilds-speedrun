@@ -1,0 +1,11 @@
+{
+ "id": "wgRtHLhe3nQ",
+ "url": "https://www.youtube.com/watch?v=wgRtHLhe3nQ",
+ "reviewedAt": "2026-12-28T17:19:00.873Z",
+ "pipelineVersion": 1,
+ "level": "light",
+ "status": "error",
+ "error": "ERROR: [youtube] wgRtHLhe3nQ: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+ "rateLimited": false,
+ "title": "Speed running KULDRA, help me pass the time!"
+}

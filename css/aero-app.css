@@ -70,7 +70,7 @@ dialog::backdrop { background: rgba(30, 110, 170, .28); -webkit-backdrop-filter:
   color: #fff; border-color: rgba(255,255,255,.95); text-shadow: 0 1px 1px rgba(0, 60, 110, .45);
   background: var(--aero-gloss), linear-gradient(180deg, var(--aero-aqua-2), var(--aero-aqua));
 }
-.btn.pri:hover { background: var(--aero-gloss), linear-gradient(180deg, #8fe3ff, #18b0ec); }
+.btn.pri:hover, .btn.on:hover, .seg-ctl button.on:hover { background: var(--aero-gloss), linear-gradient(180deg, #8fe3ff, #18b0ec); }
 .seg-ctl { border: 0; border-radius: var(--aero-r-pill); gap: 4px; overflow: visible; }
 .seg-ctl button + button { border-left: 1px solid rgba(255,255,255,.95); }
 .rn-big { border-radius: 26px; box-shadow: 0 0 0 1px var(--aero-glass-line), 0 10px 26px rgba(14, 120, 190, .35); }

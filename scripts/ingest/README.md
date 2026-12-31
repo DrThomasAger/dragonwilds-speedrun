@@ -85,7 +85,10 @@ secret is set). It commits `data/kb/raw`, then pushes to `main` and `gh-pages`. 
 makes at most `INGEST_YT_MAX=60` yt-dlp calls. Until 2026-11-05 the YouTube step did nothing on CI. `run-all` handed its own
 `--only=speedrun,reddit,youtube,discord` to `youtube.mjs`, which read the four source names
 as video ids. Since the fix it tracks every video (804 on 2026-12-03). YouTube often asks GitHub runners to
-"Sign in to confirm you're not a bot". When that happens the video is not marked failed:
+"Sign in to confirm you're not a bot", or answers "Video unavailable. This content isn't
+available." for a live video. Both are the same block of the runner's address (`isBotBlock` in
+`lib.mjs`). Until 2026-12-24 the second one marked 235 live videos `unavailable`, which is never
+retried; `youtube.mjs` now clears that mark on load wherever `lastError` is a block. When that happens the video is not marked failed:
 it is backed off (45 min, doubling up to 24 h, `retryAfter` in `_state.json`; the review
 pipeline does the same) and retried by a later run. The YouTube step logs the error
 and the local run fills the gap. Reddit returns 403 to anonymous requests from most

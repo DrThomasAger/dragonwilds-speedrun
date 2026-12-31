@@ -1,11 +1,11 @@
 {
  "id": "Rkwq5WUQUHU",
  "url": "https://www.youtube.com/watch?v=Rkwq5WUQUHU",
- "reviewedAt": "2026-11-26T17:18:52.379Z",
+ "reviewedAt": "2026-12-28T17:22:44.645Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] Rkwq5WUQUHU: This content isn’t available.",
+ "error": "ERROR: [youtube] Rkwq5WUQUHU: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "Where To Go From Fragments Of Ghornfell - Quick Guide - Scorned Wilderness"
 }

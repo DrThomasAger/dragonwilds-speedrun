@@ -6,7 +6,7 @@
     :) End what another project can take from here :) thank you
 
     (: Which lines of INHERITANCE.md to read (:
-        A project making a website reads the Aero kit part and the Blog part. A project about Dragonwilds play reads where Hanjo is in the game. A project needing files from Hanjo's PC reads the part on reaching what lives on his PC.
+        A project making a website reads the Aero kit part and the Blog part. A project about Dragonwilds play reads where Hanjo is in the game. A project needing files from Hanjo's PC reads the part on reaching what lives on his PC. A project embedding YouTube players, or checking a site live on a phone, reads the part on how the live site keeps up with main.
     :) End which lines of INHERITANCE.md to read :) Many blessings
 
 :-) End Connection to the Dragonwilds Raid Lab :-) So much gratitude

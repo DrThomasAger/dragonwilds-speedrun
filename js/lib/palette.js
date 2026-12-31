@@ -29,22 +29,28 @@ export function initPalette(button) {
   const list = h('div', { class: 'pal-list', role: 'listbox' });
   const dlg = h('dialog', { class: 'palette', 'aria-label': 'Command palette' }, input, list);
   document.body.append(dlg);
-  let sel = 0, hits = [];
+  let sel = 0, hits = [], loading = null, enter = false;   // enter: pressed while the index was still loading
+  const go = () => { location.href = hits[sel].href; dlg.close(); };
   const paint = () => {
     const q = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     hits = (items || []).filter(it => q.every(w => it.l.includes(w))).slice(0, 40);
     sel = Math.min(sel, Math.max(0, hits.length - 1));
-    fill(list, hits.length ? hits.map((it, i) => h('a', { href: it.href, class: i === sel ? 'on' : '', role: 'option', onclick: () => dlg.close() }, h('span', {}, it.label), h('small', {}, it.tag))) : h('div', { class: 'note', style: { padding: '10px' } }, 'No matches.'));
+    fill(list, hits.length ? hits.map((it, i) => h('a', { href: it.href, class: i === sel ? 'on' : '', role: 'option', onclick: () => dlg.close() }, h('span', {}, it.label), h('small', {}, it.tag))) : h('div', { class: 'note', style: { padding: '10px' } }, items ? 'No matches.' : 'Loading every page, split, skip and video…'));
     const on = list.querySelector('.on'); on && on.scrollIntoView({ block: 'nearest' });
   };
-  input.addEventListener('input', () => { sel = 0; paint(); });
+  input.addEventListener('input', () => { sel = 0; enter = false; paint(); });
   input.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(hits.length - 1, sel + 1); paint(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); paint(); }
-    else if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); location.href = hits[sel].href; dlg.close(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (hits[sel]) go(); else enter = !items; }
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  const open = async () => { items ||= await build(); input.value = ''; sel = 0; paint(); dlg.showModal(); input.focus(); };
+  // The box opens at once and keeps what is typed while the index loads. When it opened after the index,
+  // those letters went to the page's one-key shortcuts and moved it to another view.
+  const open = async () => {
+    input.value = ''; sel = 0; enter = false; paint(); if (!dlg.open) dlg.showModal(); input.focus();
+    if (!items) { items = await (loading ||= build()); paint(); if (enter && dlg.open && hits[sel]) go(); }
+  };
   button.addEventListener('click', open);
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); } });
 }

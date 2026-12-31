@@ -6,7 +6,7 @@
 
 const V = (id, o) => ({ id, ...o });
 
-export const VIDEOS = [
+const ALL = [
   // ---------- Raid runs (speedrun.com Raid category) ----------
   V('6WEIHo7AUf0', { key: 'tp650', kind: 'record', title: 'Speedrun WR (6:50) Kuldra RAID w/ Commentary', author: 'TexasPete', dur: 444.3, date: '2026-10-23', patch: '1.0.0.6+',
     note: 'Current #1 in the 1.0.0.6+ bracket. Recorded 14 Oct, before the windstep double jump. Nanobit notes some of its strats have since been patched.' }),
@@ -43,7 +43,7 @@ export const VIDEOS = [
     chapters: [[0, 'Phase Dash & Surge combo'], [103, 'Gear & setup'], [133, 'First air anima'], [151, 'Soulscourge skip'], [190, 'Black dragon skip'], [208, 'Skip the entire Necromancer area'], [260, 'Skip the entire poison area'], [300, 'Abyssal demon skip'], [337, '(NEW) Skip the Garou Thane area'], [447, '(NEW) Elemental puzzle skip'], [558, 'Skip the entire Kuldra fight'], [637, "Where to stand so heartworms don't spawn"]] }),
   V('1HqP4q2WERw', { key: 'samfguideold', kind: 'guide', title: 'Every Kuldra Skip Explained — Sub 10 Min Raid Guide (patched)', author: 'SamFPlays', dur: 1073, date: '2026-10-03', patch: '1.0.0.6', patched: true,
     chapters: [[0, 'Intro & setup'], [60, 'Windstep to air anima'], [120, 'Soulscourge skip (phase dash + food trick)'], [215, 'Skip the black dragon'], [244, 'Skip the necromancer area'], [320, 'Skip the poison area'], [384, 'Surge + phase dash past the abyssal demon'], [434, 'Skip the hardest part of the raid'], [578, 'Parkour section'], [636, 'Skip the entire elemental puzzle'], [795, 'Skip the Kuldra fight'], [936, "Kuldra's heart: where to stand"]] }),
-  V('1Q21XYSKJgo', { key: 'zyn', kind: 'guide', title: 'Kuldra Scorned Wilderness Full Raid Skip Guide (Patch 1.0.1)', author: 'zyneater', dur: 1082, date: '2026-10-16', patch: '1.0.1',
+  V('1Q21XYSKJgo', { gone: '2026-12-24', key: 'zyn', kind: 'guide', title: 'Kuldra Scorned Wilderness Full Raid Skip Guide (Patch 1.0.1)', author: 'zyneater', dur: 1082, date: '2026-10-16', patch: '1.0.1',
     chapters: [[0, 'Intro'], [239, 'Tips for split 0→1'], [396, '0→1 skip'], [431, '1→2 skip'], [542, '2→3 skip'], [685, '3→4 transition / puzzle'], [869, 'Kuldra skip and tips']] }),
   V('lTG0EuXuqDs', { key: 'cross2', kind: 'guide', title: 'Jagex Patched the Raid Skip… So I Broke it Again', author: 'CrossRSDW', dur: 327, date: '2026-09-30', patch: '1.0.0.6',
     chapters: [[0, 'Intro'], [48, 'Dragontail Vines skip'], [103, 'Updated jump puzzle skip'], [141, 'Shattered Stronghold skip'], [238, 'Kuldra skip']] }),
@@ -89,6 +89,10 @@ export const VIDEOS = [
   V('9_TobOJT3s8', { key: 'pvp1h', kind: 'pvp', title: 'We Had 1 Hour to Prepare for a RuneScape: Dragonwilds PvP Battle!', author: 'Game Advisor', dur: 1268, date: '2026-10-03', patch: '1.0',
     chapters: [[0, 'Intro and rules'], [60, 'Challenge begins'], [784, 'Arena PvP 1'], [1010, 'Arena PvP 2'], [1114, 'Arena PvP 3'], [1222, 'Outro']] }),
 ];
+
+// A video that left YouTube carries gone: '<date it was found gone>' and drops out of the app;
+// scripts/check-data.mjs finds them.
+export const VIDEOS = ALL.filter(v => !v.gone);
 
 export const KIND_LABEL = { record: 'Record runs', run: 'Full runs', guide: 'Skip guides', tech: 'Movement tech', boss: 'Bosses', vault: 'Vaults', misc: 'Long-form', pvp: 'PvP' };
 

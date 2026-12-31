@@ -1,0 +1,721 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:03.144
+What should you set up
+before every raid attempt?
+
+u001-2
+00:00:03.144 --> 00:00:06.095
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.445 --> 00:00:10.746
+The pre-run setup is the checklist
+you clear at Rasthin's Rest before you
+
+u002-2
+00:00:10.746 --> 00:00:15.106
+talk to Commander Zilyana: full rest,
+full hydration, bed spawn, keybinds,
+
+u002-3
+00:00:15.106 --> 00:00:19.820
+settings, a respawned Air Thane and a
+timer that splits where speedrun.com does.
+
+u003
+00:00:20.170 --> 00:00:23.374
+Every item on it protects
+stamina, time or a split.
+
+u004
+00:00:23.724 --> 00:00:25.117
+What is on the checklist?
+
+u005
+00:00:25.917 --> 00:00:28.019
+Check · Target · Why
+
+u006
+00:00:28.369 --> 00:00:35.230
+Rest · 100, just slept ·
+Low rest caps max stamina
+
+u007
+00:00:35.580 --> 00:00:44.462
+Fresh Start · Active (180 s) · Rest,
+hydration and sustenance stop dwindling
+
+u008
+00:00:44.812 --> 00:00:50.594
+Hydration · 100 · Fastest stamina regen
+
+u009
+00:00:50.944 --> 00:00:57.271
+Bed spawn · Rasthin's Rest ·
+Deaths return you to the start line
+
+u010
+00:00:57.621 --> 00:01:03.809
+Air Garou Thane · Respawned ·
+The Stronghold route kills him
+
+u011
+00:01:04.159 --> 00:01:08.704
+Ring keybinds · Cancel
+spell slot 1, Surge 3,
+
+u011-2
+00:01:08.704 --> 00:01:14.562
+Phase Dash 4, Windstep 7 ·
+Inputs inside the cancel window
+
+u012
+00:01:14.912 --> 00:01:18.673
+Backpack · Two Fleet-footed Infusions,
+
+u012-2
+00:01:18.673 --> 00:01:23.027
+Strong Tea, mace, staff,
+runes · The loadout
+
+u013
+00:01:23.377 --> 00:01:28.420
+HUD and recording ·
+HUD visible, game audio on,
+
+u013-2
+00:01:28.420 --> 00:01:33.141
+recording started ·
+speedrun.com video rules
+
+u014
+00:01:33.491 --> 00:01:38.668
+Timer · Five splits, banner
+and cut-to-black triggers ·
+
+u014-2
+00:01:38.668 --> 00:01:41.397
+Matches the speedrun.com rule
+
+u015
+00:01:41.747 --> 00:01:43.129
+How do you set up the bed?
+
+u016
+00:01:43.929 --> 00:01:47.198
+The bed needs 8 ash planks and 4
+rough cloth, and "must be under
+
+u016-2
+00:01:47.198 --> 00:01:50.314
+a roof and enclosed with three
+walls to be used" (Bed, wiki).
+
+u017
+00:01:50.664 --> 00:01:53.525
+SamFPlays builds his right at
+the start: "put a bed right here.
+
+u017-2
+00:01:53.525 --> 00:01:56.204
+Look at that janky roof,
+put a bed there. That way when you
+
+u017-3
+00:01:56.204 --> 00:01:58.838
+die you respawn right here."
+(Every Skip Explained, 1:43).
+
+u018
+00:01:59.188 --> 00:02:00.941
+Why sleep right before the run?
+
+u019
+00:02:01.741 --> 00:02:07.557
+Rest caps your stamina. The wiki's
+thresholds: 50 Tired limits stamina to 80,
+
+u019-2
+00:02:07.557 --> 00:02:11.409
+25 Knackered to 60,
+0 Exhausted to 40 (Rest, wiki).
+
+u019-3
+00:02:11.409 --> 00:02:14.809
+A full night's sleep
+also grants Fresh Start,
+
+u019-4
+00:02:14.809 --> 00:02:20.096
+a 180-second buff that stops rest,
+hydration and sustenance dwindling.
+
+u020
+00:02:20.446 --> 00:02:24.228
+Sleep at Rasthin's Rest, then start
+the run while Fresh Start covers
+
+u020-2
+00:02:24.228 --> 00:02:27.733
+the opening splits. Since 1.0.0.5,
+"Summon Shelter will be able
+
+u020-3
+00:02:27.733 --> 00:02:31.348
+to be used in the Scorned Wilderness
+hub" (1.0.0.5 notes, Steam).
+
+u021
+00:02:31.698 --> 00:02:33.463
+Why drink to full hydration?
+
+u022
+00:02:34.263 --> 00:02:38.691
+Hydration sets stamina regen.
+At 100 hydration stamina regenerates
+
+u022-2
+00:02:38.691 --> 00:02:43.053
+at 6.0 per second; at 0 it
+regenerates at 0.75 (Hydration, wiki).
+
+u022-3
+00:02:43.053 --> 00:02:47.951
+Drink clean water before entering;
+dirty water builds toward Soulscourge.
+
+u023
+00:02:48.301 --> 00:02:49.578
+Why check the Air Thane?
+
+u024
+00:02:50.378 --> 00:02:53.765
+The air Garou Thane is a
+kill on the Stronghold route,
+
+u024-2
+00:02:53.765 --> 00:02:56.148
+and Nanobit found his respawn is slow:
+
+u025
+00:02:56.498 --> 00:02:59.530
+"Air Thane takes like 15 minutes
+to respawn, it's best to just
+
+u025-2
+00:02:59.530 --> 00:03:02.856
+sleep through a night after completing
+a run... otherwise he doesn't
+
+u025-3
+00:03:02.856 --> 00:03:06.181
+spawn in the next run and ruins
+your time." (8:32 run, description).
+
+u026
+00:03:06.531 --> 00:03:08.739
+Sleep through a night between attempts.
+
+u026-2
+00:03:08.739 --> 00:03:12.022
+One night covers rest, Fresh
+Start and the Thane together.
+
+u027
+00:03:12.372 --> 00:03:16.055
+Jagex's 1.0.1 notes add that "Obstacles
+and Enemies now respawn in the
+
+u027-2
+00:03:16.055 --> 00:03:19.896
+Scorned Wildnerness Raid on reset/next
+run-through" (1.0.1 notes, Steam);
+
+u027-3
+00:03:19.896 --> 00:03:24.052
+check the Thane is standing in the air
+room before you commit to the gate kill.
+
+u028
+00:03:24.402 --> 00:03:26.225
+Which keybinds speed up the run?
+
+u029
+00:03:27.025 --> 00:03:30.672
+Every spell goes through the ring.
+The wiki: players "can access their
+
+u029-2
+00:03:30.672 --> 00:03:34.423
+customised spellbooks by pressing the
+Q-button (default)" (Magic, wiki).
+
+u029-3
+00:03:34.423 --> 00:03:37.392
+Pressing Q then a number picks
+a ring slot in one motion.
+
+u030
+00:03:37.742 --> 00:03:40.215
+Action · Key · Source
+
+u031
+00:03:40.565 --> 00:03:45.534
+Spell ring · Q (default) · Wiki Settings
+
+u032
+00:03:45.884 --> 00:03:52.351
+Cancel spell (Magical Mending) ·
+Q 1, then cancel · Nanobit
+
+u033
+00:03:52.701 --> 00:03:57.322
+Surge · Q 3 · loopuleasa
+
+u034
+00:03:57.672 --> 00:04:02.525
+Phase Dash · Q 4 · loopuleasa
+
+u035
+00:04:02.875 --> 00:04:07.426
+Windstep · Q 7 · Nanobit
+
+u036
+00:04:07.776 --> 00:04:13.627
+Jump / Double Jump ·
+Space (default) · Wiki Settings
+
+u037
+00:04:13.977 --> 00:04:19.297
+Evade, Air Dash, Surge
+charge · Ctrl (default);
+
+u037-2
+00:04:19.297 --> 00:04:24.391
+SamFPlays uses Alt ·
+Wiki Settings, SamFPlays
+
+u038
+00:04:24.741 --> 00:04:30.837
+Jump Attack · Left-click above
+double-jump height · Wiki Settings
+
+u039
+00:04:31.187 --> 00:04:36.585
+Sprint · Shift (default) · Wiki Settings
+
+u040
+00:04:36.935 --> 00:04:39.692
+Nanobit: "I'm using Q1E
+for the plunge-cancel tech,
+
+u040-2
+00:04:39.692 --> 00:04:42.935
+and Q7 a lot of the time to
+windstep. However sometimes it's
+
+u040-3
+00:04:42.935 --> 00:04:46.179
+better to just cast normally
+if you're doing multiple casts,
+
+u040-4
+00:04:46.179 --> 00:04:50.449
+since you can just spam click to hit the
+next spell ASAP." (reply on the 7:01).
+
+u041
+00:04:50.799 --> 00:04:53.374
+Test what the final E
+does in your own setup:
+
+u041-2
+00:04:53.374 --> 00:04:55.606
+Dotxy closes the ring with Esc instead.
+
+u042
+00:04:55.956 --> 00:04:59.928
+Number keys without the ring fire
+quick-access slots. Nanobit: "I find
+
+u042-2
+00:04:59.928 --> 00:05:04.467
+spamming Q3/Q4 just equips my helmet and
+eats my pies when I don't want to, most
+
+u042-3
+00:05:04.467 --> 00:05:09.063
+of the time." Keep your quick-access slots
+clear of anything you mind triggering.
+
+u043
+00:05:09.413 --> 00:05:12.300
+Hold sprint once. Nanobit
+lost time at the start:
+
+u043-2
+00:05:12.300 --> 00:05:15.481
+"Tapped sprint in beginning
+but was already sprinting,
+
+u043-3
+00:05:15.481 --> 00:05:19.723
+so walked in beginning for about 1.5s
+before re-sprinting" (7:01, 0:23).
+
+u044
+00:05:20.073 --> 00:05:22.825
+Console layouts are in
+the console inputs post.
+
+u045
+00:05:23.175 --> 00:05:24.951
+Which settings should you test?
+
+u046
+00:05:25.751 --> 00:05:29.331
+No runner has published their
+settings. Run each as a test step:
+
+u046-2
+00:05:29.331 --> 00:05:33.471
+change one, run ten attempts of the
+Fragments zoop, and log the make rate.
+
+u047
+00:05:33.821 --> 00:05:36.759
+Setting · Options · Test
+
+u048
+00:05:37.109 --> 00:05:43.129
+Frame Rate Limit · Dynamic (default), 30,
+
+u048-2
+00:05:43.129 --> 00:05:49.589
+60, 90, 120, 140 ·
+Zoop distance at each cap
+
+u049
+00:05:49.939 --> 00:05:54.943
+KBM Action Direction · Camera
+Facing or Character Facing ·
+
+u049-2
+00:05:54.943 --> 00:05:57.962
+Which one sends Surge where you aim
+
+u050
+00:05:58.312 --> 00:06:05.266
+Sensitivity X / Y · Default 5 ·
+Your flight-loop camera control
+
+u051
+00:06:05.616 --> 00:06:10.081
+Visceral Attack Camera ·
+Toggle added in 1.0.1 ·
+
+u051-2
+00:06:10.081 --> 00:06:13.708
+Camera stability during the Jump Attack
+
+u052
+00:06:14.058 --> 00:06:17.715
+Framerate is the strongest lead.
+Nanobit: "I think lower framerates
+
+u052-2
+00:06:17.715 --> 00:06:21.045
+can give better zoops as well,
+just from random observations,
+
+u052-3
+00:06:21.045 --> 00:06:24.484
+but I can't/haven't really tested
+that." (comment on the 7:01).
+
+u053
+00:06:24.834 --> 00:06:30.379
+The option list comes from the wiki's
+Settings page: "Frame Rate Limit:
+
+u053-2
+00:06:30.379 --> 00:06:35.768
+Dynamic (default), 30, 60, 90, 120,
+140 frames per second" (Settings,
+
+u053-3
+00:06:35.768 --> 00:06:40.844
+wiki). Lock the cap you choose so
+every session compares cleanly.
+
+u054
+00:06:41.194 --> 00:06:43.365
+How should your timer and recording work?
+
+u055
+00:06:44.165 --> 00:06:47.329
+Match the speedrun.com rule.
+The timer starts "the first frame
+
+u055-2
+00:06:47.329 --> 00:06:50.237
+the loading icon disappears
+going into the raid" and ends
+
+u055-3
+00:06:50.237 --> 00:06:53.299
+"on the frame the screen goes
+black after the "Get out now!"
+
+u055-4
+00:06:53.299 --> 00:06:56.820
+timer ends after defeating Kuldra's
+Heart" (speedrun.com Raid rules).
+
+u056
+00:06:57.170 --> 00:07:03.793
+Use the community five-split file:
+Dragontail Vines, Fragments of Ghornfell,
+
+u056-2
+00:07:03.793 --> 00:07:10.678
+The Shattered Stronghold, Cataclysm Keep,
+Kuldra's Sanctum. Target splits for a
+
+u056-3
+00:07:10.678 --> 00:07:17.650
+6:48 run are 1:22.70, 2:23.20, 3:15.70,
+4:42.30 and 6:48.10 (Raid Lab run path).
+
+u057
+00:07:18.000 --> 00:07:23.732
+Record full video with game audio and keep
+the HUD visible: the game rules require
+
+u057-2
+00:07:23.732 --> 00:07:28.975
+"a full video of the run, including
+game audio" and state that "Dynamic HUD
+
+u057-3
+00:07:28.975 --> 00:07:34.428
+elements should not be obscured or omitted
+(e.g. health, inventory, stamina)".
+
+u058
+00:07:34.778 --> 00:07:37.833
+Start recording a few seconds early.
+A moderator told ChiefWes:
+
+u058-2
+00:07:37.833 --> 00:07:40.598
+"make sure to start the
+recording a couple seconds sooner
+
+u058-3
+00:07:40.598 --> 00:07:43.265
+right before you go into the
+raid." (speedrun.com run).
+
+u059
+00:07:43.615 --> 00:07:45.345
+What this means when you run
+
+u060
+00:07:46.145 --> 00:07:49.546
+Sleep at Rasthin's Rest before
+every attempt to refill rest,
+
+u060-2
+00:07:49.546 --> 00:07:52.380
+start Fresh Start and
+respawn the air Garou Thane.
+
+u061
+00:07:52.730 --> 00:07:56.782
+Bind the ring the way the
+runners do: cancel spell on 1,
+
+u061-2
+00:07:56.782 --> 00:07:59.893
+Surge on 3, Phase Dash
+on 4, Windstep on 7.
+
+u062
+00:08:00.243 --> 00:08:02.950
+Lock your framerate
+cap and start recording
+
+u062-2
+00:08:02.950 --> 00:08:05.595
+early with game audio and the HUD visible.
+
+u063
+00:08:05.945 --> 00:08:07.036
+Read further
+
+u064
+00:08:07.836 --> 00:08:10.170
+What gear and consumables
+should you bring?
+
+u065
+00:08:10.520 --> 00:08:13.005
+How do you reset cleanly
+between raid attempts?
+
+u066
+00:08:13.355 --> 00:08:16.431
+Which inputs work on
+console for raid tech?
+
+u067
+00:08:16.781 --> 00:08:19.405
+Which spells and perks do raid skips use?
+
+u068
+00:08:19.755 --> 00:08:20.533
+Sources
+
+u069
+00:08:21.333 --> 00:08:23.854
+Nanobit: "I'm using Q1E
+for the plunge-cancel tech,
+
+u069-2
+00:08:23.854 --> 00:08:26.720
+and Q7 a lot of the time to
+windstep." (reply on the 7:01)
+
+u070
+00:08:27.070 --> 00:08:30.855
+Nanobit: "Tapped sprint in beginning
+but was already sprinting" (7:01, 0:23)
+
+u071
+00:08:31.205 --> 00:08:34.926
+Nanobit: "Air Thane takes like 15
+minutes to respawn, it's best to just
+
+u071-2
+00:08:34.926 --> 00:08:38.542
+sleep through a night after completing
+a run" (8:32 run, description)
+
+u072
+00:08:38.892 --> 00:08:41.017
+Nanobit: "I think lower
+framerates can give
+
+u072-2
+00:08:41.017 --> 00:08:43.141
+better zoops as well"
+(comment on the 7:01)
+
+u073
+00:08:43.491 --> 00:08:48.460
+loopuleasa: "I spam Q+3 and Q+4 to enable
+surge and dash" (comment on the 7:01)
+
+u074
+00:08:48.810 --> 00:08:50.891
+SamFPlays: "put a bed right
+here... That way when you
+
+u074-2
+00:08:50.891 --> 00:08:53.129
+die you respawn right here."
+(Every Skip Explained, 1:43)
+
+u075
+00:08:53.479 --> 00:08:57.605
+Jagex, 1.0.1: "Obstacles and
+Enemies now respawn in the
+
+u075-2
+00:08:57.605 --> 00:09:02.106
+Scorned Wildnerness Raid on
+reset/next run-through." (Steam)
+
+u076
+00:09:02.456 --> 00:09:06.325
+speedrun.com: "All submissions
+requires a full video of the run,
+
+u076-2
+00:09:06.325 --> 00:09:08.562
+including game audio." (speedrun.com)
+
+u077
+00:09:08.912 --> 00:09:13.220
+Wiki: Bed, Rest,
+Hydration, Magic, Settings
+
+u078
+00:09:13.570 --> 00:09:16.467
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u078-2
+00:09:16.467 --> 00:09:20.375
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u078-3
+00:09:20.375 --> 00:09:25.563
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u079
+00:09:25.913 --> 00:09:26.958
+Key takeaways
+
+u080
+00:09:27.758 --> 00:09:30.653
+One night's sleep at
+Rasthin's Rest refills rest,
+
+u080-2
+00:09:30.653 --> 00:09:33.725
+grants Fresh Start and
+respawns the air Garou Thane.
+
+u081
+00:09:34.075 --> 00:09:38.246
+Runners bind the cancel spell
+to Q1 and Windstep to Q7,
+
+u081-2
+00:09:38.246 --> 00:09:41.204
+with Surge and Phase Dash on Q3 and Q4.
+
+u082
+00:09:41.554 --> 00:09:45.005
+Framerate, action direction,
+sensitivity and the Visceral
+
+u082-2
+00:09:45.005 --> 00:09:48.032
+Attack Camera are settings
+you test and then lock.
+
+u083
+00:09:48.382 --> 00:09:49.810
+Dr. Thomas Ager
+
+u084
+00:09:50.160 --> 00:09:52.215
+May this writing benefit all beings.
+
+u085
+00:09:52.565 --> 00:09:57.121
+Next in the series: What is the fastest
+Scorned Wilderness speedrun route?
+
+u085-2
+00:09:57.121 --> 00:10:01.307
+The whole guide can be read, heard
+and watched on the Raid Lab site.

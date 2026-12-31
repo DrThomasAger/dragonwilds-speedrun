@@ -1,0 +1,656 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:03.597
+What is the fastest skip-by-skip
+path through the raid?
+
+u001-2
+00:00:03.597 --> 00:00:06.606
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.956 --> 00:00:10.401
+The skip-level optimal path
+is the fastest route through
+
+u002-2
+00:00:10.401 --> 00:00:13.784
+the Scorned Wilderness built
+from 13 checkpoint pieces,
+
+u002-3
+00:00:13.784 --> 00:00:18.705
+each one the quickest version of that
+stretch that still works on patch 1.0.1.2.
+
+u003
+00:00:19.055 --> 00:00:22.557
+Stitched together,
+the pieces add up to 6:52.80,
+
+u003-2
+00:00:22.557 --> 00:00:26.277
+and a 6:48.10 pace on top
+of them beats the record.
+
+u004
+00:00:26.627 --> 00:00:31.471
+Every existing run has a patched piece
+in it. The 6:50 uses the old Keep skip,
+
+u004-2
+00:00:31.471 --> 00:00:35.631
+the Thane-less wall climb and the
+Windstep up the blocks to Kuldra;
+
+u004-3
+00:00:35.631 --> 00:00:38.736
+the 7:01 and SamFPlays'
+run also climb the blocks.
+
+u005
+00:00:39.086 --> 00:00:42.766
+So the path is built piece
+by piece, and every piece
+
+u005-2
+00:00:42.766 --> 00:00:46.516
+without a 1.0.1.2 run behind
+it is marked unverified.
+
+u006
+00:00:46.866 --> 00:00:48.399
+How was the path measured?
+
+u007
+00:00:49.199 --> 00:00:54.825
+Frame by frame, on 15 checkpoints.
+Each checkpoint time was "read off
+
+u007-2
+00:00:54.825 --> 00:01:01.021
+contact sheets (1 frame / 2 s) and
+refined with 0.2 s strips (about +-0.3 s,
+
+u007-3
+00:01:01.021 --> 00:01:05.750
+about +-1 s on fuzzy visual
+checkpoints)". The checkpoints
+
+u007-4
+00:01:05.750 --> 00:01:11.049
+follow SamFPlays' chapters,
+so every run cuts at the same places.
+
+u008
+00:01:11.399 --> 00:01:13.965
+Number · Time · What it includes
+
+u009
+00:01:14.315 --> 00:01:20.627
+Sum of best, any patch ·
+6:35.70 (395.7 s) ·
+
+u009-2
+00:01:20.627 --> 00:01:27.225
+Fastest version of every
+piece, patched or not
+
+u010
+00:01:27.575 --> 00:01:33.717
+1.0.1.2 composite · 6:52.80 (412.8 s) ·
+
+u010-2
+00:01:33.717 --> 00:01:42.064
+Pieces that work on 1.0.1.2,
+three of them unverified
+
+u011
+00:01:42.414 --> 00:01:50.925
+Strict composite · 7:10.10 (430.1 s) ·
+Proven 1.0.1.x pieces only:
+
+u011-2
+00:01:50.925 --> 00:01:58.018
+Nanobit's Fragments zoop and
+Thane kill, Dotxy's flight
+
+u012
+00:01:58.368 --> 00:02:09.920
+Target pace · 6:48.10 (408.1 s) ·
+The composite minus 4.7 s of named saves
+
+u013
+00:02:10.270 --> 00:02:13.497
+What is the 1.0.1.2 composite?
+
+u014
+00:02:14.297 --> 00:02:20.764
+Piece · From · To · Source run ·
+Clip · Time (cum) · Status
+
+u015
+00:02:21.114 --> 00:02:27.907
+C0 to C1 · Start · Air anima pillar ·
+
+u015-2
+00:02:27.907 --> 00:02:35.801
+TexasPete 6:50 · 0:07 ·
+20.5 (20.5) · valid
+
+u016
+00:02:36.151 --> 00:02:44.737
+C1 to C2 · Air anima pillar ·
+Soulscourge passed ·
+
+u016-2
+00:02:44.737 --> 00:02:51.778
+Nanobit 7:01 · 0:45 · 39.3 (59.8) · valid
+
+u017
+00:02:52.128 --> 00:03:00.659
+C2 to C3 · Soulscourge passed ·
+Black dragon passed ·
+
+u017-2
+00:03:00.659 --> 00:03:07.580
+TexasPete 7:40 · 1:39 ·
+10.4 (70.2) · valid
+
+u018
+00:03:07.930 --> 00:03:15.798
+C3 to S1 · Black dragon passed ·
+Split 1, Fragments ·
+
+u018-2
+00:03:15.798 --> 00:03:24.556
+TexasPete 6:50 direct line ·
+1:19 · 9.5 (79.7) · unverified
+
+u019
+00:03:24.906 --> 00:03:32.693
+S1 to C5 · Fragments ·
+Fortress courtyard ·
+
+u019-2
+00:03:32.693 --> 00:03:40.661
+TexasPete 7:40 · 1:59 ·
+22.3 (102.0) · valid
+
+u020
+00:03:41.011 --> 00:03:50.370
+C5 to C6 · Fortress courtyard ·
+Abyssal Demon passed ·
+
+u020-2
+00:03:50.370 --> 00:03:57.996
+TexasPete 6:50 · 1:51 ·
+30.2 (132.2) · valid
+
+u021
+00:03:58.346 --> 00:04:07.454
+C6 to S2 · Abyssal Demon
+passed · Split 2, portal ·
+
+u021-2
+00:04:07.454 --> 00:04:15.134
+TexasPete 6:50 · 2:21 ·
+8.2 (140.4) · valid
+
+u022
+00:04:15.484 --> 00:04:21.835
+S2 to S3 · Portal · Split 3, forest ·
+
+u022-2
+00:04:21.835 --> 00:04:33.851
+FastTipsGaming no-kill Thane launch ·
+4:41 · 51.9 (192.3) · unverified
+
+u023
+00:04:34.201 --> 00:04:50.014
+S3 to C9 · Forest · Keep entry ·
+Nanobit 7:01 · 4:01 · 33.6 (225.9) · valid
+
+u024
+00:04:50.364 --> 00:04:59.164
+C9 to C11 · Keep entry ·
+Sanctum door · Nanobit 7:01,
+
+u024-2
+00:04:59.164 --> 00:05:07.465
+Keep hole + rib clip ·
+4:35 · 75.2 (301.1) · valid
+
+u025
+00:05:07.815 --> 00:05:15.083
+C11 to C12 · Sanctum door · Heart tunnel ·
+
+u025-2
+00:05:15.083 --> 00:05:24.081
+Dotxy flight demo · 0:00 ·
+51.9 (353.0) · unverified
+
+u026
+00:05:24.431 --> 00:05:31.411
+C12 to C13 · Heart tunnel · Heart dead ·
+
+u026-2
+00:05:31.411 --> 00:05:41.358
+Nanobit 7:01 melee safespot ·
+6:25 · 46.0 (399.0) · valid
+
+u027
+00:05:41.708 --> 00:05:49.321
+C13 to END · Heart dead · Cut to black ·
+
+u027-2
+00:05:49.321 --> 00:05:57.695
+TexasPete 6:50 · 6:43 ·
+13.8 (412.8) · valid
+
+u028
+00:05:58.045 --> 00:06:02.358
+Credits for the pieces: the
+Keep hole belongs to IINo1goodII
+
+u028-2
+00:06:02.358 --> 00:06:06.671
+and notmusty1, the rib clip to
+wes7918, the flight to Dotxy,
+
+u028-3
+00:06:06.671 --> 00:06:10.983
+the Thane launch to FastTipsGaming.
+The strict fallbacks are
+
+u028-4
+00:06:10.983 --> 00:06:16.087
+SectorTSWG's Fragments skip via
+Sir_Rebral and Sir_Rebral's Thane kill.
+
+u029
+00:06:16.437 --> 00:06:18.596
+What are the three unverified pieces?
+
+u030
+00:06:19.396 --> 00:06:23.216
+1. The TexasPete line
+to Fragments (9.5 s):
+
+u030-2
+00:06:23.216 --> 00:06:28.812
+straight off the black dragon ledge,
+a 1.0.0.6-era line that no
+
+u030-3
+00:06:28.812 --> 00:06:34.408
+1.0.1 runner has shown. Fallback:
+Nanobit's vines zoop, 15.6 s.
+
+u031
+00:06:34.758 --> 00:06:39.796
+2. The FastTipsGaming Thane
+launch (51.9 s): no Thane kill;
+
+u031-2
+00:06:39.796 --> 00:06:46.030
+climb the rocks left of the air door,
+Windstep and glide into the forest.
+
+u031-3
+00:06:46.030 --> 00:06:51.325
+It comes from a full raid posted
+on 2 November, after 1.0.1.2,
+
+u031-4
+00:06:51.325 --> 00:06:57.815
+timed at tutorial pace. Fallback:
+Nanobit's Thane kill and air door, 63.1 s.
+
+u032
+00:06:58.165 --> 00:07:05.410
+3. The Dotxy flight (51.9 s): a demo,
+which lands and walks the walkway mid-way.
+
+u032-2
+00:07:05.410 --> 00:07:12.202
+It replaces the blocks route, 35.0 s
+in both records, which 1.0.1.2 closed.
+
+u033
+00:07:12.552 --> 00:07:18.090
+Test each unverified piece three
+times on 1.0.1.2 before you route it.
+
+u034
+00:07:18.440 --> 00:07:21.157
+What pace beats 6:50 on this path?
+
+u035
+00:07:21.957 --> 00:07:28.481
+The target is 6:48.10: the composite
+minus 4.7 seconds of named saves.
+
+u036
+00:07:28.831 --> 00:07:33.754
+Split · Target ·
+TexasPete 6:50 · Nanobit 7:01
+
+u037
+00:07:34.104 --> 00:07:46.225
+S1 Fragments · 1:22.70 · 1:21.52 · 1:27.82
+
+u038
+00:07:46.575 --> 00:07:58.115
+S2 Portal · 2:23.20 · 2:22.62 · 2:34.92
+
+u039
+00:07:58.465 --> 00:08:10.098
+S3 Forest · 3:15.70 · 3:14.32 · 3:38.02
+
+u040
+00:08:10.448 --> 00:08:22.418
+S4 Keep exit · 4:42.30 · 4:50.62 · 5:05.82
+
+u041
+00:08:22.768 --> 00:08:33.020
+END · 6:48.10 · 6:50.00 · 7:01.97
+
+u042
+00:08:33.370 --> 00:08:35.750
+Where the 4.7 seconds come from:
+
+u043
+00:08:36.100 --> 00:08:42.892
+Sanctum flight, 51.9 to 49.0 s. A direct
+flight line skips the demo's walk.
+
+u044
+00:08:43.241 --> 00:08:46.719
+Heart, 46.0 to 42.5 s. Nanobit "slightly
+
+u044-2
+00:08:46.719 --> 00:08:50.718
+missed the melee safespot";
+hit it first time.
+
+u045
+00:08:51.068 --> 00:08:56.791
+Keep, 75.2 to 73.5 s.
+Plunge cancels at 5:07 and 5:12,
+
+u045-2
+00:08:56.791 --> 00:09:01.030
+no extra rock jump, an instant rib clip.
+
+u046
+00:09:01.380 --> 00:09:06.191
+The pace shape: level with the 6:50
+through S3, about 8 s ahead at S4 thanks
+
+u046-2
+00:09:06.191 --> 00:09:10.685
+to the Keep hole, then about 6 s back
+in the Sanctum, because flight is
+
+u046-3
+00:09:10.685 --> 00:09:15.242
+slower than the patched blocks.
+The Sanctum flight is the swing segment.
+
+u047
+00:09:15.592 --> 00:09:18.483
+Which saves matter most
+against a follow-along run?
+
+u048
+00:09:19.283 --> 00:09:23.474
+Measured against SamFPlays'
+1.0.1 follow-along route:
+
+u049
+00:09:23.824 --> 00:09:28.259
+Save · SamFPlays · Optimal · Saves · Clip
+
+u050
+00:09:28.609 --> 00:09:37.279
+Keep hole + rib clip instead
+of the elemental puzzle ·
+
+u050-2
+00:09:37.279 --> 00:09:43.702
+143.0 s · 75.2 s · 67.8 s · Nanobit 4:35
+
+u051
+00:09:44.052 --> 00:09:50.922
+Thane launch (or Thane kill + air door) ·
+
+u051-2
+00:09:50.922 --> 00:09:58.797
+100.3 s · 51.9 s · 48.4 s ·
+FastTipsGaming 4:41
+
+u052
+00:09:59.147 --> 00:10:06.510
+Melee heart safespot
+instead of a mage staff ·
+
+u052-2
+00:10:06.510 --> 00:10:12.753
+91.6 s · 46.0 s · 45.6 s · Nanobit 6:25
+
+u053
+00:10:13.103 --> 00:10:20.392
+Zoop to Fragments instead
+of the death warp ·
+
+u053-2
+00:10:20.392 --> 00:10:26.710
+66.1 s · 41.6 s · 24.5 s · Nanobit 1:36
+
+u054
+00:10:27.060 --> 00:10:34.705
+Poison hole + demon Surge,
+cleaner portal line ·
+
+u054-2
+00:10:34.705 --> 00:10:41.236
+52.4 s · 38.4 s · 14.0 s · TexasPete 1:51
+
+u055
+00:10:41.586 --> 00:10:43.316
+What this means when you run
+
+u056
+00:10:44.116 --> 00:10:49.166
+Load the 6:48.10 split targets into
+your timer and race them every attempt.
+
+u057
+00:10:49.516 --> 00:10:55.228
+Test the three unverified pieces on
+1.0.1.2, keeping the fallback for each.
+
+u058
+00:10:55.578 --> 00:11:00.931
+Drill the Sanctum flight toward 49.0
+s door to tunnel, the swing segment.
+
+u059
+00:11:01.281 --> 00:11:02.372
+Read further
+
+u060
+00:11:03.172 --> 00:11:06.539
+What is the community sum of best
+for the Scorned Wilderness raid?
+
+u061
+00:11:06.889 --> 00:11:09.002
+How do you fly through Kuldra's Sanctum?
+
+u062
+00:11:09.352 --> 00:11:13.079
+What are Nanobit's 27
+time saves in the 7:01?
+
+u063
+00:11:13.429 --> 00:11:16.227
+How fast can the Scorned
+Wilderness raid be run?
+
+u064
+00:11:16.577 --> 00:11:17.354
+Sources
+
+u065
+00:11:18.154 --> 00:11:24.570
+Checkpoint times and composite:
+Raid Lab run path, docs/runpath.md and
+
+u065-2
+00:11:24.570 --> 00:11:31.169
+data/kb/runpath.json, built 3 November
+2026 from frame-timed record runs
+
+u066
+00:11:31.519 --> 00:11:35.277
+Nanobit: "Windstepping up the
+blocks to Kuldra no longer
+
+u066-2
+00:11:35.277 --> 00:11:38.767
+works as of 1.0.1.2/1.0.1.3.
+You can still get up to
+
+u066-3
+00:11:38.767 --> 00:11:42.189
+that area via just flying
+lmao." (7:01 description)
+
+u067
+00:11:42.539 --> 00:11:45.241
+Nanobit: "I slightly
+missed the melee safespot,
+
+u067-2
+00:11:45.241 --> 00:11:48.402
+I jump into it correctly at
+6:53." (7:01 comment, 6:47)
+
+u068
+00:11:48.752 --> 00:11:51.580
+FastTipsGaming: "my full
+unedited Kuldra raid and
+
+u068-2
+00:11:51.580 --> 00:11:54.696
+boss skip in Runescape
+Dragonwilds" (2 Nov 2026, 4:41)
+
+u069
+00:11:55.046 --> 00:11:59.110
+Dotxy: "here's a new way to get
+through Kuldra's Sanctum quick
+
+u069-2
+00:11:59.110 --> 00:12:03.173
+in the Runescape Dragonwilds
+1.0.1.2 hotfix!" (Sanctum flight)
+
+u070
+00:12:03.523 --> 00:12:07.591
+SamFPlays: "Elemental puzzle (NO MORE
+SKIP)" (run, 6:00); "(NEW) Elemental
+
+u070-2
+00:12:07.591 --> 00:12:11.220
+puzzle skip (thank you @IINo1goodII
+and @notmusty1)" (guide, 7:27)
+
+u071
+00:12:11.570 --> 00:12:14.322
+IINo1goodII: "Used the plunge
+mech to bypass the rocks
+
+u071-2
+00:12:14.322 --> 00:12:17.073
+on the fight itself since
+they are patched." (comment)
+
+u072
+00:12:17.423 --> 00:12:20.304
+Sir_Rebral: "The skip to
+Fragments of Ghornfell
+
+u072-2
+00:12:20.304 --> 00:12:22.694
+I saw in a video by @SectorTSWG" (0:53)
+
+u073
+00:12:23.044 --> 00:12:25.941
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u073-2
+00:12:25.941 --> 00:12:29.849
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u073-3
+00:12:29.849 --> 00:12:35.037
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u074
+00:12:35.387 --> 00:12:36.432
+Key takeaways
+
+u075
+00:12:37.232 --> 00:12:42.387
+The fastest path of pieces that
+work on 1.0.1.2 adds up to 6:52.80,
+
+u075-2
+00:12:42.387 --> 00:12:46.311
+and the strictly proven
+version adds up to 7:10.10.
+
+u076
+00:12:46.661 --> 00:12:50.049
+The 6:48.10 target finds
+its last 4.7 seconds in
+
+u076-2
+00:12:50.049 --> 00:12:53.720
+the Sanctum flight, the
+heart safespot and the Keep.
+
+u077
+00:12:54.070 --> 00:12:56.761
+Three pieces are unverified on 1.0.1.2,
+
+u077-2
+00:12:56.761 --> 00:13:00.281
+so each one keeps a measured
+fallback in the route.
+
+u078
+00:13:00.631 --> 00:13:02.060
+Dr. Thomas Ager
+
+u079
+00:13:02.409 --> 00:13:04.464
+May this writing benefit all beings.
+
+u080
+00:13:04.814 --> 00:13:08.884
+Next in the series: How fast can
+the Scorned Wilderness raid be run?
+
+u080-2
+00:13:08.884 --> 00:13:12.953
+The whole guide can be read, heard
+and watched on the Raid Lab site.

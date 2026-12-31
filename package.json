@@ -15,7 +15,7 @@
     "patchnotes": "node scripts/fetch-patchnotes.mjs",
     "sources": "node scripts/track-sources.mjs",
     "kb": "node scripts/build-kb.mjs",
-    "test:review": "node --test tests/review",
+    "test:review": "node --test tests/review/*.test.mjs",
     "review": "node scripts/review/run.mjs",
     "ekadanta": "node scripts/ekadanta-export.mjs"
   },

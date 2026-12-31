@@ -96,6 +96,7 @@ export class Deck {
       };
       if (MOCK) { this.p = new MockPlayer(mount, { events }); return; }
       loadYouTubeAPI().then(YT => {
+        if (this.dead) return;
         this.p = new YT.Player(mount, {
           width: '100%', height: '100%',
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, controls: controls ? 1 : 0, disablekb: 1, fs: 1, origin: location.origin },
@@ -109,6 +110,7 @@ export class Deck {
   _emit(type, data) { this.listeners.forEach(f => f(type, data, this)); }
   _state(s) {
     // YouTube starts playback when seeking a cued/unstarted video; honour a paused scrub.
+    if (this.dead || !this.p) return;
     if (s === ST.PLAYING && this._pauseOnPlay) { this._pauseOnPlay = false; this.p.pauseVideo(); }
     // re-anchor extrapolation whenever playback (re)starts
     if (s === ST.PLAYING) { this._raw = this.p.getCurrentTime() || 0; this._rawAt = performance.now(); }
@@ -137,6 +139,7 @@ export class Deck {
   // Load and play from `start`.
   async load(vid, start = 0, { play = true, muted = false } = {}) {
     await this.ready;
+    if (this.dead) return;
     this.primed = null; this._pauseOnPlay = false;
     muted || this.muteLock ? this.p.mute() : this.p.unMute();
     this.vid = vid; this.el.dataset.vid = vid;
@@ -147,19 +150,20 @@ export class Deck {
     // YouTube can swallow a load that lands on top of an in-flight cue; nudge it.
     if (play) {
       const token = this.loadToken = {};
-      setTimeout(() => { if (this.loadToken === token && this.vid === vid && (this.state === ST.CUED || this.state === ST.UNSTARTED)) this.p.playVideo(); }, 1500);
+      setTimeout(() => { if (!this.dead && this.loadToken === token && this.vid === vid && (this.state === ST.CUED || this.state === ST.UNSTARTED)) this.p.playVideo(); }, 1500);
     }
   }
   // Buffer `vid` at `start` and hold it paused (muted) so a later play() starts instantly.
   async prime(vid, start) {
     await this.ready;
+    if (this.dead) return false;
     const token = this.primeToken = {};
     this._pauseOnPlay = false;
     this.p.mute();
     this.vid = vid; this.el.dataset.vid = vid;
     this.p.loadVideoById({ videoId: vid, startSeconds: start });
     await this.waitState(s => s === ST.PLAYING, 10000);
-    if (this.primeToken !== token) return false;
+    if (this.dead || this.primeToken !== token) return false;
     this.p.pauseVideo(); this.p.seekTo(start, true);
     this._raw = start; this._rawAt = performance.now();
     this.primed = { vid, start };
@@ -180,8 +184,10 @@ export class Deck {
   mute(m = true) { if (!this.p) return; m ? this.p.mute() : this.p.unMute(); }
   show(v = true) { this.el.classList.toggle('off', !v); }
   destroy() {
-    this.primeToken = {};
+    // Timers and awaits still pending after this call check `dead`, so nothing posts to an iframe that is gone.
+    this.dead = true; this.primeToken = {}; this.loadToken = {};
     try { this.p && this.p.destroy(); } catch { /* already gone */ }
+    this.p = null;
     this.el.remove();
     window.__decks = (window.__decks || []).filter(d => d !== this);
   }

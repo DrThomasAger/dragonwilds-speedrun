@@ -1,11 +1,11 @@
 {
  "id": "gdHgiFT6Izs",
  "url": "https://www.youtube.com/watch?v=gdHgiFT6Izs",
- "reviewedAt": "2026-11-26T17:18:42.729Z",
+ "reviewedAt": "2026-12-28T17:20:26.401Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] gdHgiFT6Izs: This content isn’t available.",
+ "error": "ERROR: [youtube] gdHgiFT6Izs: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "Can a Solo Player Survive the Scorned Wilderness Raid? Live Attempt 🌋"
 }

@@ -1,11 +1,11 @@
 {
  "id": "APwjC7fgnpg",
  "url": "https://www.youtube.com/watch?v=APwjC7fgnpg",
- "reviewedAt": "2026-11-26T17:18:42.448Z",
+ "reviewedAt": "2026-12-28T17:20:19.308Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] APwjC7fgnpg: This content isn’t available.",
+ "error": "ERROR: [youtube] APwjC7fgnpg: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "Runescape Dragonwilds raid and Kuldra full run solo"
 }

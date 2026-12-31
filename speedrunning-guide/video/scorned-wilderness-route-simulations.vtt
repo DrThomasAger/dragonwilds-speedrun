@@ -1,0 +1,484 @@
+WEBVTT
+
+u001
+00:00:00.000 --> 00:00:03.296
+How fast can the Scorned
+Wilderness raid be run?
+
+u001-2
+00:00:03.296 --> 00:00:06.455
+From the series Beat 6:50,
+by Dr. Thomas Ager.
+
+u002
+00:00:06.805 --> 00:00:10.642
+A route simulation is a model that
+plays the raid thousands of times
+
+u002-2
+00:00:10.642 --> 00:00:14.365
+from measured segment times,
+skip success rates and failure costs,
+
+u002-3
+00:00:14.365 --> 00:00:16.848
+then reports how often
+a route beats a goal.
+
+u003
+00:00:17.198 --> 00:00:21.402
+For the Scorned Wilderness,
+the Raid Lab simulation ran 20,000
+
+u003-2
+00:00:21.402 --> 00:00:25.673
+runs per profile against the
+6:50.00 goal and a 6:48.00 margin.
+
+u004
+00:00:26.023 --> 00:00:31.220
+Its headline is clear. On the safe
+1.0.1.2 route, even the ceiling
+
+u004-2
+00:00:31.220 --> 00:00:36.496
+profile has a median of 7:21.43,
+and zero of 20,000 runs beat 6:50.
+
+u004-3
+00:00:36.496 --> 00:00:42.637
+The record falls to the fast, unverified
+pieces: the TexasPete Fragments line,
+
+u004-4
+00:00:42.637 --> 00:00:47.362
+the FastTipsGaming Thane launch
+and a direct Sanctum flight.
+
+u005
+00:00:47.712 --> 00:00:50.835
+What did the analysis measure,
+and what did it model?
+
+u006
+00:00:51.635 --> 00:00:55.606
+Input · Measured or
+modelled · Value · File
+
+u007
+00:00:55.956 --> 00:01:05.752
+Split times, six runs · measured,
+frame by frame, ±0.1 s ·
+
+u007-2
+00:01:05.752 --> 00:01:15.716
+410.00 to 653.40 s totals ·
+segments.csv, segment-stats.csv
+
+u008
+00:01:16.066 --> 00:01:24.840
+Checkpoint pieces · measured, contact
+sheets refined with 0.2 s strips ·
+
+u008-2
+00:01:24.840 --> 00:01:30.811
+13 pieces, 6:52.80 composite ·
+runpath-pieces.csv
+
+u009
+00:01:31.161 --> 00:01:40.530
+Route variant gaps · measured from the
+run path · Thane launch −11.2 s, TexasPete
+
+u009-2
+00:01:40.530 --> 00:01:50.131
+Fragments line −6.1 s, flight +16.9 s vs
+the patched blocks · model.json (measured)
+
+u010
+00:01:50.481 --> 00:01:58.388
+Run-to-run spread · modelled: σ 0.0908,
+calibrated to Nanobit's PB 7:01.97
+
+u010-2
+00:01:58.388 --> 00:02:06.401
+and sum of best 6:51 over 177 attempts ·
+TexasPete's σ pooled from Nanobit,
+
+u010-3
+00:02:06.401 --> 00:02:12.064
+same attempt count assumed ·
+model.json (calibration)
+
+u011
+00:02:12.414 --> 00:02:19.748
+Skip success rates · modelled priors:
+elite runner 95% on working skips,
+
+u011-2
+00:02:19.748 --> 00:02:25.452
+80% on new or unverified ones ·
+model.json (statusPrior)
+
+u012
+00:02:25.802 --> 00:02:34.415
+Failure costs · partly measured (Keep
+puzzle +44.26 s, heart miss +6 s),
+
+u012-2
+00:02:34.415 --> 00:02:41.592
+partly assumed (failed fight
+skip +48 s) · model.json (miss)
+
+u013
+00:02:41.942 --> 00:02:48.193
+Monte Carlo · modelled:
+20,000 runs per profile,
+
+u013-2
+00:02:48.193 --> 00:02:52.751
+45 s reset overhead · simulate.json
+
+u014
+00:02:53.101 --> 00:02:57.995
+Synthetic new runner ·
+generated test data,
+
+u014-2
+00:02:57.995 --> 00:03:04.711
+labelled SYNTHETIC · optimize.json,
+practice-priorities.csv
+
+u015
+00:03:05.061 --> 00:03:06.848
+What did the simulation find?
+
+u016
+00:03:07.648 --> 00:03:13.686
+Profile · Route · Median ·
+p10 · p90 · Beats 6:50
+
+u017
+00:03:14.036 --> 00:03:23.991
+TexasPete (calibrated) ·
+as run, patched strats ·
+
+u017-2
+00:03:23.991 --> 00:03:31.102
+7:01.38 · 6:54.05 · 7:15.16 · 1.23%
+
+u018
+00:03:31.452 --> 00:03:39.443
+TexasPete 6:50 as a typical run · as run,
+
+u018-2
+00:03:39.443 --> 00:03:49.773
+patched strats · 6:54.02 ·
+6:47.07 · 7:07.82 · 24.93%
+
+u019
+00:03:50.123 --> 00:04:06.725
+TexasPete (calibrated) · 1.0.1.2 default ·
+7:31.95 · 7:20.35 · 8:12.71 · 0
+
+u020
+00:04:07.075 --> 00:04:24.130
+Nanobit (calibrated) · 1.0.1.2 default ·
+7:34.98 · 7:23.36 · 8:15.67 · 0
+
+u021
+00:04:24.480 --> 00:04:41.930
+Best of both, as a typical run · 1.0.1.2
+default · 7:21.43 · 7:10.17 · 8:02.01 · 0
+
+u022
+00:04:42.280 --> 00:04:48.304
+The 1.0.1.2 default route is the safe
+line: Nanobit's vines zoop, the poison
+
+u022-2
+00:04:48.304 --> 00:04:54.566
+and demon skips, the Thane kill and air
+door, the Keep hole and Dotxy's flight.
+
+u022-3
+00:04:54.566 --> 00:05:01.065
+Its p10 for the ceiling profile, 7:10.17,
+sits on the strict composite of 7:10.10.
+
+u023
+00:05:01.415 --> 00:05:07.384
+The calibrated TexasPete profile reads the
+6:50 as the best of about 177 attempts,
+
+u023-2
+00:05:07.384 --> 00:05:12.335
+so his simulated median sits at 7:01.38.
+In the profile's own words:
+
+u023-3
+00:05:12.335 --> 00:05:17.576
+"Medians slower than the PB splits
+because a PB is a best-of-N outlier."
+
+u024
+00:05:17.926 --> 00:05:19.563
+Where does the variance live?
+
+u025
+00:05:20.363 --> 00:05:25.315
+Across the six measured runs,
+Cataclysm Keep carries 29.47% of the
+
+u025-2
+00:05:25.315 --> 00:05:31.017
+between-run variance and Kuldra's Sanctum
+26.36%. Together the two back-half
+
+u025-3
+00:05:31.017 --> 00:05:36.419
+splits hold 55.83% of it, which is
+where consistency practice pays most.
+
+u026
+00:05:36.769 --> 00:05:37.965
+When should you reset?
+
+u027
+00:05:38.765 --> 00:05:43.483
+For the calibrated TexasPete
+profile on the as-run route,
+
+u027-2
+00:05:43.483 --> 00:05:49.277
+the simulation's reset rule is:
+reset when a split comes in later than
+
+u027-3
+00:05:49.277 --> 00:05:54.822
+Vines 1:22.50, Fragments 2:24.75,
+Stronghold 3:16.00, Keep 4:52.75.
+
+u028
+00:05:55.172 --> 00:06:02.346
+That policy yields 0.1788 sub-6:50 runs
+per hour, against 0.0812 with no resets:
+
+u028-2
+00:06:02.346 --> 00:06:07.548
+one record-pace run every 5.6
+hours instead of every 12.3.
+
+u029
+00:06:07.898 --> 00:06:09.686
+What does the 4:40 claim add?
+
+u030
+00:06:10.486 --> 00:06:13.036
+A second route shape.
+IINo1goodII describes it:
+
+u030-2
+00:06:13.036 --> 00:06:17.160
+"I launched myself skipping the 3rd
+checkpoint and some of the parkour area.
+
+u030-3
+00:06:17.160 --> 00:06:20.416
+Used the plunge mech to bypass
+the rocks on the fight itself
+
+u030-4
+00:06:20.416 --> 00:06:23.617
+since they are patched.
+Surge dashed the bridge." (comment)
+
+u031
+00:06:23.967 --> 00:06:27.973
+The run path reads his 45-second clip
+as a phone recording of a replay with
+
+u031-2
+00:06:27.973 --> 00:06:31.978
+the method hidden, so it stays outside
+the model until a timed run appears.
+
+u032
+00:06:32.328 --> 00:06:34.058
+What this means when you run
+
+u033
+00:06:34.858 --> 00:06:38.214
+Route the unverified fast
+pieces once they test clean,
+
+u033-2
+00:06:38.214 --> 00:06:40.825
+because the safe route tops out near 7:10.
+
+u034
+00:06:41.175 --> 00:06:43.842
+Spend practice on the
+Keep and the Sanctum,
+
+u034-2
+00:06:43.842 --> 00:06:46.446
+which hold 56% of the run-to-run variance.
+
+u035
+00:06:46.796 --> 00:06:50.569
+Reset on the split thresholds to
+double your record-pace runs per hour.
+
+u036
+00:06:50.919 --> 00:06:52.011
+Read further
+
+u037
+00:06:52.811 --> 00:06:55.945
+What is the fastest skip-by-skip
+path through the raid?
+
+u038
+00:06:56.295 --> 00:06:59.662
+What is the community sum of best
+for the Scorned Wilderness raid?
+
+u039
+00:07:00.012 --> 00:07:02.787
+Where is the Scorned
+Wilderness world record won?
+
+u040
+00:07:03.137 --> 00:07:05.250
+How do you fly through Kuldra's Sanctum?
+
+u041
+00:07:05.600 --> 00:07:06.378
+Sources
+
+u042
+00:07:07.178 --> 00:07:12.040
+Raid Lab analysis,
+generated 3 November 2026:
+
+u042-2
+00:07:12.040 --> 00:07:19.927
+data/kb/analysis/simulate.json and
+simulate.csv (20,000 runs per profile,
+
+u042-3
+00:07:19.927 --> 00:07:27.706
+goal 410 s, margin 408 s, reset
+overhead 45 s), model.json (calibration,
+
+u042-4
+00:07:27.706 --> 00:07:35.053
+variants, priors, miss costs),
+consistency.csv, reset-thresholds.csv
+
+u043
+00:07:35.403 --> 00:07:41.940
+Run path pieces: docs/runpath.md,
+data/kb/runpath.json
+
+u044
+00:07:42.290 --> 00:07:45.479
+Nanobit: "clearly can be done
+sub 7 judging by my sum of best,
+
+u044-2
+00:07:45.479 --> 00:07:48.873
+but needs very clean movement and
+strong zoops" (7:01 description)
+
+u045
+00:07:49.222 --> 00:07:51.456
+IINo1goodII: "Sub 4 mins is possible.
+
+u045-2
+00:07:51.456 --> 00:07:55.562
+I'm confident someone could do it
+in around 3 minutes flat." (video)
+
+u046
+00:07:55.912 --> 00:07:58.969
+FastTipsGaming: "my full
+unedited Kuldra raid and boss
+
+u046-2
+00:07:58.969 --> 00:08:01.856
+skip in Runescape Dragonwilds"
+(Thane launch, 4:41)
+
+u047
+00:08:02.206 --> 00:08:06.571
+Dotxy: "This works mostly everywhere,
+happy flying friends" (Sanctum flight)
+
+u048
+00:08:06.921 --> 00:08:09.818
+Free: the Beat 6:50
+Raid Lab and checklist.
+
+u048-2
+00:08:09.818 --> 00:08:13.726
+Race your runs against the
+6:50 and the 7:01 on one clock,
+
+u048-3
+00:08:13.726 --> 00:08:18.914
+loop every skip in this series and track
+your consistency. Open the Raid Lab.
+
+u049
+00:08:19.264 --> 00:08:20.309
+Key takeaways
+
+u050
+00:08:21.109 --> 00:08:26.444
+In 20,000 simulated runs per
+profile, the safe 1.0.1.2
+
+u050-2
+00:08:26.444 --> 00:08:31.976
+route has a best median of
+7:21.43 and a p10 of 7:10.17.
+
+u051
+00:08:32.326 --> 00:08:36.647
+The record on today's patch comes
+from the unverified fast pieces:
+
+u051-2
+00:08:36.647 --> 00:08:41.034
+the TexasPete Fragments line,
+the Thane launch and a direct flight.
+
+u052
+00:08:41.383 --> 00:08:44.602
+Cataclysm Keep and Kuldra's
+Sanctum hold 56% of the
+
+u052-2
+00:08:44.602 --> 00:08:48.326
+measured run-to-run variance,
+so they repay practice first.
+
+u053
+00:08:48.676 --> 00:08:50.104
+Dr. Thomas Ager
+
+u054
+00:08:50.454 --> 00:08:52.509
+May this writing benefit all beings.
+
+u055
+00:08:52.859 --> 00:08:57.684
+Next in the series: What did each patch do
+to the Scorned Wilderness speedrun route?
+
+u055-2
+00:08:57.684 --> 00:09:01.590
+The whole guide can be read, heard
+and watched on the Raid Lab site.

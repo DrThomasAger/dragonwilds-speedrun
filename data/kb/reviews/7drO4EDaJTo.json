@@ -1,11 +1,11 @@
 {
  "id": "7drO4EDaJTo",
  "url": "https://www.youtube.com/watch?v=7drO4EDaJTo",
- "reviewedAt": "2026-11-26T17:18:47.657Z",
+ "reviewedAt": "2026-12-28T17:21:23.393Z",
  "pipelineVersion": 1,
  "level": "light",
  "status": "error",
- "error": "ERROR: [youtube] 7drO4EDaJTo: This content isn’t available.",
+ "error": "ERROR: [youtube] 7drO4EDaJTo: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
  "rateLimited": false,
  "title": "RuneScape Dragonwilds 1.0 - Kuldra Is EASY! Raid Boss Guide"
 }

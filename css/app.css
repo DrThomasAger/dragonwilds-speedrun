@@ -470,7 +470,7 @@ dialog.palette input { width: 100%; font-size: 16px; padding: 12px; }
 .cp-input { display: grid; gap: 6px; }
 .cp-input textarea, .cp-pane textarea { width: 100%; resize: vertical; font-size: 14px; }
 .cp-feed { flex: 1; overflow-y: auto; display: grid; gap: 3px; align-content: start; font-size: 12.5px; }
-.cp-ev { padding: 4px 6px; border-radius: 6px; background: var(--card); overflow-wrap: anywhere; }
+.cp-feed .cp-ev { display: block; padding: 4px 6px; border-radius: 6px; background: var(--card); overflow-wrap: anywhere; } /* display + 2 classes: a "kb" row must not take .kb's page grid (kb.css) */
 .cp-ev time { color: var(--dim); font-family: var(--mono); font-size: 11px; }
 .cp-ev.osrs b { color: var(--good); } .cp-ev.app b { color: var(--accent); } .cp-ev.log b { color: var(--info); }
 .cp-snap, .cp-out { margin: 0; max-height: 34vh; overflow: auto; font: 12px/1.4 var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
