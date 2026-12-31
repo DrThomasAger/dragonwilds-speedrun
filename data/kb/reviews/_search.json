@@ -1,60 +1,60 @@
 {
- "at": "2026-12-30T14:42:44.317Z",
+ "at": "2026-12-31T14:53:45.906Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-30T14:42:32.282Z",
+   "at": "2026-12-31T14:53:32.982Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-30T14:42:33.212Z",
+   "at": "2026-12-31T14:53:34.048Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-30T14:42:34.062Z",
+   "at": "2026-12-31T14:53:35.057Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-30T14:42:35.212Z",
+   "at": "2026-12-31T14:53:36.059Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-30T14:42:36.090Z",
+   "at": "2026-12-31T14:53:36.992Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-30T14:42:37.139Z",
+   "at": "2026-12-31T14:53:37.982Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-30T14:42:38.067Z",
+   "at": "2026-12-31T14:53:38.968Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-30T14:42:38.988Z",
+   "at": "2026-12-31T14:53:39.963Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-30T14:42:39.875Z",
+   "at": "2026-12-31T14:53:40.906Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-30T14:42:40.735Z",
+   "at": "2026-12-31T14:53:41.919Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-30T14:42:41.584Z",
+   "at": "2026-12-31T14:53:42.862Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-30T14:42:42.639Z",
+   "at": "2026-12-31T14:53:43.927Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-30T14:42:43.518Z",
+   "at": "2026-12-31T14:53:44.932Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-30T14:42:44.317Z",
+   "at": "2026-12-31T14:53:45.906Z",
    "n": 20
   }
  },
@@ -104,7 +104,7 @@
     "kuldra raid gameplay"
    ],
    "title": "Legacy World Record (9:37 ChiefWes) - Scorned Wilderness & Kuldra Speedrun | RS: Dragonwilds 1.0.0.6",
-   "author": "RScaper and wes",
+   "author": "rScaper and wes",
    "duration": 579
   },
   "SmA7HV-ZlZ0": {
@@ -528,7 +528,8 @@
     "scorned wilderness raid",
     "scorned wilderness solo",
     "dragonwilds raid full run",
-    "scorned wilderness walkthrough"
+    "scorned wilderness walkthrough",
+    "scorned wilderness full run"
    ],
    "title": "How to SKIP Kuldra Raid and Boss Fight Runescape Dragonwilds",
    "duration": 695,
@@ -576,7 +577,7 @@
    ],
    "title": "Legacy Kuldra Skip with a Shortcut to the Heart (Patched?) | RS: Dragonwilds 1.0.0.6",
    "duration": 46,
-   "author": "TigRS"
+   "author": "RScaper"
   },
   "0z93qAiBols": {
    "id": "0z93qAiBols",
@@ -1025,7 +1026,7 @@
    ],
    "title": "How to Beat Kuldra Before Everyone Else | RuneScape: Dragonwilds Boss Guide",
    "duration": 629,
-   "author": "TigRS"
+   "author": "rScaper"
   },
   "GVTbtwm0cws": {
    "id": "GVTbtwm0cws",
@@ -1099,7 +1100,8 @@
    "firstSeen": "2026-11-03T06:48:57.092Z",
    "queries": [
     "kuldra raid solo",
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "dragonwilds kuldra first kill"
    ],
    "title": "Soloing Kuldra - RS Dragonwilds 1.0 Final Boss (Full Fight/Puzzle sped up)",
    "duration": 694,
@@ -3179,7 +3181,8 @@
     "dragonwilds kuldra skip",
     "kuldra speedrun",
     "dragonwilds raid speedrun",
-    "kuldra raid gameplay"
+    "kuldra raid gameplay",
+    "kuldra raid full run"
    ],
    "title": "Stop Relying on Skips – Easy Kuldra Raid Walkthrough | Dragonwilds",
    "author": "Stats Don't Matter",
@@ -3288,6 +3291,16 @@
    "title": "RuneScape Dragonwilds: How Will the Blood Crystal Saga Begin?",
    "author": "Primitive Nomad",
    "duration": 898
+  },
+  "kHI-u-K2TOQ": {
+   "id": "kHI-u-K2TOQ",
+   "firstSeen": "2026-12-31T14:53:32.982Z",
+   "queries": [
+    "scorned wilderness full run"
+   ],
+   "title": "Finding the Scorned Wilderness - Runescape Dragonwilds -Blind Playthrough - Xbox Series X - EP 21",
+   "author": "Starvin' Survivor",
+   "duration": 2233
   }
  }
 }
