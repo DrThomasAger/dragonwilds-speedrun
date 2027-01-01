@@ -1,60 +1,60 @@
 {
- "at": "2026-12-31T14:53:45.906Z",
+ "at": "2027-01-01T15:22:30.494Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2026-12-31T14:53:32.982Z",
+   "at": "2027-01-01T15:22:17.056Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2026-12-31T14:53:34.048Z",
+   "at": "2027-01-01T15:22:18.030Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2026-12-31T14:53:35.057Z",
+   "at": "2027-01-01T15:22:18.992Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2026-12-31T14:53:36.059Z",
+   "at": "2027-01-01T15:22:20.027Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2026-12-31T14:53:36.992Z",
+   "at": "2027-01-01T15:22:21.222Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2026-12-31T14:53:37.982Z",
+   "at": "2027-01-01T15:22:22.173Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2026-12-31T14:53:38.968Z",
+   "at": "2027-01-01T15:22:23.159Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2026-12-31T14:53:39.963Z",
+   "at": "2027-01-01T15:22:24.175Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2026-12-31T14:53:40.906Z",
+   "at": "2027-01-01T15:22:25.123Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2026-12-31T14:53:41.919Z",
+   "at": "2027-01-01T15:22:26.119Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2026-12-31T14:53:42.862Z",
+   "at": "2027-01-01T15:22:27.239Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2026-12-31T14:53:43.927Z",
+   "at": "2027-01-01T15:22:28.384Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2026-12-31T14:53:44.932Z",
+   "at": "2027-01-01T15:22:29.407Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2026-12-31T14:53:45.906Z",
+   "at": "2027-01-01T15:22:30.494Z",
    "n": 20
   }
  },
@@ -577,7 +577,7 @@
    ],
    "title": "Legacy Kuldra Skip with a Shortcut to the Heart (Patched?) | RS: Dragonwilds 1.0.0.6",
    "duration": 46,
-   "author": "RScaper"
+   "author": "rScaper"
   },
   "0z93qAiBols": {
    "id": "0z93qAiBols",
@@ -3276,7 +3276,8 @@
    "firstSeen": "2026-12-30T14:42:32.282Z",
    "queries": [
     "scorned wilderness full run",
-    "scorned wilderness raid"
+    "scorned wilderness raid",
+    "dragonwilds raid speedrun"
    ],
    "title": "Dragonwilds Scorned Wilderness Raid Speed Run 33m36s",
    "author": "Nick N",
