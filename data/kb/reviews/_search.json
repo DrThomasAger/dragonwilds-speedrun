@@ -1,60 +1,60 @@
 {
- "at": "2027-01-01T15:22:30.494Z",
+ "at": "2027-01-02T14:02:15.498Z",
  "queries": {
   "scorned wilderness full run": {
-   "at": "2027-01-01T15:22:17.056Z",
+   "at": "2027-01-02T14:02:03.103Z",
    "n": 20
   },
   "kuldra raid full run": {
-   "at": "2027-01-01T15:22:18.030Z",
+   "at": "2027-01-02T14:02:04.043Z",
    "n": 20
   },
   "dragonwilds raid no commentary": {
-   "at": "2027-01-01T15:22:18.992Z",
+   "at": "2027-01-02T14:02:04.986Z",
    "n": 20
   },
   "dragonwilds raid full run": {
-   "at": "2027-01-01T15:22:20.027Z",
+   "at": "2027-01-02T14:02:05.971Z",
    "n": 20
   },
   "scorned wilderness raid": {
-   "at": "2027-01-01T15:22:21.222Z",
+   "at": "2027-01-02T14:02:06.932Z",
    "n": 20
   },
   "kuldra speedrun": {
-   "at": "2027-01-01T15:22:22.173Z",
+   "at": "2027-01-02T14:02:07.989Z",
    "n": 20
   },
   "dragonwilds kuldra first kill": {
-   "at": "2027-01-01T15:22:23.159Z",
+   "at": "2027-01-02T14:02:08.968Z",
    "n": 20
   },
   "scorned wilderness solo": {
-   "at": "2027-01-01T15:22:24.175Z",
+   "at": "2027-01-02T14:02:09.894Z",
    "n": 20
   },
   "kuldra raid solo": {
-   "at": "2027-01-01T15:22:25.123Z",
+   "at": "2027-01-02T14:02:10.858Z",
    "n": 20
   },
   "dragonwilds raid speedrun": {
-   "at": "2027-01-01T15:22:26.119Z",
+   "at": "2027-01-02T14:02:11.803Z",
    "n": 20
   },
   "kuldra raid gameplay": {
-   "at": "2027-01-01T15:22:27.239Z",
+   "at": "2027-01-02T14:02:12.724Z",
    "n": 20
   },
   "scorned wilderness walkthrough": {
-   "at": "2027-01-01T15:22:28.384Z",
+   "at": "2027-01-02T14:02:13.709Z",
    "n": 20
   },
   "dragonwilds kuldra skip": {
-   "at": "2027-01-01T15:22:29.407Z",
+   "at": "2027-01-02T14:02:14.671Z",
    "n": 20
   },
   "kuldra raid 1.0.1.2": {
-   "at": "2027-01-01T15:22:30.494Z",
+   "at": "2027-01-02T14:02:15.498Z",
    "n": 20
   }
  },
@@ -2091,10 +2091,12 @@
    "id": "GKzIDTiE_vU",
    "firstSeen": "2026-11-07T13:31:48.909Z",
    "queries": [
-    "dragonwilds raid full run"
+    "dragonwilds raid full run",
+    "dragonwilds raid speedrun"
    ],
    "title": "I Played 100% Of Runescape: Dragonwilds",
-   "duration": 13688
+   "duration": 13688,
+   "author": "NaturalCauzes"
   },
   "KljLK0Z-9jY": {
    "id": "KljLK0Z-9jY",
@@ -3268,7 +3270,7 @@
     "dragonwilds kuldra skip"
    ],
    "title": "RuneScape: Dragonwilds Kuldra sub 30! SOLO",
-   "author": "Savy clips ",
+   "author": "NemerusX Gaming ",
    "duration": 1561
   },
   "UHZTVPbQaeM": {
